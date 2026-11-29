@@ -3,7 +3,7 @@ import { html, join, none, img, hasPic } from '../html.js';
 import { note, B, L, enc } from '../note.js';
 import { lib } from '../store.js';
 import { R, books, uniq, by, lc, r1, avg, roman, seriesInfo } from '../rows.js';
-import { stars, flames, aLink, md, pl } from '../parts.js';
+import { stars, flames, aLink, md, pl, plain } from '../parts.js';
 import { search } from '../uistate.js';
 import { searchCallout } from './shelf.js';
 
@@ -115,7 +115,7 @@ export function seriesPage(name) {
       ...(chars.length ? [['✦ Characters ✦'], ...chars.map((c, i) => [c.name, `char:${enc(name)}:${i}`])] : []),
       ...(lore.length ? [['✦ World building ✦'], ...lore.map((l, i) => [l.title, `lore:${enc(name)}:${i}`])] : []),
       ...(dens.length ? [['✦ Dragons ✦'], ...dens.map((d, i) => [d.name || d.color, `den:${enc(name)}:${i}`])] : []),
-      ...(sq.length ? [['✦ Quotes ✦'], ...sq.map((q, i) => [String(q.text).slice(0, 40) + (q.text.length > 40 ? '…' : ''), `squote:${enc(name)}:${i}`])] : []),
+      ...(sq.length ? [['✦ Quotes ✦'], ...sq.map((q, i) => [plain(q.text).slice(0, 40) + (plain(q.text).length > 40 ? '…' : ''), `squote:${enc(name)}:${i}`])] : []),
     ],
     blocks,
   });

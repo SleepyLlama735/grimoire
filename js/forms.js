@@ -2,6 +2,7 @@
 // an author's details, a series. No HTML or code for anyone to type.
 import { h, uid, todayISO, toast, uniq } from './util.js';
 import { lib, commit, saveCover, deleteCover, book as getBook } from './store.js';
+import { plain } from './parts.js';
 import { STATUSES, allTags, allFormats, allAuthors } from './stats.js';
 import { modal, field, textIn, area, chips, starPick, tagInput, coverPick, confirmBox } from './ui.js';
 
@@ -370,7 +371,7 @@ export function pickQuote(bookId) {
       list.replaceChildren(...hits.map((q) => {
         const btn = h('button', { type: 'button', class: 'v-qrow', role: 'listitem' },
           h('span', { class: 'v-qpg' }, q.page ? `p. ${q.page}` : '—'),
-          h('span', { class: 'v-qtx' }, String(q.text || '')),
+          h('span', { class: 'v-qtx' }, plain(q.text || '')),
           q.fave || q.oracle ? h('span', { class: 'v-qmk' }, `${q.fave ? '💘' : ''}${q.oracle ? '☾' : ''}`) : null);
         btn.addEventListener('click', () => { close(); quoteForm(q); });
         return btn;

@@ -173,12 +173,3 @@ body.vault-enchanted {
 }
 body.vault-enchanted .markdown-preview-view { background-color: transparent; }
 body.vault-enchanted .v-save { color: #8a5a72; }
-/* the pill row gets a little room of its own inside the page frame,
-   so the pills never sit on top of the frame's edge or the first box */
-html body .markdown-preview-view .markdown-preview-sizer > div.el-p:has(.callout[data-callout="vn"]):not(:has(.callout:not([data-callout="vn"]), .block-language-dataview)) {
-  padding: 26px 40px 0 !important;
-  margin-bottom: 4px !important;
-}
-@media (max-width: 700px) {
-  html body .markdown-preview-view .markdown-preview-sizer > div.el-p:has(.callout[data-callout="vn"]):not(:has(.callout:not([data-callout="vn"]), .block-language-dataview)) { padding: 18px 12px 0 !important; }
-}

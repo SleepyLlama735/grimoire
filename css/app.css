@@ -215,3 +215,61 @@ body.vault-enchanted .v-go { color: #fff; }
 .v-qmk { font-size: 13px; }
 body.vault-enchanted .v-qrow { background: rgba(255,255,255,.55); }
 body.vault-enchanted .v-qrow:hover { background: color-mix(in srgb, var(--acc) 12%, white); }
+
+/* close button sits above the moon icon (the icon was swallowing the click) */
+.v-modal > .wd-bell-ico { pointer-events: none; }
+.v-modal > .v-x { z-index: 20; }
+
+/* B / I / U / S toolbar on text boxes */
+.v-fmt { display: flex; align-items: center; gap: 4px; margin: 0 0 -2px; flex-wrap: wrap; }
+.v-fmtb { min-width: 30px; height: 28px; padding: 0 8px; border-radius: 7px; cursor: pointer; color: rgb(var(--lav)); background: color-mix(in srgb, var(--vp-10, #140b33) 55%, transparent); border: 1px solid rgba(var(--lav), .3); font: 15px Georgia, serif; line-height: 1; }
+.v-fmtb:hover, .v-fmtb:focus-visible { outline: none; color: var(--ink); border-color: var(--acc); background: color-mix(in srgb, var(--acc) 18%, var(--vp-10, #140b33)); }
+.v-fmt-b { font-weight: 700; } .v-fmt-i { font-style: italic; } .v-fmt-u { text-decoration: underline; } .v-fmt-s { text-decoration: line-through; }
+.v-fmth { margin-left: 6px; font: italic 12px var(--f-serif); color: var(--soft2); }
+body.vault-enchanted .v-fmtb { background: rgba(255,255,255,.6); }
+
+/* ───────────────── the side rail ───────────────── */
+.v-rail { --rw: 58px; position: fixed; left: 0; top: 0; bottom: 0; width: var(--rw); z-index: 900; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 0 16px;
+  background: color-mix(in srgb, var(--vp-9, #1c1150) 88%, transparent); border-right: 1px solid rgba(var(--lav), .22);
+  backdrop-filter: blur(6px); }
+.v-rail:empty { display: none; }
+body.has-rail .app-container { margin-left: 58px; width: calc(100% - 58px); }
+.v-ri { all: unset; box-sizing: border-box; position: relative; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  color: rgb(var(--lav)); border: 1px solid transparent; transition: background .15s, border-color .15s, color .15s; list-style: none; }
+.v-ri::-webkit-details-marker { display: none; }
+.v-rg { font: 18px/1 Georgia, serif; }
+.v-ri:hover, .v-ri:focus-visible, .v-rm[open] > .v-ri { color: var(--ink); border-color: color-mix(in srgb, var(--acc) 70%, transparent); background: color-mix(in srgb, var(--acc) 16%, transparent); }
+.v-ri.is-here { background: var(--acc); color: var(--vp-10-ink, #1b0f33); border-color: var(--acc); box-shadow: 0 0 14px -2px color-mix(in srgb, var(--acc) 70%, transparent); }
+.v-rgap { flex: 1; }
+/* names on hover */
+.v-rtip { position: absolute; left: calc(100% + 12px); top: 50%; transform: translate(-4px, -50%); opacity: 0; pointer-events: none; white-space: nowrap;
+  padding: 4px 11px; border-radius: 999px; font: 13px var(--f-serif, Georgia, serif); letter-spacing: .5px; color: var(--ink);
+  background: var(--vp-9, #1c1150); border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent); transition: opacity .15s, transform .15s; }
+.v-ri:hover > .v-rtip, .v-ri:focus-visible > .v-rtip { opacity: 1; transform: translate(0, -50%); }
+.v-rm[open] > .v-ri > .v-rtip { display: none; }
+/* the little menus */
+.v-rm { position: relative; }
+.v-rlist { position: absolute; left: calc(100% + 12px); top: -6px; min-width: 210px; max-width: min(320px, calc(100vw - 80px)); max-height: calc(100vh - 40px); overflow-y: auto;
+  display: grid; padding: 8px; border-radius: 14px; background: var(--vp-9, #1c1150); border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent);
+  box-shadow: 0 14px 40px -10px rgba(0,0,0,.6), 0 0 24px -10px color-mix(in srgb, var(--acc) 60%, transparent); animation: v-fade .18s ease-out both; }
+.v-rh { padding: 4px 10px 6px; font: 11px var(--f-title, Georgia, serif); letter-spacing: 2.5px; text-transform: uppercase; color: var(--acc-hi); }
+.v-rsub { margin-top: 6px; border-top: 1px solid rgba(var(--lav), .18); padding-top: 9px; }
+.v-rlist a { padding: 7px 10px; border-radius: 8px; color: var(--ink); text-decoration: none; font: 14.5px var(--f-serif, Georgia, serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v-rlist a:hover, .v-rlist a:focus-visible { outline: none; background: color-mix(in srgb, var(--acc) 18%, transparent); color: var(--acc-hi); }
+.v-rlist a.is-here { color: var(--acc-hi); }
+.v-rlist a.is-here::before { content: '☾ '; }
+body.vault-enchanted .v-rail { background: rgba(255, 246, 250, .82); }
+body.vault-enchanted .v-rlist, body.vault-enchanted .v-rtip { background: #fff7fb; }
+body.vault-enchanted .v-ri.is-here { color: #fff; }
+@media (max-width: 600px) {
+  .v-rail { --rw: 44px; width: 44px; gap: 4px; padding: 10px 0 12px; }
+  body.has-rail .app-container { margin-left: 44px; width: calc(100% - 44px); }
+  .v-ri { width: 34px; height: 34px; } .v-rg { font-size: 16px; }
+  .v-rtip { display: none; }
+  .v-rlist { left: calc(100% + 8px); max-width: calc(100vw - 60px); }
+}
+/* the sale bell dims the rail too, and the save note moves clear of it */
+body:has(.wd-bell:not(:has(> .wd-bell-x[open]))) .v-rail { filter: brightness(.45) blur(1.5px); pointer-events: none; }
+body.has-rail .v-save { left: 72px; }
+@media (max-width: 600px) { body.has-rail .v-save { left: 54px; } }

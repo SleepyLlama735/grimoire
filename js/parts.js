@@ -5,7 +5,22 @@ import { R, fmt, lc, authorInfo, inlineMd, hm, todayISO } from './rows.js';
 
 export const stars = (rt, cls = 'bs-stars') => html`<span class="${cls}" data-s="--r:${rt * 20}%"></span>`;
 export const flames = (sp, cls = 'bs-flames') => html`<span class="${cls}" data-s="--s:${sp * 20}%"></span>`;
-export const md = (s) => join(inlineMd(s).map(([t, b, i]) => (b ? html`<b>${t}</b>` : i ? html`<i>${t}</i>` : t)));
+// **bold**  *italic*  ++underline++  ~~struck through~~  (also __bold__ and _italic_ from your vault)
+const FMT = /(\*\*|__|~~|\+\+)(.+?)\1|(\*|_)([^*_\s](?:[^*_]*?[^*_\s])?)\3/;
+export function md(s, depth = 0) {
+  const t = String(s ?? ''); if (depth > 6) return t;
+  const out = []; let rest = t, m;
+  while ((m = FMT.exec(rest))) {
+    if (m.index) out.push(rest.slice(0, m.index));
+    const inner = md(m[2] ?? m[4], depth + 1), k = m[1] || m[3];
+    out.push(k === '**' || k === '__' ? html`<b>${inner}</b>` : k === '~~' ? html`<s>${inner}</s>` : k === '++' ? html`<u>${inner}</u>` : html`<i>${inner}</i>`);
+    rest = rest.slice(m.index + m[0].length);
+  }
+  if (rest) out.push(rest);
+  return join(out);
+}
+/** the words without the formatting marks (for short labels) */
+export const plain = (s) => String(s ?? '').replace(/(\*\*|__|~~|\+\+)(.+?)\1/g, '$2').replace(/(\*|_)([^*_\s](?:[^*_]*?[^*_\s])?)\1/g, '$2');
 // text for boxes your CSS sets to white-space: pre-line (they expect a leading new line)
 export const pl = (s) => html`\n${join(String(s || '').split(/\n\s*\n|\/\//).map((p) => p.trim()).filter(Boolean).map((p) => md(p)), '\n\n')}`;
 export const paras = (s) => String(s || '').split(/\n\s*\n|\/\//).map((p) => p.trim()).filter(Boolean);

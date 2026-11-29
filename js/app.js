@@ -6,6 +6,8 @@ import { clearMemo } from './rows.js';
 import { route } from './routes.js';
 import { THEMES, PALETTES } from './themes.js';
 import { act } from './actions.js';
+import { drawRail } from './rail.js';
+import { railState } from './note.js';
 import { shutBell } from './pages/dashboard.js';
 import { search, setRender } from './uistate.js';
 
@@ -60,8 +62,10 @@ export function render() {
   applyTheme();
   const same = lastHash === location.hash;
   const snap = same ? snapshot() : null;
+  railState.actions = [];
   const r = route();
   mount(view, r.html || r);
+  drawRail(!!view.querySelector('.markdown-reading-view'));
   if (r.after) r.after(view);
   if (same) restore(snap);
   document.title = (view.querySelector('.bs-ttl, .up-ttl, .ad-ttl, .ttl, .wd-title span, .bc-band-title, .ns-title, .ag-name, .qd-ttl, .mh-coltitle, .mh-title') || {}).textContent?.trim() || 'The Grimoire';
@@ -94,7 +98,7 @@ view.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' 
 // the sale bell: once you've closed it, it stays closed until the app is opened again
 view.addEventListener('toggle', (e) => { if (e.target.matches?.('.wd-bell-x') && e.target.open) shutBell(); }, true);
 // a small menu closes when you click elsewhere
-document.addEventListener('click', (e) => { for (const m of document.querySelectorAll('.vn-menu[open]')) if (!m.contains(e.target)) m.open = false; });
+document.addEventListener('click', (e) => { for (const m of document.querySelectorAll('.vn-menu[open], .v-rail details[open]')) if (!m.contains(e.target)) m.open = false; });
 
 function showSave() {
   saveNote.className = 'v-save ' + state.status;

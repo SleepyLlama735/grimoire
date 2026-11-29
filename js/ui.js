@@ -112,10 +112,45 @@ export function modal(title, build, { wide = false, icon = '☾' } = {}) {
     h('div', { class: 'v-ct' }, title));
   const wrap = h('div', { class: 'v-back', onclick: (e) => { if (e.target === wrap) close(); } }, card);
   card.appendChild(build(close));
+  card.querySelectorAll('textarea').forEach(fmtBar);
   document.body.appendChild(wrap);
   document.addEventListener('keydown', key);
   setTimeout(() => (card.querySelector('input,select,textarea,button:not(.v-x)') || card).focus(), 30);
   return close;
+}
+// ---------------------------------------------------------------- B / I / U / S above text boxes
+const MARKS = [['b', '**', 'Bold (Ctrl+B)', 'B'], ['i', '*', 'Italic (Ctrl+I)', 'I'], ['u', '++', 'Underline (Ctrl+U)', 'U'], ['s', '~~', 'Strike through', 'S']];
+function wrapSel(ta, mk) {
+  const { selectionStart: a, selectionEnd: z, value: v } = ta;
+  let sel = v.slice(a, z); const lead = sel.match(/^\s*/)[0], trail = sel.match(/\s*$/)[0];
+  sel = sel.trim();
+  const before = v.slice(0, a + lead.length), after = v.slice(z - trail.length);
+  // already wrapped → unwrap
+  if (sel && before.endsWith(mk) && after.startsWith(mk) && !(mk === '*' && before.endsWith('**') && !before.endsWith('***'))) {
+    ta.value = before.slice(0, -mk.length) + sel + after.slice(mk.length);
+    ta.setSelectionRange(before.length - mk.length, before.length - mk.length + sel.length);
+  } else if (sel.startsWith(mk) && sel.endsWith(mk) && sel.length > mk.length * 2) {
+    const inner = sel.slice(mk.length, -mk.length);
+    ta.value = before + inner + after; ta.setSelectionRange(before.length, before.length + inner.length);
+  } else {
+    const word = sel || 'text';
+    ta.value = before + mk + word + mk + after;
+    ta.setSelectionRange(before.length + mk.length, before.length + mk.length + word.length);
+  }
+  ta.focus(); ta.dispatchEvent(new Event('input', { bubbles: true }));
+}
+export function fmtBar(ta) {
+  if (ta.previousElementSibling?.classList.contains('v-fmt')) return;
+  const bar = h('div', { class: 'v-fmt', role: 'toolbar', 'aria-label': 'Text style' },
+    ...MARKS.map(([k, mk, tip, label]) => h('button', { type: 'button', class: 'v-fmtb v-fmt-' + k, title: tip, 'aria-label': tip,
+      onmousedown: (e) => e.preventDefault(), onclick: () => wrapSel(ta, mk) }, label)),
+    h('span', { class: 'v-fmth' }, 'Select words, then tap'));
+  ta.before(bar);
+  ta.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const k = { b: '**', i: '*', u: '++' }[e.key.toLowerCase()];
+    if (k) { e.preventDefault(); wrapSel(ta, k); }
+  });
 }
 export function confirmBox(text, yes = 'Yes, delete it') {
   return new Promise((res) => modal('Are you sure?', (close) => h('div', null,

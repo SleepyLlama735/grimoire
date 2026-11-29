@@ -48,17 +48,12 @@ const CONTENTS = [
   ['#/quotes', 'The quotes'], ['#/manhwa', 'Manhwa diary'], ['#/settings', 'Settings'],
 ];
 
-// ↩ Back · ☾ Home · ✎ Edit · ✦ Pages: your three pills, plus one menu for the app's own
-// actions (this page's edits first, then adding something new)
-const ADD = [['✦ Add ✦'], ['A book', 'add-book'], ['A reading session', 'add-log'], ['A quote', 'add-quote'], ['A manhwa', 'add-manhwa']];
-export function nav(actions = [], { home = true } = {}) {
-  const items = [...(actions.length ? [['✦ This page ✦'], ...actions] : []), ...ADD];
-  const menu = html`<details class="vn-menu vn-actm"><summary class="vn-tab">✎ Edit</summary><div class="vn-list">${items.map(([l, k]) => (k ? html`<a href="#" data-act="${k}">${l}</a>` : html`<div class="vn-h">${l}</div>`))}</div></details>`;
-  const vn = html`<div data-callout-metadata="" data-callout-fold="" data-callout="vn" class="callout"><div class="callout-title"><div class="callout-title-inner">Vn</div></div><div class="callout-content">${home ? html`<span class="mb-view-wrapper"><button type="button" class="vn-back" data-act="back">↩ Back</button></span> <a class="internal-link vn-tab" href="#/">☾ Home</a> ` : none}${menu} <details class="vn-menu"><summary class="vn-tab vn-pages">✦ Pages</summary><div class="vn-list"><div class="vn-h">✦ Contents ✦</div>${CONTENTS.map(([h, t]) => html`<a class="internal-link" href="${h}">${t}</a>`)}</div></details></div></div>`;
-  return B.embed('', html`<div class="el-div">${vn}</div>`);
-}
+// The side rail (drawn outside the note by rail.js): each page just says what it can edit
+export const CONTENTS_LIST = CONTENTS;
+export const railState = { actions: [] };
+export function nav(actions = []) { railState.actions = actions; return none; }
 
 // the whole note
 export function note({ cls = '', blocks = [], actions = [], noNav = false, home = true }) {
-  return html`<div class="markdown-reading-view"><div class="markdown-preview-view markdown-rendered node-insert-event is-readable-line-width allow-fold-headings show-indentation-guide ${cls}" tabindex="-1" id="main"><div class="markdown-preview-sizer markdown-preview-section"><div class="markdown-preview-pusher"></div><div class="mod-header"></div>${noNav ? none : nav(actions, { home })}${join(blocks)}<div class="mod-footer"></div></div></div></div>`;
+  return html`<div class="markdown-reading-view"><div class="markdown-preview-view markdown-rendered node-insert-event is-readable-line-width allow-fold-headings show-indentation-guide ${cls}" tabindex="-1" id="main"><div class="markdown-preview-sizer markdown-preview-section"><div class="markdown-preview-pusher"></div><div class="mod-header"></div>${noNav ? none : nav(actions)}${join(blocks)}<div class="mod-footer"></div></div></div></div>`;
 }

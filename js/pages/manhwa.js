@@ -1,5 +1,6 @@
 // The manhwa diary (cssclasses: manhwa): dashboard, the collection and each series' page,
 // written the way your manhwa notes write them.
+import { md } from '../parts.js';
 import { html, join, none, img, hasPic } from '../html.js';
 import { note, B, L } from '../note.js';
 import { lib } from '../store.js';
@@ -133,7 +134,7 @@ export function manhwaPage(id) {
     blocks: [
       B.div(head), B.table([' '], [[row]]),
       B.callout('mh-log', { title: 'reading log', fold: '-', content: B.table([' '], [[logview]]) }),
-      B.callout('mh-pair', { content: html`${B.callout('mh-arcs', { title: 'how each arc felt', wrap: false, content: arcs.length ? html`<ul>${arcs.map((a) => html`<li>${a.name} ${a.range ? html`<small>${a.range}</small>` : none} <span class="${a.mood || 'loved'}">${a.word || MOOD[a.mood] || a.mood}</span></li>`)}</ul>` : html`<p>Add an arc with ＋ Arc.</p>` })}${B.callout('mh-notes', { title: 'notes', wrap: false, content: join(String(m.notes || 'Write anything here.').split('\n').map((l) => html`<p>${l || html`&nbsp;`}</p>`)) })}` }),
+      B.callout('mh-pair', { content: html`${B.callout('mh-arcs', { title: 'how each arc felt', wrap: false, content: arcs.length ? html`<ul>${arcs.map((a) => html`<li>${a.name} ${a.range ? html`<small>${a.range}</small>` : none} <span class="${a.mood || 'loved'}">${a.word || MOOD[a.mood] || a.mood}</span></li>`)}</ul>` : html`<p>Add an arc with ＋ Arc.</p>` })}${B.callout('mh-notes', { title: 'notes', wrap: false, content: join(String(m.notes || 'Write anything here.').split('\n').map((l) => html`<p>${l ? md(l) : html`&nbsp;`}</p>`)) })}` }),
     ],
   });
 }
