@@ -31,7 +31,7 @@ export function drawRail(show) {
   document.body.classList.toggle('has-rail', !!show);
   if (!show) { rail.replaceChildren(); return; }
   const cur = here(), acts = railState.actions || [];
-  rail.replaceChildren(
+  rail.replaceChildren(...[
     h('button', { type: 'button', class: 'v-ri', 'data-act': 'back', 'aria-label': 'Back' }, h('span', { class: 'v-rg', 'aria-hidden': 'true' }, '↩'), tip('Back')),
     h('a', { href: '#/', class: 'v-ri' + (cur === '' ? ' is-here' : ''), 'aria-label': 'Home' }, h('span', { class: 'v-rg', 'aria-hidden': 'true' }, '☾'), tip('Home')),
     flyout('✦', 'Pages', 'v-rpages', () => CONTENTS_LIST.filter(([href]) => href !== '#/settings').map(([href, t]) => h('a', { href, class: href.slice(2) === cur ? 'is-here' : '' }, t))),
@@ -39,6 +39,6 @@ export function drawRail(show) {
     flyout('＋', 'Add', 'v-radd', () => ADD.map(actLink)),
     h('span', { class: 'v-rgap' }),
     h('a', { href: '#/settings', class: 'v-ri' + (cur === 'settings' ? ' is-here' : ''), 'aria-label': 'Settings' }, h('span', { class: 'v-rg', 'aria-hidden': 'true' }, '⚙'), tip('Settings')),
-  );
+  ].filter(Boolean));
 }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.v-rail details[open]').forEach((d) => (d.open = false)); });

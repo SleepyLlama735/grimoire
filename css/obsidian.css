@@ -173,3 +173,6 @@ body.vault-enchanted {
 }
 body.vault-enchanted .markdown-preview-view { background-color: transparent; }
 body.vault-enchanted .v-save { color: #8a5a72; }
+/* room at the top of each note where the pill row used to be, so the page sits inside its night sky */
+.markdown-reading-view .markdown-preview-sizer > .mod-header { display: block; height: 34px; }
+@media (max-width: 600px) { .markdown-reading-view .markdown-preview-sizer > .mod-header { height: 22px; } }
