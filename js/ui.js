@@ -1,0 +1,200 @@
+// Pieces shared by every page: covers, ribbons, flip cards, pop-ups, form fields.
+import { h, s, stars, flames, safeImg, nice, clamp, uniq, toast } from './util.js';
+import { coverURL } from './store.js';
+import { isReread, lastRead, progress } from './stats.js';
+
+// ---------------------------------------------------------------- covers
+export function cover(c, cls = 'bs-cover', glyph = '✦') {
+  const img = h('img', { class: cls, alt: '', loading: 'lazy', decoding: 'async' });
+  const none = () => { const d = h('span', { class: cls + ' v-nocover', 'aria-hidden': 'true' }, glyph); img.replaceWith(d); };
+  img.onerror = none;
+  Promise.resolve(coverURL(c)).then((u) => { const v = safeImg(u); if (v) img.src = v; else none(); }).catch(none);
+  return img;
+}
+
+// ---------------------------------------------------------------- ribbons (♡ ↻ ☾ ‖ ✘ ✧ ☽ + Fairyloot)
+export function ribbons(b, withStatus = true) {
+  const r = [];
+  if (b.fave) r.push(['fave', '♡', 'A favourite']);
+  if (isReread(b)) r.push(['rr', '↻', 'Re-read']);
+  if (withStatus) {
+    if (b.status === 'reading') r.push(['reading', '☾', 'Reading now']);
+    if (b.status === 'paused') r.push(['paused', '‖', 'Paused']);
+    if (b.status === 'dnf') r.push(['dnf', '✘', 'Did not finish']);
+    if (b.status === 'tbr') r.push(['tbr', '✧', 'To be read']);
+    if (b.status === 'upcoming') r.push(['upc', '☽', b.release ? 'Out ' + nice(b.release) : 'Upcoming']);
+  }
+  const fl = (b.formats || []).find((f) => /fairyloot/i.test(f));
+  if (fl) { const seq = /sequel/i.test(fl), se = /non-sub|special/i.test(fl); r.push([`fl${seq ? ' seq' : se ? ' se' : ''}`, '', fl]); }
+  return h('span', { class: 'bs-ribs' }, r.map(([c, g, tip]) => h('span', { class: 'bs-rib ' + c, 'data-tip': tip, 'aria-label': tip }, g)));
+}
+
+// ---------------------------------------------------------------- bookshelf flip card
+export function flipCard(b, { onlyYear } = {}) {
+  const link = '#/book/' + b.id;
+  const reads = (b.reads || []).filter((r) => r.end);
+  const shown = onlyYear ? reads.filter((r) => r.end.startsWith(String(onlyYear))) : reads.slice(-1);
+  const card = h('div', { class: `bs-card st-${b.status}${b.fave ? ' fv' : ''}${isReread(b) ? ' rr' : ''}`, tabindex: '0' },
+    h('div', { class: 'bs-flip' },
+      h('div', { class: 'bs-face bs-front' }, cover(b.cover)),
+      h('div', { class: 'bs-face bs-back' },
+        h('div', { class: 'bs-bt' }, h('a', { href: link }, b.title)),
+        h('div', { class: 'bs-by' }, (b.authors || []).map((a, i) => [i ? h('i', null, '&') : null, h('a', { href: '#/author/' + encodeURIComponent(a) }, a)])),
+        b.series ? h('div', { class: 'bs-ser' }, h('a', { href: '#/series' }, `${b.series}${b.seriesNo ? ' #' + b.seriesNo : ''}`)) : null,
+        h('div', { class: 'bs-rule' }),
+        b.rating ? stars(b.rating) : null,
+        b.spice ? flames(b.spice) : null,
+        b.status === 'reading' || b.status === 'paused'
+          ? [h('div', { class: 'bs-prog' }, bar(progress(b))), h('div', { class: 'bs-pg' }, h('b', null, 'page'), `${b.currentPage || 0} of ${b.totalPages || '?'}`)]
+          : b.status === 'upcoming' ? h('div', { class: 'bs-when' }, b.release ? 'Out ' + nice(b.release) : 'Release date to come')
+          : shown.map((r) => h('div', { class: 'bs-when' }, `${nice(r.start)} – ${nice(r.end)}`)),
+        h('div', { class: 'bs-tags' },
+          (b.genres || []).slice(0, 1).map((g) => h('a', { class: 'bs-tag g', href: '#/genre/' + encodeURIComponent(g) }, g)),
+          (b.tropes || []).slice(0, 2).map((t) => h('a', { class: 'bs-tag', href: '#/trope/' + encodeURIComponent(t) }, t))),
+        h('a', { class: 'bs-open', href: link }, 'Open ✦'))),
+    h('div', { class: 'bs-plaque' }, h('a', { href: link }, b.title)),
+    ribbons(b));
+  // tap to turn on phones; keyboard: Enter turns, Escape turns back
+  card.addEventListener('click', (e) => { if (e.target.closest('a')) return; card.classList.toggle('turned'); });
+  card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === card) card.classList.toggle('turned'); if (e.key === 'Escape') card.classList.remove('turned'); });
+  return card;
+}
+export function bar(pct, cls = 'bs-prog-i') { const i = h('i', { class: cls }); i.style.width = clamp(pct, 0, 100) + '%'; return i; }
+
+// constellation progress (the open grimoires)
+export function constellation(pct, seed = 0) {
+  const pts = [];
+  for (let i = 0; i < 6; i++) { const x = 4 + i * 18.4; const y = 6 + (((i * 7 + seed * 3) % 5) * 3.4); pts.push([x, y]); }
+  const lit = Math.round((pct / 100) * (pts.length - 1));
+  const d = (arr) => 'M' + arr.map((p) => p.join(' ')).join(' L');
+  const svg = s('svg', { class: 'wd-cs' + (pct >= 100 ? ' wd-csdone' : ''), viewBox: '0 0 100 24', 'aria-hidden': 'true' },
+    s('path', { class: 'wd-cs-dim', d: d(pts) }),
+    lit > 0 ? s('path', { class: 'wd-cs-glow', d: d(pts.slice(0, lit + 1)) }) : null,
+    lit > 0 ? s('path', { class: 'wd-cs-lit', d: d(pts.slice(0, lit + 1)) }) : null,
+    pts.map(([x, y], i) => i <= lit ? [s('circle', { class: 'wd-cs-halo', cx: x, cy: y, r: 4 }), s('circle', { class: 'wd-cs-on', cx: x, cy: y, r: 2.2 })] : s('circle', { class: 'wd-cs-off', cx: x, cy: y, r: 2 })));
+  return svg;
+}
+
+// ---------------------------------------------------------------- page panel + title
+export function panel(title, sub, ...kids) {
+  return h('section', { class: 'bs v-panel' },
+    title ? h('h1', { class: 'bs-ttl' }, title) : null,
+    title ? h('div', { class: 'bs-moons', 'aria-hidden': 'true' }, '☾ ✦ ☽') : null,
+    sub ? h('div', { class: 'bs-sub' }, sub) : null,
+    kids);
+}
+
+// status / filter pills
+export function pills(options, current, onPick, cls = 'bs-st') {
+  return h('div', { class: cls, role: 'group' }, options.map(([k, label]) =>
+    h('button', { type: 'button', class: 'bs-s' + (k === current ? ' on' : ''), 'aria-pressed': String(k === current), onclick: () => onPick(k) }, label)));
+}
+export function searchPill(value, onInput, placeholder = 'Seek a title, author, trope…') {
+  const inp = h('input', { type: 'search', class: 'v-search-in', placeholder, value: value || '', 'aria-label': 'Search' });
+  inp.addEventListener('input', () => onInput(inp.value));
+  return h('div', { class: 'v-search' }, inp, h('span', { class: 'v-seek', 'aria-hidden': 'true' }, 'Seek ☾'));
+}
+export function dropdown(label, options, current, onPick) {
+  const sel = h('select', { class: 'v-drop', 'aria-label': label, onchange: () => onPick(sel.value) },
+    options.map(([v, t]) => h('option', { value: v, selected: String(v) === String(current) }, t)));
+  return h('label', { class: 'v-dropw' }, h('span', { class: 'v-sr' }, label), sel);
+}
+export function empty(text) { return h('div', { class: 'v-empty' }, h('span', { 'aria-hidden': 'true' }, '☾'), text); }
+
+// ---------------------------------------------------------------- pop-up (the sale bell card)
+export function modal(title, build, { wide = false, icon = '☾' } = {}) {
+  const prev = document.activeElement;
+  const close = () => { wrap.remove(); document.removeEventListener('keydown', key); prev?.focus?.(); };
+  const key = (e) => { if (e.key === 'Escape') close(); };
+  const card = h('div', { class: 'v-modal' + (wide ? ' wide' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+    h('button', { type: 'button', class: 'v-x', 'aria-label': 'Close', onclick: close }, '✕'),
+    h('div', { class: 'wd-bell-ico', 'aria-hidden': 'true' }, icon),
+    h('div', { class: 'v-ct' }, title));
+  const wrap = h('div', { class: 'v-back', onclick: (e) => { if (e.target === wrap) close(); } }, card);
+  card.appendChild(build(close));
+  document.body.appendChild(wrap);
+  document.addEventListener('keydown', key);
+  setTimeout(() => (card.querySelector('input,select,textarea,button:not(.v-x)') || card).focus(), 30);
+  return close;
+}
+export function confirmBox(text, yes = 'Yes, delete it') {
+  return new Promise((res) => modal('Are you sure?', (close) => h('div', null,
+    h('p', { class: 'v-p' }, text),
+    h('div', { class: 'v-row v-center' },
+      h('button', { type: 'button', class: 'v-btn ghost', onclick: () => { close(); res(false); } }, 'Keep it'),
+      h('button', { type: 'button', class: 'v-btn danger', onclick: () => { close(); res(true); } }, yes))), { icon: '✘' }));
+}
+
+// ---------------------------------------------------------------- form fields
+export const field = (label, input, hint) => h('label', { class: 'v-field' }, h('span', { class: 'v-lb' }, label), input, hint ? h('small', { class: 'v-hint' }, hint) : null);
+export const textIn = (value, ph = '', type = 'text', extra = {}) => h('input', { class: 'v-in', type, value: value ?? '', placeholder: ph, ...extra });
+export const area = (value, ph = '', rows = 4) => { const t = h('textarea', { class: 'v-in', rows, placeholder: ph }); t.value = value || ''; return t; };
+
+export function chips(options, current, multi = false) {
+  let val = multi ? new Set(current || []) : current;
+  const wrap = h('div', { class: 'v-chips', role: multi ? 'group' : 'radiogroup' });
+  const draw = () => { wrap.replaceChildren(...options.map(([k, label]) => {
+    const on = multi ? val.has(k) : val === k;
+    return h('button', { type: 'button', class: 'v-chip' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => { if (multi) { val.has(k) ? val.delete(k) : val.add(k); } else val = k; draw(); wrap.dispatchEvent(new Event('change')); } }, label);
+  })); };
+  draw();
+  wrap.get = () => (multi ? [...val] : val);
+  return wrap;
+}
+
+// half-star picker: tap the left half of a star for a half
+export function starPick(value, kind = 'stars') {
+  let v = Number(value) || 0;
+  const vis = kind === 'stars' ? stars(v, 'bs-stars v-pick') : flames(v, 'bs-flames v-pick');
+  const num = h('b', { class: 'v-picknum' });
+  const wrap = h('div', { class: 'v-pickw' });
+  const set = (n) => { v = clamp(Math.round(n * 2) / 2, 0, 5); vis.style.setProperty(kind === 'stars' ? '--r' : '--s', v * 20 + '%'); num.textContent = v ? String(v) : '–'; wrap.setAttribute('aria-valuenow', String(v)); };
+  vis.addEventListener('click', (e) => { const r = vis.getBoundingClientRect(); const n = Math.ceil(((e.clientX - r.left) / r.width) * 10) / 2; set(n === v ? 0 : n); });
+  wrap.setAttribute('role', 'slider'); wrap.setAttribute('tabindex', '0'); wrap.setAttribute('aria-valuemin', '0'); wrap.setAttribute('aria-valuemax', '5');
+  wrap.setAttribute('aria-label', kind === 'stars' ? 'Rating' : 'Spice');
+  wrap.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { set(v + 0.5); e.preventDefault(); } if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { set(v - 0.5); e.preventDefault(); } });
+  wrap.append(vis, num); set(v);
+  wrap.get = () => v;
+  return wrap;
+}
+
+// tags: type and press Enter (or comma); suggestions come from what you already use
+export function tagInput(current, suggestions = [], ph = 'Type and press Enter', cls = '') {
+  let val = uniq(current || []);
+  const list = 'dl' + Math.random().toString(36).slice(2);
+  const inp = h('input', { class: 'v-in v-tagin', placeholder: ph, list });
+  const dl = h('datalist', { id: list }, suggestions.map((x) => h('option', { value: x })));
+  const box = h('div', { class: 'bs-tags v-tagbox' });
+  const draw = () => box.replaceChildren(...val.map((t) => h('span', { class: 'bs-tag ' + cls }, t, h('button', { type: 'button', class: 'v-tagx', 'aria-label': 'Remove ' + t, onclick: () => { val = val.filter((x) => x !== t); draw(); } }, '×'))));
+  const addNow = () => { const parts = inp.value.split(',').map((x) => x.trim()).filter(Boolean); if (parts.length) { val = uniq([...val, ...parts]); inp.value = ''; draw(); } };
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addNow(); } if (e.key === 'Backspace' && !inp.value && val.length) { val.pop(); draw(); } });
+  inp.addEventListener('change', addNow);
+  inp.addEventListener('blur', addNow);
+  draw();
+  const wrap = h('div', { class: 'v-tagw' }, box, inp, dl);
+  wrap.get = () => { addNow(); return val; };
+  return wrap;
+}
+
+// cover: upload a photo, or paste a web link
+export function coverPick(current, onPick, saveCover) {
+  let val = current || null;
+  const prev = h('div', { class: 'v-cvprev' });
+  const draw = () => prev.replaceChildren(val ? cover(val, 'v-cvimg') : h('span', { class: 'v-cvnone' }, 'No cover yet'));
+  const file = h('input', { type: 'file', accept: 'image/*', class: 'v-sr', 'aria-label': 'Upload a cover photo' });
+  file.addEventListener('change', async () => {
+    const f = file.files?.[0]; if (!f) return;
+    try { prev.replaceChildren(h('span', { class: 'v-cvnone' }, 'Adding…')); val = await saveCover(f); draw(); onPick?.(val); } catch (e) { toast(e.message); draw(); }
+  });
+  const url = textIn(val?.url || '', 'or paste a link to a cover picture', 'url');
+  url.addEventListener('change', () => { const u = safeImg(url.value); if (u) { val = { url: u }; draw(); } else if (url.value) toast('That link doesn\'t look like a picture link.'); });
+  draw();
+  const wrap = h('div', { class: 'v-cv' }, prev, h('div', { class: 'v-cvside' },
+    h('button', { type: 'button', class: 'v-btn small', onclick: () => file.click() }, 'Upload a photo'), file, url,
+    h('button', { type: 'button', class: 'v-link', onclick: () => { val = null; url.value = ''; draw(); } }, 'Remove cover')));
+  wrap.get = () => val;
+  return wrap;
+}
+
+export const btn = (text, onclick, cls = '') => h('button', { type: 'button', class: 'v-btn ' + cls, onclick }, text);
+export { lastRead };

@@ -1,0 +1,61 @@
+// A book's page (cssclasses: nightshade): the same HTML as your book page template.
+import { html, join, none, img, hasPic, trusted } from '../html.js';
+import { note, B, L } from '../note.js';
+import { lib, book as getBook } from '../store.js';
+import { R, fmt, MONTHS, parse } from '../rows.js';
+import { md, pl } from '../parts.js';
+
+const rCls = (n) => String(Math.round((Number(n) || 0) * 2) / 2).replace('.', '');
+const brs = (s) => join(String(s || '').split(/\n\s*\n|\/\//).map((p) => p.trim()).filter(Boolean).map((p) => md(p)), html`<br>\n`);
+const minsText = (m) => { m = Math.round(m || 0); const h = Math.floor(m / 60), r = m % 60; return [h ? `${h} hour${h === 1 ? '' : 's'}` : '', r || !h ? `${r} minute${r === 1 ? '' : 's'}` : ''].filter(Boolean).join(' '); };
+const dvDate = (s) => { const d = parse(s); return d ? `${MONTHS[d.getMonth()]} ${String(d.getDate()).padStart(2, '0')}, ${d.getFullYear()}` : ''; };
+const field = (k, v) => html`<span class="dataview inline-field"><span class="dataview inline-field-key">${k}</span><span class="dataview inline-field-value">${v}</span></span>`;
+
+// how a format shows: Fairyloot (Non-Subscription) → Fairyloot · Special Edition
+function fmtPill(f, x) {
+  if (/fairyloot/i.test(f)) {
+    const kind = x.flSeq ? 'Sub Sequel' : x.flSe ? 'Special Edition' : 'Subscription';
+    return html`<a class="internal-link bc-fmt" href="#/shelf">Fairyloot<small>${kind}</small></a>`;
+  }
+  return html`<a class="internal-link bc-fmt" href="#/shelf">${f}</a>`;
+}
+
+export function bookPage(id) {
+  const b = getBook(id);
+  if (!b) return note({ cls: 'nightshade', blocks: [B.div(html`<div class="summary-review-section"><div class="summary-box"><p class="box-title">✧Not found✧</p><div class="box-content">That book isn't on your shelf any more.</div></div></div>`)] });
+  const x = R(b);
+  const left = Math.max(0, x.tp - x.cp);
+  const reads = x.rgs;
+  const last = reads[reads.length - 1];
+  const prev = reads.slice(0, -1);
+  const nth = (i) => fmt.ord(i + 1);
+  const tropes = [...x.ts, ...(x.pov ? [`${x.pov} POV`] : [])];
+  const st = x.st === 'trash' ? 'dnf' : x.st;
+  const bd = b.breakdown || {};
+  const BD = [['plot', 'Plot'], ['characters', 'Characters'], ['writing', 'Writing'], ['world', 'World'], ['ending', 'Ending']].filter(([k]) => Number(bd[k]) > 0);
+  const card = html`<div class="bc-card"><div class="bc-left"><div class="bc-cover">${hasPic(x.cover) ? img(x.cover, 'alt=""') : html`<div class="bc-no-cover"></div>`}</div><div class="bc-prog"><div class="bc-prog-lbl">✰ Progress ✰</div><div class="bc-bar-bg"><div class="bc-bar-fill" data-s="--current:${x.cp};--total:${Math.max(1, x.tp)}"></div></div><div class="bc-prog-sub"><span class="bc-pct">${x.pct}%</span><span class="bc-left-pages">${left} ${left === 1 ? 'page' : 'pages'} left</span></div></div></div><div class="bc-right"><div class="bc-soft-band"><div class="bc-band-title">${x.name}</div><div class="bc-band-meta"><span>by </span>${join(x.aus.map((a) => html`<a href="${L.author(a)}" class="internal-link bc-pill">${a}</a>`), html`<span class="bc-and"> &amp; </span>`)}${x.se ? html`<span class="bc-dot"> · </span><a href="${L.series(x.se)}" class="internal-link bc-pill">${x.se}</a>${x.sn ? html`<span class="bc-series-num"> #${x.sn}</span>` : none}` : none}</div></div><div class="bc-stats-row"><div class="bc-sc bc-row-a"><span class="bc-sc-lbl">Status</span><span class="bc-${st}">${st}</span></div><div class="bc-sc bc-row-a"><span class="bc-sc-lbl">Rating</span><span class="bc-stars r${rCls(x.rt)}"></span></div><div class="bc-sc bc-row-a"><span class="bc-sc-lbl">Spice</span><span class="bc-spice s${rCls(x.spc)}"></span></div><div class="bc-sc bc-row-a"><span class="bc-sc-lbl">Pages</span><span class="bc-sc-val">${x.tp || '—'}</span></div><div class="bc-sc bc-row-a"><span class="bc-sc-lbl">Fave</span><span class="bc-fave-chip">${x.fv ? '♥ Yes' : '♡ No'}</span></div>${BD.length ? html`<details class="bc-breakdown"><summary>Breakdown</summary><div class="bc-bd">${BD.map(([k, l]) => html`<span class="r${rCls(bd[k])}">${l}</span>`)}</div></details>` : none}</div>${x.fmts.length ? html`<div class="bc-wide-sc bc-row-b"><span class="bc-sc-lbl-center">Format</span><div class="bc-fmt-wrap">${x.fmts.map((f) => fmtPill(f, x))}</div></div>` : none}<div class="bc-sep"></div><div><div class="bc-sec-lbl">Dates</div><div class="bc-dates-row"><div class="bc-dbox bc-row-a"><div class="bc-dbox-lbl">Started</div><div class="bc-dbox-val">${last ? fmt.long(last.s) : '—'}</div>${prev.length ? html`<details class="bc-rr"><summary class="bc-rr-btn">Previous Reads ▼</summary><div class="bc-rr-list">${join(prev.map((g, i) => `${nth(i)} read: ${fmt.long(g.s)}`), html`<br>`)}</div></details>` : none}</div><div class="bc-dbox bc-row-a"><div class="bc-dbox-lbl">Finished</div><div class="bc-dbox-val">${last && last.e ? fmt.long(last.e) : '—'}</div>${prev.length ? html`<details class="bc-rr"><summary class="bc-rr-btn">Previous Reads ▼</summary><div class="bc-rr-list">${join(prev.map((g, i) => `${nth(i)} read: ${g.e ? fmt.long(g.e) : '—'}`), html`<br>`)}</div></details>` : none}</div></div></div>${x.gs.length || x.age ? html`<div class="bc-tags-sc bc-row-b"><span class="bc-sc-lbl">Genres</span><div class="bc-tags">${x.age ? html`<a href="${L.genre(x.age)}" class="internal-link bc-pill">${x.age}</a>` : none}${x.gs.map((g) => html`<a href="${L.genre(g)}" class="internal-link bc-pill">${g}</a>`)}</div></div>` : none}${tropes.length ? html`<div class="bc-tags-sc bc-row-a"><span class="bc-sc-lbl">Tropes</span><div class="bc-tags">${tropes.slice(0, 3).map((t) => html`<a href="${L.trope(t)}" class="internal-link bc-pill">${t}</a>`)}${tropes.length > 3 ? html`<details class="bc-tags-more"><summary class="bc-show-more">Show More ▼</summary><div class="bc-tags-extra">${tropes.slice(3).map((t) => html`<a href="${L.trope(t)}" class="internal-link bc-pill">${t}</a>`)}</div></details>` : none}</div></div>` : none}${x.tag ? html`<div class="bc-footer">${x.tag.replace(/\*\*|__/g, '')}</div>` : none}</div></div>`;
+
+  const log = x.log.slice().sort((a, b2) => (a.date < b2.date ? -1 : 1));
+  const logCallout = B.callout('readlog', {
+    title: '✧Reading Log✧', fold: '-',
+    content: log.length ? html`<ul>${log.map((l, i) => html`<li data-act="edit-log:${b.id}:${i}">${field('pages', l.pages || 0)} ${field('time', minsText(l.minutes))} ${field('logged', dvDate(l.date))}</li>`)}</ul>` : html`<p>Nothing logged yet. Use ☾ Log at the top to add a reading session.</p>`,
+  });
+
+  const sr = html`<div class="summary-review-section"><div class="summary-box"><p class="box-title">✧Summary✧</p><div class="box-content">${brs(b.summary)}</div></div><div class="review-box"><p class="box-title">✧Review✧</p><div class="box-content">${brs(b.review)}</div></div></div>`;
+
+  const qs = lib().quotes.filter((q) => q.bookId === b.id).sort((a, c) => (parseInt(a.page, 10) || 0) - (parseInt(c.page, 10) || 0));
+  const qcard = (q) => html`<div class="q-card" data-act="edit-quote:${q.id}" title="Tap to edit this quote"><div class="q-quote">${pl(q.text)}</div><div class="q-info">${q.page ? html`<span class="q-page" data-act="edit-quote:${q.id}" title="Edit this quote">— Page ${q.page}</span>` : html`<span class="q-page" data-act="edit-quote:${q.id}" title="Edit this quote">— ✎</span>`}<span class="q-heart" data-act="fave-quote:${q.id}" title="Favourite">${q.fave ? html`<a>💘</a>` : '♡'}</span>${q.speaker ? html`<div class="q-speaker">${q.speaker}</div>` : none}${(q.tags || []).length ? html`<div class="q-tags">${q.tags.map((t) => html`<span class="q-tag"><a href="#/quotes" class="internal-link">${TAGS[t] || t}</a></span>`)}</div>` : none}</div>${q.comment ? html`<details class="q-comment"><summary>Comment</summary><div class="q-comment-content">${brs(q.comment)}</div></details>` : none}</div>`;
+  const quotes = qs.length ? [B.div(html`<br><div class="quote-title-wrapper"><div class="quote-title-back"></div><div class="quote-title-front">𓂃🖊 Quotes </div></div>`), B.div(html`<div class="quote-masonry">${qs.map(qcard)}</div>`)] : [];
+  const pics = b.board || [];
+  const board = pics.length ? [B.div(html`<div class="quote-title-wrapper"><div class="quote-title-back"></div><div class="quote-title-front">𓂃🖌 Mood Board </div></div>`), B.br(), B.div(html`<div class="wd-board"><div class="wd-vb">${pics.map((p, i) => html`<div class="wd-pol" data-act="edit-pic:${b.id}:${i}">${img(p.pic, `alt="${''}"`)}<span>${p.caption || ''}</span></div>`)}</div></div>`)] : [];
+
+  return note({
+    cls: 'nightshade',
+    actions: [['Edit this book', `edit-book:${b.id}`], ['Log a reading session', `log-book:${b.id}`], ['Add a quote', `quote-book:${b.id}`], ['Pin a mood board picture', `pic-book:${b.id}`],
+      ...(qs.length ? [[`Edit a quote (${qs.length})…`, `pick-quote:${b.id}`]] : [])],
+    blocks: [B.div(card), logCallout, B.div(sr), ...quotes, ...board],
+  });
+}
+
+export const TAGS = { badass: 'Badass', cute: 'Cute', faves: 'Faves', heartbreaking: 'Heartbreaking', 'holy-shit': 'Holy Shit', lol: 'LOL', relateable: 'Relateable', 'book-boyfriend': 'Top Tier Book Boyfriend', yearning: 'Yearning', devoted: 'Devoted', possessive: 'Possessive', tension: 'Tension', ominous: 'Ominous', foreshadowing: 'Foreshadowing', profound: 'Profound' };
+export { trusted };

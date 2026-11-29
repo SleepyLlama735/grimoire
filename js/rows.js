@@ -1,0 +1,112 @@
+// What each of your Dataview queries works out from a book's properties,
+// worked out once here so every page reads the same values.
+import { lib } from './store.js';
+
+// ---------------------------------------------------------------- dates
+export const pad = (n, w = 2) => String(n).padStart(w, '0');
+export const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const todayISO = () => iso(new Date());
+export const parse = (s) => { if (!s) return null; const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+export const dayMs = 86400000;
+export const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / dayMs);
+export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const MON = MONTHS.map((m) => m.slice(0, 3));
+export const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+export const WDL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+export const wdIdx = (d) => (d.getDay() + 6) % 7;   // Monday = 0
+export const dayOfYear = (d) => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(d.getFullYear(), 0, 1)) / dayMs) + 1;
+export const daysInYear = (y) => ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 366 : 365);
+// Luxon formats your queries use
+export const fmt = {
+  dMMM: (s) => { const d = parse(s); return d ? `${d.getDate()} ${MON[d.getMonth()]}` : ''; },
+  dMMMy: (s) => { const d = parse(s); return d ? `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}` : ''; },
+  dMMMMy: (s) => { const d = parse(s); return d ? `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` : ''; },
+  cccdLLL: (s) => { const d = parse(s); return d ? `${WD[wdIdx(d)]} ${d.getDate()} ${MON[d.getMonth()]}` : ''; },
+  ord: (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : n % 10 === 1 ? 'st' : n % 10 === 2 ? 'nd' : n % 10 === 3 ? 'rd' : 'th'),
+  long: (s) => { const d = parse(s); return d ? `${fmt.ord(d.getDate())} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` : ''; },
+};
+export const hm = (m) => { m = Math.round(m || 0); const h = Math.floor(m / 60); return `${h}h ${m - h * 60}m`; };
+export const hmShort = (m) => { m = Math.round(m || 0); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; };
+export const num = (n) => Number(n || 0).toLocaleString('en-GB');
+export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+export const r1 = (n) => Math.round(n * 10) / 10;
+export const roman = (n) => ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'][n - 1] || String(n);
+export const uniq = (a) => [...new Set(a.filter((x) => x != null && x !== ''))];
+export const sum = (a) => a.reduce((x, y) => x + (Number(y) || 0), 0);
+export const avg = (a) => (a.length ? sum(a) / a.length : 0);
+export const lc = (s) => String(s ?? '').toLowerCase();
+
+// ---------------------------------------------------------------- books
+export const books = () => lib().books;
+export const shelfBooks = () => books().filter((b) => b.status !== 'trash');
+
+let memo = new WeakMap();
+export function R(b) {
+  if (memo.has(b)) return memo.get(b);
+  const st = b.status || 'tbr';
+  const reads = (b.reads || []).filter((r) => r.start);
+  const rgs = reads.map((r) => ({ s: r.start, e: r.end || '' }));
+  const yrs = uniq(rgs.flatMap((g) => [g.s.slice(0, 4), g.e ? g.e.slice(0, 4) : null]));
+  const last = rgs[rgs.length - 1] || null;
+  const dS = last ? last.s : '';
+  const dE = last ? last.e : '';
+  const cp = Number(b.currentPage) || 0, tp = Number(b.totalPages) || 0;
+  const pct = tp > 0 ? Math.round((cp / tp) * 100) : 0;
+  const fm = lc((b.formats || []).join(' '));
+  const flt = lc(b.flType || '');
+  const isFL = fm.includes('fairyloot');
+  const flSeq = isFL && (flt.includes('sequel') || (!flt && fm.includes('sequel')));
+  const flSe = isFL && !flSeq && (flt.includes('general') || (!flt && (fm.includes('special') || fm.includes('non-sub'))));
+  const flSub = isFL && !flSeq && !flSe;
+  const log = (b.log || []).filter((l) => l.date);
+  const mins = sum(log.map((l) => l.minutes));
+  const logPages = sum(log.map((l) => l.pages));
+  const pph = tp > 0 && mins > 0 ? Math.round((tp / mins) * 60) : 0;
+  const se = b.series && !['standalone', 'series'].includes(lc(b.series)) ? b.series : '';
+  const x = {
+    b, id: b.id, name: b.title || 'Untitled', st, rgs, yrs, dS, dE, lastDate: dE || dS,
+    cp, tp, pct, rr: rgs.filter((g) => g.e).length > 1 || !!b.reread, fv: !!b.fave,
+    isFL, flSeq, flSe, flSub, aus: (b.authors || []).filter(Boolean), se, sn: b.seriesNo ? String(b.seriesNo) : '',
+    gs: (b.genres || []).filter(Boolean), ts: (b.tropes || []).filter(Boolean), fmts: (b.formats || []).filter(Boolean),
+    rt: Number(b.rating) || 0, spc: Number(b.spice) || 0, cover: b.cover || null,
+    tag: b.tagline || '', sum: String(b.summary || '').split(/\n\s*\n|\/\//).map((s) => s.trim()).filter(Boolean),
+    age: b.age || '', pov: b.pov || '', rel: b.release || '', log, mins, logPages, pph,
+  };
+  memo.set(b, x);
+  return x;
+}
+export const clearMemo = () => { memo = new WeakMap(); };
+
+// all reading-log entries, with the book they belong to
+export function allLogs(filter) {
+  const out = [];
+  for (const b of books()) for (const l of b.log || []) if (l.date && (!filter || filter(l))) out.push({ ...l, book: b, name: b.title || 'Untitled', pages: Number(l.pages) || 0, mins: Number(l.minutes) || 0 });
+  return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+}
+
+// a finished read ends in the year (the year of the last read, like your queries)
+export const endYear = (x) => (x.lastDate ? x.lastDate.slice(0, 4) : '');
+export const finishedIn = (x, y) => x.st === 'finished' && x.dE && x.dE.slice(0, 4) === String(y);
+export const finishedEver = (x, y) => x.rgs.some((g) => g.e && g.e.slice(0, 4) === String(y)) && x.st !== 'dnf';
+
+// ---------------------------------------------------------------- authors, series, tags
+export const authorInfo = (n) => lib().authors[n] || {};
+export function authorNames() {
+  return uniq([...books().flatMap((b) => b.authors || []), ...Object.keys(lib().authors)]).sort((a, b) => a.localeCompare(b));
+}
+export const seriesInfo = (n) => lib().series[n] || {};
+export function seriesNames() { return uniq(books().map((b) => R(b).se)).sort((a, b) => a.localeCompare(b)); }
+export function tagNames(kind) { return uniq(books().flatMap((b) => b[kind] || [])).sort((a, b) => a.localeCompare(b)); }
+
+// sort helper
+export const by = (f, dir = 1) => (a, b) => { const x = f(a), y = f(b); return x < y ? -dir : x > y ? dir : 0; };
+
+// the same tiny markdown your blurbs use: **bold**, *italic*, _italic_
+export function inlineMd(s) {
+  // returns [ [text, bold, italic], ... ] pieces; drawn by the caller
+  const out = []; const re = /(\*\*|__)(.+?)\1|(\*|_)([^*_\s][^*_]*?)\3/g; let i = 0, m;
+  const t = String(s || '');
+  while ((m = re.exec(t))) { if (m.index > i) out.push([t.slice(i, m.index), 0, 0]); if (m[2] != null) out.push([m[2], 1, 0]); else out.push([m[4], 0, 1]); i = re.lastIndex; }
+  if (i < t.length) out.push([t.slice(i), 0, 0]);
+  return out;
+}

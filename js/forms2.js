@@ -1,0 +1,180 @@
+// Pop-up forms for the series page wiki (recaps, characters, world building, dragons,
+// quotes), special-edition sales and subscription boxes. Nobody types any HTML.
+import { h, uid, toast } from './util.js';
+import { lib, commit, saveCover, book as getBook } from './store.js';
+import { modal, field, textIn, area, chips, coverPick, confirmBox, tagInput } from './ui.js';
+import { pickBook } from './forms.js';
+import { ICONS, REL, seriesBooks } from './pages/series.js';
+
+const err = (form, msg) => { let e = form.querySelector('.v-err'); if (!e) { e = h('div', { class: 'v-err', role: 'alert' }); form.prepend(e); } e.textContent = msg; };
+const ser = (name) => (lib().series[name] = lib().series[name] || {});
+const actions = (onDelete, label) => h('div', { class: 'v-actions' }, onDelete ? h('button', { type: 'button', class: 'v-link danger', onclick: onDelete }, 'Delete') : null, h('button', { type: 'submit', class: 'v-go' }, label));
+function save(list, i, item) { if (i == null) list.push(item); else list[i] = item; commit(); }
+function del(list, i, close, what) { return async () => { if (await confirmBox(`Delete ${what}?`)) { list.splice(i, 1); commit(); close(); } }; }
+const bookTitles = (name) => seriesBooks(name).map((x) => x.name);
+
+// ---------------------------------------------------------------- recaps
+export function recapForm(name, i) {
+  const list = (ser(name).recaps = ser(name).recaps || []);
+  const r = i == null ? { book: bookTitles(name)[0] || '', prog: '', cps: [{ label: '25%', text: '' }] } : structuredClone(list[i]);
+  modal(i == null ? 'A recap' : 'Edit this recap', (close) => {
+    const bk = textIn(r.book, 'Book title', 'text', { list: 'v-bk-dl' });
+    const prog = textIn(r.prog, '100%');
+    const box = h('div', { class: 'v-eds' });
+    const draw = () => box.replaceChildren(...r.cps.map((c, j) => {
+      const l = textIn(c.label, '25%'); l.oninput = () => (c.label = l.value);
+      const t = area(c.text, 'What happens up to here. A blank line starts a new paragraph.', 6); t.oninput = () => (c.text = t.value);
+      return h('div', { class: 'v-ed' }, field('Checkpoint', l), field('Recap', t), h('button', { type: 'button', class: 'v-link', onclick: () => { r.cps.splice(j, 1); draw(); } }, 'Remove this part'));
+    }), h('button', { type: 'button', class: 'v-link', onclick: () => { r.cps.push({ label: '', text: '' }); draw(); } }, '+ Add another part'));
+    draw();
+    const form = h('form', { class: 'v-form', novalidate: true }, h('datalist', { id: 'v-bk-dl' }, bookTitles(name).map((t) => h('option', { value: t }))), h('div', { class: 'v-grid2' }, field('Book', bk), field('How far it covers', prog)), box, actions(i == null ? null : del(list, i, close, 'this recap'), 'Save ✦'));
+    form.addEventListener('submit', (e) => { e.preventDefault(); if (!bk.value.trim()) return err(form, 'Which book is this recap for?'); save(list, i, { book: bk.value.trim(), prog: prog.value.trim(), cps: r.cps.filter((c) => c.label || c.text) }); close(); });
+    return form;
+  }, { wide: true });
+}
+
+// ---------------------------------------------------------------- characters
+const people = (arr) => (arr || []).map((p) => `${p.dead ? '✝ ' : ''}${p.name}${p.label ? ` | ${p.label}` : ''}${p.pic?.url ? ` | ${p.pic.url}` : ''}`).join('\n');
+const parsePeople = (s) => s.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const dead = /^✝\s*/.test(l); const [n, lab = '', u = ''] = l.replace(/^✝\s*/, '').split('|').map((x) => x.trim()); return { name: n, label: lab, pic: /^https?:/.test(u) ? { url: u } : null, dead }; });
+export function charForm(name, i) {
+  const list = (ser(name).chars = ser(name).chars || []);
+  const c = i == null ? { name: '', lead: false, powers: [], rels: {}, facts: [], gallery: [], comp: { label: 'Dragons', items: [] } } : structuredClone(list[i]);
+  modal(i == null ? 'A new character' : c.name, (close) => {
+    const pic = coverPick(c.pic, null, saveCover);
+    const nm = textIn(c.name, 'Name'), role = textIn(c.role, 'First-Year Rider • Fourth Wing');
+    const flags = chips([['lead', '✦ Main character'], ['dead', '✝ Deceased']], [c.lead ? 'lead' : '', c.dead ? 'dead' : ''].filter(Boolean), true);
+    const powers = tagInput(c.powers || [], [], 'Lightning…');
+    const desc = area(c.desc, 'A short description for the card', 3);
+    const love = textIn(c.love, 'Love interest'), bonded = textIn(c.bonded, 'Bonded to');
+    const bio = area(c.bio, 'Background (for the pop-up). A blank line starts a new paragraph.', 6);
+    const gallery = area((c.gallery || []).map((g) => g.url || '').filter(Boolean).join('\n'), 'More picture links for the pop-up, one per line', 2);
+    const facts = area((c.facts || []).map(([k, v]) => `${k}: ${String(v).replace(/\n/g, ' / ')}`).join('\n'), 'One per line, like  Age: 20 (Fourth Wing) / 21 (Onyx Storm)', 4);
+    const compLabel = textIn(c.comp?.label || 'Dragons', 'Dragons');
+    const comp = area((c.comp?.items || []).map((d) => [d.name, d.sub, d.pic?.url, d.color].filter((x) => x != null).join(' | ')).join('\n'), 'Name | small text | picture link | colour (#1b1b22), one per line', 3);
+    const rels = Object.fromEntries(REL.map(([k, l]) => [k, area(people(c.rels?.[k]), `Name | how they're related | picture link — put ✝ first if they've died`, 3)]));
+    const otherLabel = textIn(c.rels?.otherLabel || '', 'Mentors (the name of the “Other” group)');
+    const form = h('form', { class: 'v-form', novalidate: true },
+      h('div', { class: 'v-top' }, pic, h('div', { class: 'v-topside' }, field('Name', nm), field('Role', role), field('', flags))),
+      field('Powers', powers), field('Card text', desc), h('div', { class: 'v-grid2' }, field('Love interest', love), field('Bonded', bonded)),
+      h('details', { class: 'v-more' }, h('summary', null, 'Relationships & bio pop-up'), field('Background', bio), field('Gallery', gallery), field('Quick facts', facts),
+        h('div', { class: 'v-grid2' }, field('Companions title', compLabel)), field('Companions', comp),
+        ...REL.map(([k, l]) => field(l, rels[k])), field('Name of “Other”', otherLabel)),
+      actions(i == null ? null : del(list, i, close, `“${c.name}”`), 'Save ✦'));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!nm.value.trim()) return err(form, 'Give them a name.');
+      const relOut = Object.fromEntries(REL.map(([k]) => [k, parsePeople(rels[k].value)]));
+      relOut.otherLabel = otherLabel.value.trim();
+      save(list, i, { name: nm.value.trim(), role: role.value.trim(), pic: pic.get(), lead: flags.get().includes('lead'), dead: flags.get().includes('dead'), powers: powers.get(), desc: desc.value.trim(), love: love.value.trim(), bonded: bonded.value.trim(), bio: bio.value,
+        gallery: gallery.value.split('\n').map((u) => u.trim()).filter((u) => /^https?:/.test(u)).map((u) => ({ url: u })),
+        facts: facts.value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const k = l.indexOf(':'); return k > 0 ? [l.slice(0, k).trim(), l.slice(k + 1).trim().replace(/\s*\/\s*/g, '\n')] : [l, '']; }),
+        comp: { label: compLabel.value.trim() || 'Companions', items: comp.value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const [n, sub = '', u = '', col = ''] = l.split('|').map((x) => x.trim()); return { name: n, sub, pic: /^https?:/.test(u) ? { url: u } : null, color: col }; }) },
+        rels: relOut });
+      close(); toast('Saved ✦');
+    });
+    return form;
+  }, { wide: true });
+}
+
+// ---------------------------------------------------------------- world building
+export function loreForm(name, i) {
+  const list = (ser(name).lore = ser(name).lore || []);
+  const l = i == null ? { icon: 'feather', title: '', entries: [{ title: '', text: '' }] } : structuredClone(list[i]);
+  modal(i == null ? 'World building' : l.title, (close) => {
+    const icon = chips(ICONS.map((k) => [k, k]), l.icon || 'feather');
+    const title = textIn(l.title, 'Dragons and bonds');
+    const box = h('div', { class: 'v-eds' });
+    const draw = () => box.replaceChildren(...l.entries.map((en, j) => {
+      const t = textIn(en.title, 'Entry title'); t.oninput = () => (en.title = t.value);
+      const x = area(en.text, 'What you know', 4); x.oninput = () => (en.text = x.value);
+      return h('div', { class: 'v-ed' }, field('Entry', t), field('Text', x), h('button', { type: 'button', class: 'v-link', onclick: () => { l.entries.splice(j, 1); draw(); } }, 'Remove'));
+    }), h('button', { type: 'button', class: 'v-link', onclick: () => { l.entries.push({ title: '', text: '' }); draw(); } }, '+ Add an entry'));
+    draw();
+    const form = h('form', { class: 'v-form', novalidate: true }, field('Topic', title), field('Icon', icon), box, actions(i == null ? null : del(list, i, close, 'this topic'), 'Save ✦'));
+    form.addEventListener('submit', (e) => { e.preventDefault(); if (!title.value.trim()) return err(form, 'Name the topic.'); save(list, i, { icon: icon.get(), title: title.value.trim(), entries: l.entries.filter((x) => x.title || x.text) }); close(); });
+    return form;
+  }, { wide: true });
+}
+
+// ---------------------------------------------------------------- dragons (dens)
+const DENS = ['red', 'orange', 'green', 'blue', 'brown', 'black', 'golden', 'irid'];
+export function denForm(name, i) {
+  const list = (ser(name).dens = ser(name).dens || []);
+  const d = i == null ? { color: 'red', name: 'Red', traits: '', tails: [], items: [] } : structuredClone(list[i]);
+  modal(i == null ? 'A dragon den' : d.name, (close) => {
+    const color = chips(DENS.map((k) => [k, k]), d.color || 'red');
+    const nm = textIn(d.name, 'Red'), traits = area(d.traits, 'Traits', 3), tails = tagInput(d.tails || [], [], 'swordtail');
+    const box = h('div', { class: 'v-eds' });
+    const draw = () => box.replaceChildren(...d.items.map((g, j) => {
+      const n = textIn(g.name, 'Dragon name'); n.oninput = () => (g.name = n.value);
+      const t = textIn(g.tail, 'swordtail'); t.oninput = () => (g.tail = t.value);
+      const r = textIn(g.rider, 'Rider'); r.oninput = () => (g.rider = r.value);
+      const u = textIn(g.pic?.url || '', 'Picture link (optional)', 'url'); u.oninput = () => (g.pic = u.value ? { url: u.value } : null);
+      const x = area(g.desc, 'About this dragon', 3); x.oninput = () => (g.desc = x.value);
+      return h('div', { class: 'v-ed' }, h('div', { class: 'v-grid2' }, field('Name', n), field('Tail', t), field('Rider', r)), field('Picture', u), field('About', x), h('button', { type: 'button', class: 'v-link', onclick: () => { d.items.splice(j, 1); draw(); } }, 'Remove'));
+    }), h('button', { type: 'button', class: 'v-link', onclick: () => { d.items.push({ name: '', tail: '', rider: '', desc: '' }); draw(); } }, '+ Add a dragon'));
+    draw();
+    const form = h('form', { class: 'v-form', novalidate: true }, field('Colour', color), field('Den name', nm), field('Traits', traits), field('Common tails', tails), box, actions(i == null ? null : del(list, i, close, 'this den'), 'Save ✦'));
+    form.addEventListener('submit', (e) => { e.preventDefault(); save(list, i, { color: color.get(), name: nm.value.trim() || color.get(), traits: traits.value, tails: tails.get(), items: d.items.filter((g) => g.name) }); close(); });
+    return form;
+  }, { wide: true });
+}
+
+// ---------------------------------------------------------------- series quotes
+export function seriesQuoteForm(name, i) {
+  const list = (ser(name).quotes = ser(name).quotes || []);
+  const q = i == null ? { text: '', who: '', book: bookTitles(name)[0] || '' } : structuredClone(list[i]);
+  modal(i == null ? 'A quote for the series' : 'Edit this quote', (close) => {
+    const t = area(q.text, 'The quote', 4), who = textIn(q.who, 'Who said it'), bk = textIn(q.book, 'Book', 'text', { list: 'v-bk-dl2' });
+    const form = h('form', { class: 'v-form', novalidate: true }, h('datalist', { id: 'v-bk-dl2' }, bookTitles(name).map((x) => h('option', { value: x }))), field('Quote', t), h('div', { class: 'v-grid2' }, field('Who', who), field('Book', bk)), actions(i == null ? null : del(list, i, close, 'this quote'), 'Save ✦'));
+    form.addEventListener('submit', (e) => { e.preventDefault(); if (!t.value.trim()) return err(form, 'Write the quote first.'); save(list, i, { text: t.value.trim(), who: who.value.trim(), book: bk.value.trim() }); close(); });
+    return form;
+  }, { wide: true });
+}
+
+// ---------------------------------------------------------------- special edition sales
+export function editionForm(bookId, i) {
+  const b = getBook(bookId);
+  if (!b) return pickBook('Which book is the sale for?', (id) => editionForm(id), () => true);
+  b.editions = b.editions || [];
+  const e0 = i == null ? { shop: 'Fairyloot', type: 'general', sale: '', delivery: '', price: null, bought: false } : structuredClone(b.editions[Number(i)]);
+  modal(i == null ? 'A special edition sale' : 'This sale', (close) => {
+    const shop = chips([['Fairyloot', 'Fairyloot'], ['Waterstones', 'Waterstones']], e0.shop || 'Fairyloot');
+    const type = chips([['general', 'General sale'], ['sequel', 'Sub sequel']], e0.type || 'general');
+    const sale = textIn(e0.sale, '', 'datetime-local'), del2 = textIn(e0.delivery, 'May-July 2027');
+    const price = textIn(e0.price ?? '', '£', 'number', { min: 0, step: '0.01' }), paid = textIn(e0.paid ?? '', 'If different', 'number', { min: 0, step: '0.01' });
+    const bought = chips([['yes', '✓ Bought it']], e0.bought ? ['yes'] : [], true);
+    const cv = textIn(e0.cover?.url || '', 'Link to the edition cover (optional)', 'url');
+    const form = h('form', { class: 'v-form', novalidate: true }, h('p', { class: 'v-p' }, b.title), field('Shop', shop), field('Kind', type), h('div', { class: 'v-grid2' }, field('Sale opens', sale), field('Ships', del2), field('Price', price), field('Paid', paid)), field('', bought), field('Edition cover', cv),
+      actions(i == null ? null : async () => { if (await confirmBox('Delete this sale?')) { b.editions.splice(Number(i), 1); commit(); close(); } }, 'Save ✦'));
+    form.addEventListener('submit', (e) => { e.preventDefault(); if (!sale.value && !del2.value.trim()) return err(form, 'Add when the sale opens or when it ships.');
+      const n = { ...e0, shop: shop.get(), type: type.get(), sale: sale.value, delivery: del2.value.trim(), price: price.value === '' ? null : Number(price.value), paid: paid.value === '' ? null : Number(paid.value), bought: bought.get().length > 0, cover: cv.value ? { url: cv.value } : null };
+      if (i == null) b.editions.push(n); else b.editions[Number(i)] = n; commit(); close(); toast('Saved ✦'); });
+    return form;
+  }, { wide: true });
+}
+
+// ---------------------------------------------------------------- subscription boxes
+export function subsForm() {
+  const L = lib(); const subs = structuredClone(L.subs || []);
+  modal('Subscription boxes', (close) => {
+    const box = h('div', { class: 'v-eds' });
+    const draw = () => box.replaceChildren(...subs.map((s, j) => {
+      const n = textIn(s.box, 'Fairyloot'); n.oninput = () => (s.box = n.value);
+      const d = textIn(s.day ?? '', 'Day of the month', 'number', { min: 1, max: 31 }); d.oninput = () => (s.day = Number(d.value) || 1);
+      const p = textIn(s.price ?? '', '£', 'number', { min: 0, step: '0.01' }); p.oninput = () => (s.price = Number(p.value) || 0);
+      return h('div', { class: 'v-ed' }, h('div', { class: 'v-grid2' }, field('Box', n), field('Paid on day', d), field('Price', p)), h('button', { type: 'button', class: 'v-link', onclick: () => { subs.splice(j, 1); draw(); } }, 'Remove this box'));
+    }), h('button', { type: 'button', class: 'v-link', onclick: () => { subs.push({ box: '', day: 1, price: 0 }); draw(); } }, '+ Add a box'));
+    draw();
+    const form = h('form', { class: 'v-form', novalidate: true }, h('p', { class: 'v-p small' }, 'These show in the purse every month. Tap a box in a month on the horizon page to skip that month.'), box, actions(null, 'Save ✦'));
+    form.addEventListener('submit', (e) => { e.preventDefault(); L.subs = subs.filter((s) => s.box.trim()); commit(); close(); });
+    return form;
+  }, { wide: true });
+}
+export function toggleSkip(boxName, month) {
+  const L = lib(); L.skips = L.skips || [];
+  const i = L.skips.findIndex((k) => k.box === boxName && k.month === month);
+  if (i >= 0) L.skips.splice(i, 1); else L.skips.push({ box: boxName, month });
+  commit(); toast(i >= 0 ? 'Not skipping that month' : 'Skipped that month ☾');
+}
+export { uid };

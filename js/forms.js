@@ -1,0 +1,385 @@
+// The pop-up forms: add / edit a book, log a reading session, a quote, a manhwa,
+// an author's details, a series. No HTML or code for anyone to type.
+import { h, uid, todayISO, toast, uniq } from './util.js';
+import { lib, commit, saveCover, deleteCover, book as getBook } from './store.js';
+import { STATUSES, allTags, allFormats, allAuthors } from './stats.js';
+import { modal, field, textIn, area, chips, starPick, tagInput, coverPick, confirmBox } from './ui.js';
+
+export const BDK = [['plot', 'Plot'], ['characters', 'Characters'], ['writing', 'Writing'], ['world', 'World'], ['ending', 'Ending']];
+const STATUS_OPTS = STATUSES.map(([k, l, g]) => [k, `${g} ${l}`]);
+const FORMAT_SUGGEST = ['Hardcover', 'Paperback', 'Kindle', 'Kindle Unlimited', 'Ebook', 'Audiobook', 'Library', 'Fairyloot (Subscription)', 'Fairyloot (Sub Sequel)', 'Fairyloot (Non-Subscription)', 'Waterstones Exclusive'];
+
+function err(form, msg) { let e = form.querySelector('.v-err'); if (!e) { e = h('div', { class: 'v-err', role: 'alert' }); form.prepend(e); } e.textContent = msg; e.scrollIntoView({ block: 'nearest' }); }
+
+// ---------------------------------------------------------------- book
+export function bookForm(existing, preset = {}) {
+  const b = existing ? structuredClone(existing) : { id: uid(), status: 'tbr', reads: [], log: [], authors: [], genres: [], tropes: [], formats: [], editions: [], created: todayISO(), ...preset };
+  modal(existing ? 'Edit this grimoire' : 'A new grimoire', (close) => {
+    const f = {
+      title: textIn(b.title, 'Title'),
+      authors: tagInput(b.authors, allAuthors().map((a) => a.name), 'Author (Enter to add another)', 'au'),
+      series: textIn(b.series, 'Series (optional)', 'text', { list: 'v-series-dl' }),
+      seriesNo: textIn(b.seriesNo, '#', 'text', { inputmode: 'decimal', class: 'v-in v-num' }),
+      status: chips(STATUS_OPTS, b.status),
+      start: textIn(b.reads.at(-1)?.start || (existing ? '' : todayISO()), '', 'date'),
+      end: textIn(b.reads.at(-1)?.end || '', '', 'date'),
+      release: textIn(b.release, '', 'date'),
+      current: textIn(b.currentPage ?? '', '0', 'number', { min: 0, inputmode: 'numeric' }),
+      total: textIn(b.totalPages ?? '', 'Pages', 'number', { min: 0, inputmode: 'numeric' }),
+      rating: starPick(b.rating, 'stars'),
+      spice: starPick(b.spice, 'flames'),
+      fave: chips([['yes', '♡ Favourite']], b.fave ? ['yes'] : [], true),
+      genres: tagInput(b.genres, allTags('genres'), 'Genre', 'g'),
+      tropes: tagInput(b.tropes, allTags('tropes'), 'Trope'),
+      formats: tagInput(b.formats, uniq([...FORMAT_SUGGEST, ...allFormats()]), 'Format (Hardcover, Kindle…)'),
+      cover: coverPick(b.cover, null, saveCover),
+      tagline: textIn(b.tagline, 'A line that sums it up'),
+      age: textIn(b.age, 'Adult, NA, YA…'),
+      pov: textIn(b.pov, 'Single, Dual, Multi…'),
+      summary: area(b.summary, 'What it\'s about'),
+      review: area(b.review, 'What you thought'),
+      flType: chips([['', 'Work it out from the format'], ['sub', 'Subscription'], ['sequel', 'Sub sequel'], ['general', 'Special edition']], b.flType || ''),
+      bd: BDK.map(([k]) => starPick(b.breakdown?.[k] || 0, 'stars')),
+    };
+    const readsBox = h('div', { class: 'v-reads' });
+    let earlier = b.reads.slice(0, -1);
+    const drawEarlier = () => readsBox.replaceChildren(
+      ...earlier.map((r, i) => h('div', { class: 'v-row v-readrow' },
+        h('span', { class: 'v-lb' }, `Read ${i + 1}`),
+        (() => { const a = textIn(r.start, '', 'date'); a.onchange = () => (r.start = a.value); return a; })(),
+        h('span', null, '→'),
+        (() => { const a = textIn(r.end, '', 'date'); a.onchange = () => (r.end = a.value); return a; })(),
+        h('button', { type: 'button', class: 'v-link', onclick: () => { earlier.splice(i, 1); drawEarlier(); } }, 'Remove'))),
+      h('button', { type: 'button', class: 'v-link', onclick: () => { earlier.push({ start: '', end: '' }); drawEarlier(); } }, '+ Add an earlier read'));
+    drawEarlier();
+
+    // editions: Fairyloot / Waterstones sales
+    let eds = structuredClone(b.editions || []);
+    const edBox = h('div', { class: 'v-eds' });
+    const drawEds = () => edBox.replaceChildren(
+      ...eds.map((e, i) => {
+        const shop = chips([['Fairyloot', 'Fairyloot'], ['Waterstones', 'Waterstones']], e.shop || 'Fairyloot');
+        shop.addEventListener('change', () => (e.shop = shop.get()));
+        const type = chips([['general', 'General sale'], ['sequel', 'Sub sequel']], e.type || 'general');
+        type.addEventListener('change', () => (e.type = type.get()));
+        const sale = textIn(e.sale || '', '', 'datetime-local'); sale.onchange = () => (e.sale = sale.value);
+        const del = textIn(e.delivery || '', 'May-July 2027 (when it ships)'); del.onchange = () => (e.delivery = del.value);
+        const price = textIn(e.price ?? '', '£', 'number', { min: 0, step: '0.01', inputmode: 'decimal' }); price.onchange = () => (e.price = price.value === '' ? null : Number(price.value));
+        const bought = chips([['yes', '✓ Bought it']], e.bought ? ['yes'] : [], true); bought.addEventListener('change', () => (e.bought = bought.get().length > 0));
+        const cv = textIn(e.cover?.url || e.coverUrl || '', 'Link to the special edition cover (optional)', 'url'); cv.onchange = () => (e.cover = cv.value ? { url: cv.value } : null);
+        const paid = textIn(e.paid ?? '', 'What you paid, if different', 'number', { min: 0, step: '0.01', inputmode: 'decimal' }); paid.onchange = () => (e.paid = paid.value === '' ? null : Number(paid.value));
+        return h('div', { class: 'v-ed' }, shop, type, h('div', { class: 'v-grid2' }, field('Sale opens', sale), field('Delivery', del), field('Price', price), field('Paid', paid), field('', bought)), field('Edition cover', cv),
+          h('button', { type: 'button', class: 'v-link', onclick: () => { eds.splice(i, 1); drawEds(); } }, 'Remove this edition'));
+      }),
+      h('button', { type: 'button', class: 'v-link', onclick: () => { eds.push({ shop: 'Fairyloot', type: 'general', sale: '', bought: false }); drawEds(); } }, '+ Add a special edition sale'));
+    drawEds();
+
+    const datesRow = h('div', { class: 'v-grid2' }, field('Started', f.start), field('Finished', f.end, 'Leave empty while you\'re reading'));
+    const pagesRow = h('div', { class: 'v-grid2' }, field('On page', f.current), field('Total pages', f.total));
+    const relRow = field('Release date', f.release);
+    const showFor = () => {
+      const st = f.status.get();
+      datesRow.hidden = st === 'tbr' || st === 'upcoming';
+      relRow.hidden = st !== 'upcoming';
+      f.end.closest('.v-field').hidden = st === 'reading' || st === 'paused';
+    };
+    f.status.addEventListener('change', showFor);
+
+    const form = h('form', { class: 'v-form', novalidate: true },
+      h('datalist', { id: 'v-series-dl' }, Object.keys(lib().series).concat(uniq(lib().books.map((x) => x.series))).map((x) => h('option', { value: x }))),
+      h('div', { class: 'v-top' }, f.cover, h('div', { class: 'v-topside' },
+        field('Title', f.title), field('Author', f.authors),
+        h('div', { class: 'v-row' }, h('div', { class: 'v-grow' }, field('Series', f.series)), field('No.', f.seriesNo)))),
+      field('Where is it', f.status),
+      datesRow, relRow, pagesRow,
+      h('div', { class: 'v-grid2 v-center' }, field('Stars', f.rating), field('Spice', f.spice)),
+      field('', f.fave),
+      field('Genres', f.genres), field('Tropes', f.tropes),
+      h('details', { class: 'v-more' }, h('summary', null, 'More details'),
+        field('Format', f.formats), field('Fairyloot ribbon', f.flType, 'Only matters when a format says Fairyloot'), field('Tagline', f.tagline),
+        h('div', { class: 'v-grid2' }, field('Age', f.age), field('POV', f.pov)),
+        field('Summary', f.summary), field('Your review', f.review),
+        field('Earlier reads (re-reads)', readsBox)),
+      h('details', { class: 'v-more' }, h('summary', null, 'Rating breakdown'), h('div', { class: 'v-grid2 v-center' }, BDK.map(([, l], i) => field(l, f.bd[i])))),
+      h('details', { class: 'v-more' }, h('summary', null, 'Special editions + sales'), edBox),
+      h('div', { class: 'v-actions' },
+        existing ? h('button', { type: 'button', class: 'v-link danger', onclick: async () => {
+          if (await confirmBox(`Delete “${existing.title}”? Its reading log and quotes go too. (You can still get it back from an earlier version in Settings.)`)) {
+            const L = lib(); L.books = L.books.filter((x) => x.id !== existing.id); L.quotes = L.quotes.filter((q) => q.bookId !== existing.id);
+            deleteCover(existing.cover); commit(); close(); location.hash = '#/shelf'; toast('Deleted');
+          } } }, 'Delete this book') : null,
+        h('button', { type: 'submit', class: 'v-go' }, existing ? 'Save changes ✦' : 'Place on the shelf ✦')));
+    showFor();
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = f.title.value.trim();
+      if (!title) return err(form, 'Give the book a title first.');
+      const st = f.status.get();
+      const start = f.start.value, end = st === 'reading' || st === 'paused' ? '' : f.end.value;
+      if (start && end && end < start) return err(form, 'The finish date is before the start date.');
+      const total = f.total.value === '' ? null : Math.max(0, Number(f.total.value));
+      let current = f.current.value === '' ? null : Math.max(0, Number(f.current.value));
+      if (st === 'finished' && total) current = total;
+      const reads = earlier.filter((r) => r.start || r.end);
+      if (st !== 'tbr' && st !== 'upcoming' && (start || end)) reads.push({ start: start || end, end: st === 'finished' || st === 'dnf' ? (end || (st === 'finished' ? todayISO() : '')) : '' });
+      Object.assign(b, {
+        title, authors: f.authors.get(), series: f.series.value.trim(), seriesNo: f.seriesNo.value.trim(), status: st,
+        reads, release: st === 'upcoming' ? f.release.value : b.release || '', currentPage: current, totalPages: total,
+        rating: f.rating.get(), spice: f.spice.get(), fave: f.fave.get().length > 0,
+        genres: f.genres.get(), tropes: f.tropes.get(), formats: f.formats.get(), cover: f.cover.get(),
+        tagline: f.tagline.value.trim(), age: f.age.value.trim(), pov: f.pov.value.trim(),
+        summary: f.summary.value, review: f.review.value, editions: eds.filter((x) => x.sale || x.delivery), flType: f.flType.get(), breakdown: Object.fromEntries(BDK.map(([k], i) => [k, f.bd[i].get()])),
+      });
+      if (existing && existing.cover?.driveId && existing.cover.driveId !== b.cover?.driveId) deleteCover(existing.cover);
+      const L = lib(); const i = L.books.findIndex((x) => x.id === b.id);
+      if (i >= 0) L.books[i] = b; else L.books.push(b);
+      commit(); close(); toast(existing ? 'Saved ✦' : 'On the shelf ✦');
+      if (!existing) location.hash = '#/book/' + b.id;
+    });
+    return form;
+  }, { wide: true });
+}
+
+// ---------------------------------------------------------------- a reading session
+export function pickBook(title, onPick, filter = (b) => b.status === 'reading') {
+  const list = lib().books.filter(filter).sort((a, b) => a.title.localeCompare(b.title));
+  const rest = lib().books.filter((b) => !filter(b)).sort((a, b) => a.title.localeCompare(b.title));
+  modal(title, (close) => {
+    const sel = h('select', { class: 'v-in' }, list.length ? h('optgroup', { label: 'Reading now' }, list.map((b) => h('option', { value: b.id }, b.title))) : null,
+      rest.length ? h('optgroup', { label: 'Everything else' }, rest.map((b) => h('option', { value: b.id }, b.title))) : null);
+    const form = h('form', { class: 'v-form', novalidate: true }, field('Which book?', sel), h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Next ☾')));
+    form.addEventListener('submit', (e) => { e.preventDefault(); if (!sel.value) return; close(); onPick(sel.value); });
+    if (!lib().books.length) return h('p', { class: 'v-p' }, 'Add a book first.');
+    return form;
+  });
+}
+export function logForm(id) {
+  if (!id) return pickBook('Log a reading session', (bid) => logForm(bid));
+  const b = getBook(id); if (!b) return;
+  modal('Log a reading session', (close) => {
+    const date = textIn(todayISO(), '', 'date');
+    const now = textIn('', String(b.currentPage || 0), 'number', { min: 0, inputmode: 'numeric' });
+    const pages = textIn('', '0', 'number', { min: 0, inputmode: 'numeric' });
+    const mins = textIn('', '0', 'number', { min: 0, inputmode: 'numeric' });
+    now.addEventListener('input', () => { if (now.value !== '') pages.value = Math.max(0, Number(now.value) - (Number(b.currentPage) || 0)); });
+    const form = h('form', { class: 'v-form', novalidate: true },
+      h('p', { class: 'v-p' }, b.title),
+      field('When', date),
+      h('div', { class: 'v-grid2' }, field('Now on page', now, b.totalPages ? `of ${b.totalPages}` : ''), field('Pages read', pages)),
+      field('Minutes read (optional)', mins, 'Used for your pages-an-hour and time read'),
+      h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Write it in the log ☾')));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const p = Number(pages.value) || 0, m = Number(mins.value) || 0;
+      if (!p && !m) return err(form, 'Add the page you\'re on or how many pages you read.');
+      b.log = b.log || [];
+      b.log.push({ date: date.value || todayISO(), pages: p, minutes: m });
+      b.currentPage = now.value !== '' ? Number(now.value) : (Number(b.currentPage) || 0) + p;
+      if (b.status === 'tbr' || b.status === 'paused') { b.status = 'reading'; if (!b.reads?.some((r) => !r.end)) (b.reads = b.reads || []).push({ start: date.value || todayISO(), end: '' }); }
+      let done = false;
+      if (b.totalPages && b.currentPage >= b.totalPages && b.status === 'reading') {
+        const r = b.reads.find((x) => !x.end); if (r) r.end = date.value || todayISO();
+        b.status = 'finished'; b.currentPage = b.totalPages; done = true;
+      }
+      commit(); close(); toast(done ? 'Finished! ✦ Don\'t forget your stars.' : 'Logged ☾');
+    });
+    return form;
+  });
+}
+
+export function editLogForm(id, i) {
+  const b = getBook(id); if (!b) return;
+  const log = (b.log || []).slice().sort((x, y) => (x.date < y.date ? -1 : 1));
+  const l = log[Number(i)]; if (!l) return;
+  modal('A reading session', (close) => {
+    const date = textIn(l.date, '', 'date'); const pages = textIn(l.pages ?? 0, '0', 'number', { min: 0 }); const mins = textIn(l.minutes ?? 0, '0', 'number', { min: 0 });
+    const form = h('form', { class: 'v-form', novalidate: true }, h('p', { class: 'v-p' }, b.title), field('When', date), h('div', { class: 'v-grid2' }, field('Pages read', pages), field('Minutes read', mins)),
+      h('div', { class: 'v-actions' }, h('button', { type: 'button', class: 'v-link danger', onclick: async () => { if (await confirmBox('Delete this reading session?')) { b.log = b.log.filter((x) => x !== l); commit(); close(); } } }, 'Delete'),
+        h('button', { type: 'submit', class: 'v-go' }, 'Save ☾')));
+    form.addEventListener('submit', (e) => { e.preventDefault(); Object.assign(l, { date: date.value || l.date, pages: Number(pages.value) || 0, minutes: Number(mins.value) || 0 }); commit(); close(); });
+    return form;
+  });
+}
+export function startRereadForm(b) {
+  b.reads = b.reads || []; b.reads.push({ start: todayISO(), end: '' }); b.status = 'reading'; b.currentPage = 0; commit(); toast('A new read begins ☾');
+}
+
+// ---------------------------------------------------------------- quote
+export const QUOTE_TAGS = ['badass', 'cute', 'faves', 'heartbreaking', 'holy-shit', 'lol', 'relateable', 'book-boyfriend', 'yearning', 'devoted', 'possessive', 'tension', 'ominous', 'foreshadowing', 'profound'];
+export function quoteForm(existing, bookId) {
+  const q = existing ? structuredClone(existing) : { id: uid(), text: '', bookId: bookId || '', tags: [], created: todayISO() };
+  modal(existing ? 'Edit this quote' : 'Keep a quote', (close) => {
+    const text = area(q.text, 'The quote itself. Press Enter for a new paragraph.', 6);
+    const bk = h('select', { class: 'v-in' }, h('option', { value: '' }, '— which book? —'),
+      lib().books.slice().sort((a, b) => a.title.localeCompare(b.title)).map((b) => h('option', { value: b.id, selected: b.id === q.bookId }, b.title)));
+    const page = textIn(q.page ?? '', '13 or 217-218');
+    const speaker = textIn(q.speaker, 'Who said it (optional)');
+    const tags = tagInput(q.tags, uniq([...QUOTE_TAGS, ...lib().quotes.flatMap((x) => x.tags || [])]), 'Tag (lol, yearning…)');
+    const comment = area(q.comment, 'Your thoughts (optional)', 2);
+    const author = textIn(q.author, 'Author (only if it isn\'t from a book on your shelf)');
+    const flags = chips([['fave', '💘 A favourite'], ['oracle', '☾ Show it in the oracle on the dashboard']], [q.fave ? 'fave' : '', q.oracle ? 'oracle' : ''].filter(Boolean), true);
+    const form = h('form', { class: 'v-form', novalidate: true },
+      field('Quote', text), field('Book', bk), h('div', { class: 'v-grid2' }, field('Page', page), field('Speaker', speaker)),
+      field('Tags', tags), field('Comment', comment), field('Author', author), field('', flags),
+      h('div', { class: 'v-actions' },
+        existing ? h('button', { type: 'button', class: 'v-link danger', onclick: async () => { if (await confirmBox('Delete this quote?')) { lib().quotes = lib().quotes.filter((x) => x.id !== q.id); commit(); close(); } } }, 'Delete') : null,
+        h('button', { type: 'submit', class: 'v-go' }, 'Seal it in the vault ☾')));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!text.value.trim()) return err(form, 'Write the quote first.');
+      Object.assign(q, { text: text.value.trim(), bookId: bk.value, page: page.value.trim(), speaker: speaker.value.trim(), tags: tags.get().map((t) => t.toLowerCase().replace(/^#/, '').replace(/\s+/g, '-')), comment: comment.value.trim(), author: author.value.trim(), fave: flags.get().includes('fave'), oracle: flags.get().includes('oracle') });
+      const L = lib(); const i = L.quotes.findIndex((x) => x.id === q.id); if (i >= 0) L.quotes[i] = q; else L.quotes.push(q);
+      commit(); close(); toast('Sealed ☾');
+    });
+    return form;
+  }, { wide: true });
+}
+
+// ---------------------------------------------------------------- author details
+export function authorForm(name) {
+  const a = structuredClone(lib().authors[name] || {});
+  modal(name, (close) => {
+    const image = coverPick(a.image, null, saveCover);
+    const genres = tagInput(a.genres || [], [], 'Dark Romantasy…');
+    const bio = area(a.bio, 'A little about them. A blank line starts a new paragraph.', 6);
+    const quotes = area((a.quotes || []).map((q) => q.from ? `${q.text} | ${q.from}` : q.text).join('\n'), 'One quote per line. Add | Book Title at the end to say where it\'s from.', 4);
+    const link = textIn(a.goodreads, 'https://www.goodreads.com/…', 'url');
+    const flags = chips([['fave', '♥ A favourite author'], ['rb', '☾ Read them before I started this']], [a.fave ? 'fave' : '', a.readBefore ? 'rb' : ''].filter(Boolean), true);
+    const form = h('form', { class: 'v-form', novalidate: true },
+      h('div', { class: 'v-top' }, image, h('div', { class: 'v-topside' }, field('Writes', genres), field('', flags))),
+      field('Bio', bio), field('Quotes', quotes), field('Goodreads', link),
+      h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Save ✦')));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      lib().authors[name] = { ...a, image: image.get(), genres: genres.get(), bio: bio.value, goodreads: link.value.trim(), fave: flags.get().includes('fave'), readBefore: flags.get().includes('rb'),
+        quotes: quotes.value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const i = l.lastIndexOf(' | '); return i > 0 ? { text: l.slice(0, i).trim(), from: l.slice(i + 3).trim() } : { text: l }; }) };
+      commit(); close(); toast('Saved ✦');
+    });
+    return form;
+  }, { wide: true });
+}
+
+export function seriesForm(name) {
+  const sInfo = structuredClone(lib().series[name] || {});
+  modal(name, (close) => {
+    const total = textIn(sInfo.booksInSeries ?? '', 'Leave empty to count your books', 'number', { min: 1 });
+    const read = textIn(sInfo.booksRead ?? '', 'Leave empty to count finished books', 'number', { min: 0 });
+    const type = chips([['', 'Work it out'], ['standalones', 'Standalones'], ['duology', 'Duology'], ['trilogy', 'Trilogy'], ['quartet', 'Quartet'], ['series', 'Series']], sInfo.type || '');
+    const st = chips([['', 'Work it out for me'], ['reading', 'Reading'], ['paused', 'Paused'], ['waiting', 'Bookless void'], ['tbr', 'TBR'], ['complete', 'Complete'], ['dnf', 'Dropped']], sInfo.status || '');
+    const form = h('form', { class: 'v-form', novalidate: true }, h('div', { class: 'v-grid2' }, field('Books in the series', total), field('Books read', read)), field('Kind', type), field('Status', st),
+      h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Save ✦')));
+    form.addEventListener('submit', (e) => { e.preventDefault(); lib().series[name] = { ...sInfo, booksInSeries: total.value ? Number(total.value) : null, booksRead: read.value ? Number(read.value) : null, type: type.get(), status: st.get() }; commit(); close(); toast('Saved ✦'); });
+    return form;
+  });
+}
+
+// ---------------------------------------------------------------- a mood board picture
+export function pictureForm(id, i) {
+  const b = getBook(id); if (!b) return;
+  const p = i == null ? { pic: null, caption: '' } : structuredClone((b.board || [])[Number(i)] || {});
+  modal(i == null ? 'Pin a picture to the mood board' : 'A mood board picture', (close) => {
+    const pic = coverPick(p.pic, null, saveCover);
+    const cap = textIn(p.caption, 'A few words under it');
+    const form = h('form', { class: 'v-form', novalidate: true }, field('Picture', pic), field('Caption', cap),
+      h('div', { class: 'v-actions' }, i != null ? h('button', { type: 'button', class: 'v-link danger', onclick: async () => { if (await confirmBox('Take this picture off the board?')) { b.board.splice(Number(i), 1); commit(); close(); } } }, 'Remove') : null,
+        h('button', { type: 'submit', class: 'v-go' }, 'Pin it ✦')));
+    form.addEventListener('submit', (e) => { e.preventDefault(); const v = pic.get(); if (!v) return err(form, 'Choose a picture or paste a link.'); const n = { pic: v, caption: cap.value.trim() }; b.board = b.board || []; if (i == null) b.board.push(n); else b.board[Number(i)] = n; commit(); close(); });
+    return form;
+  }, { wide: true });
+}
+
+// ---------------------------------------------------------------- manhwa
+export const MH_SHELVES = [['reading', 'reading'], ['caught', 'caught up'], ['hiatus', 'on hiatus'], ['finished', 'finished'], ['dropped', 'dropped'], ['tbr', 'to read']];
+export function manhwaForm(existing) {
+  const m = existing ? structuredClone(existing) : { id: uid(), shelf: 'reading', reads: [{ start: todayISO(), end: '' }], log: [], arcs: [], genres: [], tropes: [], pubStatus: 'ongoing', created: todayISO() };
+  modal(existing ? 'Edit this series' : 'A new manhwa', (close) => {
+    const f = {
+      title: textIn(m.title, 'Series title'), story: textIn(m.story, 'Story by'), art: textIn(m.art, 'Art by'), platform: textIn(m.platform, 'Webtoon, Tapas…'),
+      cover: coverPick(m.cover, null, saveCover), caption: textIn(m.caption, 'my comfort chaos'),
+      shelf: chips(MH_SHELVES, m.shelf), rating: textIn(m.rating ?? '', 'out of 10', 'number', { min: 0, max: 10, step: '0.5' }), ratingWords: textIn(m.ratingWords, 'so good it hurts'),
+      fave: chips([['yes', '♥ Favourite']], m.fave ? ['yes'] : [], true),
+      pub: chips([['ongoing', 'ongoing'], ['completed', 'completed'], ['hiatus', 'hiatus'], ['season break', 'season break']], m.pubStatus),
+      day: h('select', { class: 'v-in' }, ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((d) => h('option', { value: d, selected: d === (m.updateDay || '') }, d || '— none —'))),
+      latest: textIn(m.latestChapter ?? '', 'Newest chapter out', 'number', { min: 0 }),
+      genres: tagInput(m.genres, allTags('genres'), 'Genre', 'g'), tropes: tagInput(m.tropes, allTags('tropes'), 'Trope'),
+      leftOff: area(m.leftOff, 'Where you stopped', 2), notes: area(m.notes, 'Anything you like', 4),
+    };
+    const form = h('form', { class: 'v-form', novalidate: true },
+      h('div', { class: 'v-top' }, f.cover, h('div', { class: 'v-topside' }, field('Title', f.title), h('div', { class: 'v-grid2' }, field('Story', f.story), field('Art', f.art)), field('Where to read', f.platform), field('Polaroid caption', f.caption))),
+      field('Shelf', f.shelf),
+      h('div', { class: 'v-grid2' }, field('Rating /10', f.rating), field('In a few words', f.ratingWords)), field('', f.fave),
+      field('Publishing', f.pub), h('div', { class: 'v-grid2' }, field('New chapters on', f.day), field('Latest chapter', f.latest)),
+      field('Genres', f.genres), field('Tropes', f.tropes), field('Where I left off', f.leftOff), field('Notes', f.notes),
+      h('div', { class: 'v-actions' },
+        existing ? h('button', { type: 'button', class: 'v-link danger', onclick: async () => { if (await confirmBox(`Delete “${m.title}”?`)) { lib().manhwa = lib().manhwa.filter((x) => x.id !== m.id); deleteCover(m.cover); commit(); close(); location.hash = '#/manhwa'; } } }, 'Delete') : null,
+        h('button', { type: 'submit', class: 'v-go' }, 'Pin it to the wall ✦')));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!f.title.value.trim()) return err(form, 'Give it a title first.');
+      Object.assign(m, { title: f.title.value.trim(), story: f.story.value.trim(), art: f.art.value.trim(), platform: f.platform.value.trim(), cover: f.cover.get(), caption: f.caption.value.trim(),
+        shelf: f.shelf.get(), rating: f.rating.value === '' ? null : Math.min(10, Math.max(0, Number(f.rating.value))), ratingWords: f.ratingWords.value.trim(), fave: f.fave.get().length > 0,
+        pubStatus: f.pub.get(), updateDay: f.day.value, latestChapter: f.latest.value === '' ? null : Number(f.latest.value), genres: f.genres.get(), tropes: f.tropes.get(), leftOff: f.leftOff.value, notes: f.notes.value });
+      if (m.shelf === 'finished' || m.shelf === 'dropped') { const r = m.reads.find((x) => !x.end); if (r) r.end = todayISO(); }
+      const L = lib(); const i = L.manhwa.findIndex((x) => x.id === m.id); if (i >= 0) L.manhwa[i] = m; else L.manhwa.push(m);
+      commit(); close(); toast('Pinned ✦'); if (!existing) location.hash = '#/manhwa/' + m.id;
+    });
+    return form;
+  }, { wide: true, icon: '✧' });
+}
+export function chapterForm(m) {
+  modal('Log some chapters', (close) => {
+    const date = textIn(todayISO(), '', 'date'); const ch = textIn('', 'How many chapters', 'number', { min: 1 });
+    const form = h('form', { class: 'v-form', novalidate: true }, h('p', { class: 'v-p' }, m.title), field('When', date), field('Chapters read', ch),
+      h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Write it down ☾')));
+    form.addEventListener('submit', (e) => { e.preventDefault(); const n = Number(ch.value); if (!n) return err(form, 'How many chapters did you read?'); (m.log = m.log || []).push({ date: date.value || todayISO(), chapters: n }); commit(); close(); toast('Logged ☾'); });
+    return form;
+  });
+}
+export function arcForm(m) {
+  modal('How did an arc feel?', (close) => {
+    const name = textIn('', 'Arc name'); const range = textIn('', 'ch 1–30');
+    const mood = chips([['loved', 'loved it'], ['cried', 'cried'], ['obsessed', 'obsessed'], ['slow', 'slow'], ['meh', 'meh']], 'loved');
+    const form = h('form', { class: 'v-form', novalidate: true }, field('Arc', name), field('Chapters', range), field('Mood', mood),
+      h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Add it ✦')));
+    form.addEventListener('submit', (e) => { e.preventDefault(); if (!name.value.trim()) return err(form, 'Name the arc.'); (m.arcs = m.arcs || []).push({ name: name.value.trim(), range: range.value.trim(), mood: mood.get() }); commit(); close(); });
+    return form;
+  });
+}
+
+export function goalForm(year) {
+  modal(`Your ${year} goal`, (close) => {
+    const n = textIn(lib().settings.goals?.[year] ?? '', 'How many books', 'number', { min: 1, inputmode: 'numeric' });
+    const form = h('form', { class: 'v-form', novalidate: true }, field('Books to read this year', n), h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Brew it ✦')));
+    form.addEventListener('submit', (e) => { e.preventDefault(); lib().settings.goals = { ...(lib().settings.goals || {}), [year]: Number(n.value) || 0 }; commit(); close(); });
+    return form;
+  }, { icon: '⚗' });
+}
+
+export function pickQuote(bookId) {
+  const b = getBook(bookId); if (!b) return;
+  const qs = lib().quotes.filter((q) => q.bookId === bookId)
+    .sort((x, y) => (parseFloat(x.page) || 1e9) - (parseFloat(y.page) || 1e9));
+  modal(`Edit a quote · ${qs.length}`, (close) => {
+    const find = textIn('', 'Search words, page, speaker or tag…', 'search');
+    const count = h('p', { class: 'v-hint v-qcount' });
+    const list = h('div', { class: 'v-qlist', role: 'list' });
+    const draw = () => {
+      const t = find.value.trim().toLowerCase();
+      const hits = qs.filter((q) => !t || [q.text, q.page, q.speaker, q.comment, ...(q.tags || [])].join(' ').toLowerCase().includes(t));
+      list.replaceChildren(...hits.map((q) => {
+        const btn = h('button', { type: 'button', class: 'v-qrow', role: 'listitem' },
+          h('span', { class: 'v-qpg' }, q.page ? `p. ${q.page}` : '—'),
+          h('span', { class: 'v-qtx' }, String(q.text || '')),
+          q.fave || q.oracle ? h('span', { class: 'v-qmk' }, `${q.fave ? '💘' : ''}${q.oracle ? '☾' : ''}`) : null);
+        btn.addEventListener('click', () => { close(); quoteForm(q); });
+        return btn;
+      }));
+      count.textContent = t ? `${hits.length} of ${qs.length} match` : `${qs.length} quotes · tap one to edit`;
+      if (!hits.length) list.append(h('p', { class: 'v-p' }, 'No quotes match that.'));
+    };
+    let tm; find.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(draw, 120); });
+    draw(); setTimeout(() => find.focus(), 50);
+    return h('div', { class: 'v-form' }, find, count, list);
+  }, { wide: true });
+}

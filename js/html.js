@@ -1,0 +1,81 @@
+// Safe HTML templates.
+// Every value put into html`...` is escaped (so a book title or quote can never
+// become HTML or code); only markup written in this app's own files is kept as
+// markup. Inline styles are carried as data-s="--r:80%" and applied through the
+// style API after parsing, because the page's security policy blocks style="".
+import { safeImg, safeHref } from './util.js';
+import { coverURL } from './store.js';
+
+const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
+
+class Safe { constructor(s) { this.s = s; } toString() { return this.s; } }
+export const isSafe = (v) => v instanceof Safe;
+
+function val(v) {
+  if (v == null || v === false || v === true) return '';
+  if (v instanceof Safe) return v.s;
+  if (Array.isArray(v)) return v.map(val).join('');
+  return esc(v);
+}
+export function html(strings, ...vals) {
+  let out = strings[0];
+  for (let i = 0; i < vals.length; i++) out += val(vals[i]) + strings[i + 1];
+  return new Safe(out);
+}
+export const join = (arr, sep = '') => new Safe((arr || []).map(val).join(val(sep)));
+export const none = new Safe('');
+// for this app's own constant markup only (never for anything a person typed)
+export const trusted = (s) => new Safe(String(s));
+
+// a link target (#/route or https)
+export const href = (v) => safeHref(v);
+// a picture: web link, picture saved in Drive, or nothing
+export function imgSrc(c) {
+  if (!c) return '';
+  if (typeof c === 'string') return safeImg(c);
+  if (c.url) return safeImg(c.url);
+  if (c.blob) return safeImg(c.blob);
+  return '';
+}
+export const driveId = (c) => (c && typeof c === 'object' && c.driveId ? c.driveId : '');
+export const hasPic = (c) => !!(imgSrc(c) || driveId(c));
+// <img> for a cover: Drive pictures are filled in after the page is drawn
+export function img(c, attrs = '') {
+  const s = imgSrc(c), d = driveId(c);
+  if (s) return html`<img ${trusted(attrs)} src="${s}">`;
+  if (d) return html`<img ${trusted(attrs)} data-cv="${d}" alt="">`;
+  return none;
+}
+
+// put markup into an element
+export function mount(el, safe) {
+  const t = document.createElement('template');
+  t.innerHTML = String(safe);
+  fix(t.content);
+  el.replaceChildren(t.content);
+}
+export function toFragment(safe) {
+  const t = document.createElement('template');
+  t.innerHTML = String(safe);
+  fix(t.content);
+  return t.content;
+}
+function fix(root) {
+  for (const e of root.querySelectorAll('[data-s]')) {
+    for (const d of e.getAttribute('data-s').split(';')) {
+      const i = d.indexOf(':');
+      if (i > 0) e.style.setProperty(d.slice(0, i).trim(), d.slice(i + 1).trim());
+    }
+    e.removeAttribute('data-s');
+  }
+  for (const im of root.querySelectorAll('img[data-cv]')) {
+    const id = im.getAttribute('data-cv');
+    Promise.resolve(coverURL({ driveId: id })).then((u) => { if (u) im.src = u; }).catch(() => {});
+  }
+  for (const im of root.querySelectorAll('img')) {
+    if (!im.hasAttribute('loading')) im.setAttribute('loading', 'lazy');
+    im.setAttribute('referrerpolicy', 'no-referrer');
+  }
+  for (const a of root.querySelectorAll('a[href^="http"]')) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+}

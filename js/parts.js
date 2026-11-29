@@ -1,0 +1,74 @@
+// Pieces several pages share, written the same way your queries write them.
+import { html, join, none, img, hasPic } from './html.js';
+import { L } from './note.js';
+import { R, fmt, lc, authorInfo, inlineMd, hm, todayISO } from './rows.js';
+
+export const stars = (rt, cls = 'bs-stars') => html`<span class="${cls}" data-s="--r:${rt * 20}%"></span>`;
+export const flames = (sp, cls = 'bs-flames') => html`<span class="${cls}" data-s="--s:${sp * 20}%"></span>`;
+export const md = (s) => join(inlineMd(s).map(([t, b, i]) => (b ? html`<b>${t}</b>` : i ? html`<i>${t}</i>` : t)));
+// text for boxes your CSS sets to white-space: pre-line (they expect a leading new line)
+export const pl = (s) => html`\n${join(String(s || '').split(/\n\s*\n|\/\//).map((p) => p.trim()).filter(Boolean).map((p) => md(p)), '\n\n')}`;
+export const paras = (s) => String(s || '').split(/\n\s*\n|\/\//).map((p) => p.trim()).filter(Boolean);
+export const aLink = (href, text, cls = '') => html`<a class="internal-link${cls ? ' ' + cls : ''}" href="${href}">${text}</a>`;
+export const authorFave = (n) => !!authorInfo(n).fave;
+
+// the ribbons hanging from a card
+export function ribs(x, { status = true, cls = 'bs-rib', wrap = 'bs-ribs', upc = 'upc', upcGlyph = '☽' } = {}) {
+  return html`<span class="${wrap}">${[
+    status && x.st === 'reading' ? html`<span class="${cls} reading" data-tip="Reading">☾</span>` : none,
+    x.fv ? html`<span class="${cls} fave" data-tip="Favourite">♡</span>` : none,
+    x.rr ? html`<span class="${cls} rr" data-tip="Re-Read">↻</span>` : none,
+    x.flSub ? html`<span class="${cls} fl" data-tip="Fairyloot Subscription"></span>` : none,
+    x.flSeq ? html`<span class="${cls} fl seq" data-tip="Fairyloot Sub Sequel"></span>` : none,
+    x.flSe ? html`<span class="${cls} fl se" data-tip="Fairyloot Special Edition"></span>` : none,
+    status && x.st === 'dnf' ? html`<span class="${cls} dnf" data-tip="Did Not Finish">✘</span>` : none,
+    status && x.st === 'tbr' ? html`<span class="${cls} tbr" data-tip="To Be Read">✧</span>` : none,
+    status && x.st === 'upcoming' ? html`<span class="${cls} ${upc}" data-tip="Upcoming">${upcGlyph}</span>` : none,
+  ]}</span>`;
+}
+
+const tagLinks = (gs, ts) => [
+  ...gs.map((g) => html`<a class="internal-link g" href="${L.genre(g)}">${g}</a>`),
+  ...ts.map((t) => html`<a class="internal-link" href="${L.trope(t)}">${t}</a>`),
+];
+
+// "Peek inside ✦": the blurb pop-up
+export function bpop(x) {
+  const se = x.se;
+  return html`<details class="bp-pop" name="bp-pop"><summary class="bp-btn">Peek inside ✦</summary><div class="bp-popc"><div class="bp-cv">${hasPic(x.cover) ? img(x.cover, 'alt=""') : html`<i>✦</i>`}<div class="bp-tags">${tagLinks(x.gs, x.ts.slice(0, 6))}</div><div class="bp-facts">${x.age ? html`<div class="bp-f"><b>Age</b>${x.age}</div>` : none}${x.pov ? html`<div class="bp-f"><b>POV</b>${x.pov}</div>` : none}${x.tp > 0 ? html`<div class="bp-f"><b>Pages</b>${x.tp}</div>` : none}</div><a class="internal-link bp-open" href="${L.book(x.b)}">Open book ✦</a></div><div class="bp-in">${se ? html`<a class="internal-link bp-ser" href="${L.series(se)}">✦ ${se}${x.sn ? ` · Book ${x.sn}` : ''} ✦</a>` : none}<a class="internal-link bp-tt" href="${L.book(x.b)}">${x.name}</a><div class="bp-by">${join(x.aus.map((a) => aLink(L.author(a), a)), html` &amp; `)}</div>${x.rt > 0 || x.spc > 0 ? html`<div class="bp-rate">${x.rt > 0 ? stars(x.rt) : none}${x.spc > 0 ? flames(x.spc) : none}</div>` : none}<div class="bp-rule"></div>${x.tag ? html`<div class="bp-tl">${x.tag.replace(/\*\*|__/g, '')}</div>` : none}${x.sum.length ? html`<div class="bp-sum">${x.sum.map((p) => html`<span class="bp-p">${md(p)}</span>`)}</div>` : html`<div class="bp-sum bp-empty">No blurb yet</div>`}</div><div class="bp-foot">click outside to close</div></div></details>`;
+}
+
+// a bookshelf card (bookshelf, genre/trope pages, TBR/fave/trash dashes)
+export function shelfCard(x, { ty, fmtClass = '', search = null, withPop = true } = {}) {
+  const tl = aLink(L.book(x.b), x.name);
+  const oCls = x.yrs.map((y) => 'o' + (ty - Number(y))).join(' ');
+  const rb = x.rt >= 5 ? '5' : x.rt >= 4 ? '4' : x.rt >= 3 ? '3' : x.rt > 0 ? '2' : '0';
+  const cov = hasPic(x.cover) ? img(x.cover, 'class="bs-cover" alt=""') : html`<span class="bs-cover bs-nocover">✦</span>`;
+  const byline = html`<span class="bs-by">${join(x.aus.map((a) => aLink(L.author(a), a)), html`<i>&amp;</i>`)}</span>${x.se ? html`<span class="bs-ser"><a class="internal-link" href="${L.series(x.se)}">${x.se}${x.sn ? ' #' + x.sn : ''}</a></span>` : none}`;
+  const rate = x.rt > 0 || x.spc > 0 ? html`${stars(x.rt)}${flames(x.spc)}` : none;
+  const badge = html`${x.st === 'reading' ? html`<span class="bs-badge bs-pctb">${x.pct}% read</span>` : none}${x.st === 'finished' && x.pph > 0 ? html`<span class="bs-badge bs-fastb">${x.pph} pages/hr · ${hm(x.mins)}</span>` : none}`;
+  const dates = x.rgs.map((g) => {
+    const sy = Number(g.s.slice(0, 4)), ey = Number((g.e || g.s).slice(0, 4));
+    const start = g.e && g.s.slice(0, 4) !== g.e.slice(0, 4) ? fmt.dMMMy(g.s) : fmt.dMMM(g.s);
+    return html`<span class="bs-when bs-dr o${ty - sy} o${ty - ey}${g.s === x.dS ? ' last' : ''}">${start}${g.e ? ` – ${fmt.dMMMy(g.e)}` : ' → now'}</span>`;
+  });
+  const today = todayISO();
+  const when = x.st === 'reading' ? html`<span class="bs-when">${x.dS ? `Started ${fmt.dMMM(x.dS)} · ` : ''}${x.pct}% read</span><span class="bs-prog"><i data-s="width:${x.pct}%"></i></span>`
+    : x.st === 'dnf' ? html`<span class="bs-when">Did not finish${x.pct > 0 ? ` · ${x.pct}%` : ''}</span>`
+    : x.st === 'tbr' ? html`<span class="bs-when">Waiting on the shelf</span>`
+    : x.st === 'upcoming' ? html`<span class="bs-when">${x.rel ? (x.rel > today ? `Out ${fmt.dMMMy(x.rel)}` : `Out since ${fmt.dMMMy(x.rel)}`) : 'Release date to come'}</span>`
+    : join(dates);
+  const pg = x.tp > 0 ? html`<span class="bs-pg"><b>Pages</b>${x.tp}</span>` : none;
+  const tags = html`<span class="bs-tags">${x.gs[0] ? html`<a class="internal-link bs-tag g" href="${L.genre(x.gs[0])}">${x.gs[0]}</a>` : none}${x.ts.slice(0, 2).map((t) => html`<a class="internal-link bs-tag" href="${L.trope(t)}">${t}</a>`)}</span>`;
+  const mt = search == null ? true : search(x);
+  return html`<div class="bs-card st-${x.st}${x.fv ? ' fv' : ''}${x.rr ? ' rr' : ''} ${oCls}${mt ? '' : ' nm'} rb${rb} ${fmtClass}">${ribs(x)}<div class="bs-flip"><div class="bs-face bs-front">${cov}</div><div class="bs-face bs-back"><span class="bs-bt">${tl}</span>${byline}<span class="bs-rule"></span>${rate}${badge}${when}${pg}${tags}${withPop ? bpop(x) : none}<a class="internal-link bs-open" href="${L.book(x.b)}">Open ✦</a></div></div><span class="bs-plaque">${tl}</span></div>`;
+}
+
+// words that match: every word typed has to appear in title, authors, series, genres or tropes
+export function matcher(q, blobOf) {
+  const qs = lc(q).split(/\s+/).filter(Boolean);
+  if (!qs.length) return null;
+  return (x) => { const blob = blobOf(x); return qs.every((w) => blob.includes(w)); };
+}
+export const bookBlob = (x) => lc([x.name, ...x.aus, x.se, ...x.gs, ...x.ts].join(' '));
+export { R };

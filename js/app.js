@@ -1,0 +1,137 @@
+import { h, toast } from './util.js';
+import { state, onChange, signIn, startDemo, hasUnsaved, isDemo, lib, commit } from './store.js';
+import { CLIENT_ID } from './config.js';
+import { mount } from './html.js';
+import { clearMemo } from './rows.js';
+import { route } from './routes.js';
+import { THEMES, PALETTES } from './themes.js';
+import { act } from './actions.js';
+import { shutBell } from './pages/dashboard.js';
+import { search, setRender } from './uistate.js';
+
+const view = document.getElementById('view');
+const saveNote = document.getElementById('v-save');
+
+// ---------------------------------------------------------------- theme (your Style Settings choices)
+export function applyTheme() {
+  const s = lib().settings || {};
+  const cl = document.body.classList;
+  for (const [k] of THEMES) cl.remove(k);
+  for (const [k] of PALETTES) cl.remove(k);
+  cl.add(s.theme || 'vault-indigo');
+  cl.toggle('vault-enchanted', !!s.light);
+  if (s.light) cl.add(s.palette || 'vault-pal-rose');
+  cl.toggle('vault-no-backdrop', !!s.noBackdrop);
+  cl.toggle('vault-plum-classic', !!s.plumClassic);
+  cl.toggle('theme-dark', !s.light); cl.toggle('theme-light', !!s.light);
+}
+
+// ---------------------------------------------------------------- drawing a page
+// keep what's open (pills, dropdowns, flips), the scroll spot and the search box
+// when the same page is drawn again after a change
+function keyOf(el, root) {
+  const all = [...root.querySelectorAll(el.tagName)];
+  return `${el.tagName}|${el.className}|${el.getAttribute('name') || ''}|${all.filter((x) => x.className === el.className).indexOf(el)}`;
+}
+function snapshot() {
+  const pv = view.querySelector('.markdown-preview-view');
+  if (!pv) return null;
+  const open = [...pv.querySelectorAll('details')].map((d) => [keyOf(d, pv), d.open]);
+  const a = document.activeElement;
+  const focus = a && pv.contains(a) && a.matches('input[data-search]') ? { key: a.dataset.search, s: a.selectionStart, e: a.selectionEnd } : null;
+  return { open, top: pv.scrollTop, focus };
+}
+function restore(snap) {
+  const pv = view.querySelector('.markdown-preview-view');
+  if (!pv || !snap) return;
+  for (const [k, o] of snap.open) {
+    const d = [...pv.querySelectorAll('details')].find((x) => keyOf(x, pv) === k);
+    if (d) d.open = o;
+  }
+  pv.scrollTop = snap.top;
+  if (snap.focus) { const i = pv.querySelector(`input[data-search="${snap.focus.key}"]`); if (i) { i.focus(); try { i.setSelectionRange(snap.focus.s, snap.focus.e); } catch {} } }
+}
+
+let lastHash = null;
+setRender(() => render());
+export function render() {
+  if (state.status === 'idle' || state.status === 'loading') return;
+  clearMemo();
+  applyTheme();
+  const same = lastHash === location.hash;
+  const snap = same ? snapshot() : null;
+  const r = route();
+  mount(view, r.html || r);
+  if (r.after) r.after(view);
+  if (same) restore(snap);
+  document.title = (view.querySelector('.bs-ttl, .up-ttl, .ad-ttl, .ttl, .wd-title span, .bc-band-title, .ns-title, .ag-name, .qd-ttl, .mh-coltitle, .mh-title') || {}).textContent?.trim() || 'The Grimoire';
+  lastHash = location.hash;
+  showSave();
+}
+// redraw when typing in a search box (a short pause first, like pressing Seek)
+let searchTimer = null;
+view.addEventListener('input', (e) => {
+  const i = e.target.closest('input[data-search]');
+  if (!i) return;
+  search[i.dataset.search] = i.value;
+  clearTimeout(searchTimer); searchTimer = setTimeout(render, 220);
+});
+view.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input[data-search]')) { clearTimeout(searchTimer); render(); } });
+
+// foldable callouts open and close like Obsidian's
+view.addEventListener('click', (e) => {
+  const t = e.target.closest('.callout.is-collapsible > .callout-title');
+  if (t) { t.parentElement.classList.toggle('is-collapsed'); return; }
+  if (e.target.closest('a.tag')) { e.preventDefault(); return; }
+  const a = e.target.closest('[data-act], [data-seek]');
+  if (a) {
+    // a link, a fold-out or a comment inside a tappable card does its own thing
+    const inner = e.target.closest('a[href]:not([href="#"]), summary, details');
+    if (inner && inner !== a && a.contains(inner) && !inner.matches('[data-act]')) return;
+    e.preventDefault(); if (a.dataset.seek) { clearTimeout(searchTimer); render(); return; } a.closest('details')?.removeAttribute('open'); act(a.dataset.act, a); }
+});
+view.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-act][role="button"]')) { e.preventDefault(); act(e.target.dataset.act, e.target); } });
+// the sale bell: once you've closed it, it stays closed until the app is opened again
+view.addEventListener('toggle', (e) => { if (e.target.matches?.('.wd-bell-x') && e.target.open) shutBell(); }, true);
+// a small menu closes when you click elsewhere
+document.addEventListener('click', (e) => { for (const m of document.querySelectorAll('.vn-menu[open]')) if (!m.contains(e.target)) m.open = false; });
+
+function showSave() {
+  saveNote.className = 'v-save ' + state.status;
+  saveNote.textContent = isDemo() ? 'demo · nothing is kept' : { pending: 'saving soon…', saving: 'saving…', saved: 'saved ✦', error: 'not saved yet: will try again', ready: '' }[state.status] || '';
+}
+
+// ---------------------------------------------------------------- sign in
+function gate(msg) {
+  const notSet = CLIENT_ID.startsWith('PASTE');
+  const go = h('button', { type: 'button', class: 'v-go big' }, 'Open my grimoire ☾');
+  const err = h('p', { class: 'v-err', role: 'alert', hidden: !msg }, msg || '');
+  go.addEventListener('click', async () => {
+    if (notSet) { err.hidden = false; err.textContent = 'This copy of the app isn\'t set up with Google yet. See the setup guide (step 2).'; return; }
+    go.disabled = true; go.textContent = 'Opening…'; err.hidden = true;
+    try { await signIn(); } catch (e) { err.hidden = false; err.textContent = e.message; go.disabled = false; go.textContent = 'Open my grimoire ☾'; }
+  });
+  view.replaceChildren(h('div', { class: 'v-gate' },
+    h('div', { class: 'v-modal gate' },
+      h('div', { class: 'wd-bell-ico', 'aria-hidden': 'true' }, '☾'),
+      h('h1', { class: 'v-ttl' }, 'The Grimoire'),
+      h('div', { class: 'v-moons', 'aria-hidden': 'true' }, '☾ ✦ ☽'),
+      h('p', { class: 'v-p' }, 'Your reading, kept in your own Google Drive. Only you can see it; nothing is stored on this device.'),
+      go, err,
+      h('p', { class: 'v-p small' }, 'You\'ll be asked to let the app keep its own private file in your Drive. It can\'t see any of your other files.'),
+      h('a', { class: 'v-link', href: '?demo' }, 'Just looking? Try the demo'))));
+}
+
+onChange((kind) => {
+  if (kind === 'lib') render();
+  else if (kind === 'status') { if (state.status === 'loading') view.replaceChildren(h('div', { class: 'v-gate' }, h('div', { class: 'v-loading' }, '☾ opening your grimoire…'))); else showSave(); }
+});
+window.addEventListener('hashchange', () => { lastHash = null; render(); });
+window.addEventListener('beforeunload', (e) => { if (hasUnsaved()) { e.preventDefault(); e.returnValue = ''; } });
+
+if (new URLSearchParams(location.search).has('demo')) {
+  import('./demo.js').then((m) => { startDemo(m.demoLibrary()); toast('This is the demo: have a look around. Nothing is kept.'); });
+} else {
+  gate();
+}
+export { commit };

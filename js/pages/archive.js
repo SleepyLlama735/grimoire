@@ -1,0 +1,164 @@
+// The Archive: the list of years (archive hub) and each year's grimoire (witch-archive),
+// worked out from your books the way your yearly archive notes show them.
+import { html, join, none, img, hasPic } from '../html.js';
+import { note, B, L } from '../note.js';
+import { lib } from '../store.js';
+import { R, books, allLogs, todayISO, parse, iso, dayMs, MONTHS, MON, WD, WDL, wdIdx, daysInYear, uniq, by, sum, avg, r1, num, lc, authorInfo, fmt } from '../rows.js';
+import { aLink } from '../parts.js';
+import { heatCells } from './dashboard.js';
+import { seriesBooks, seriesState } from './series.js';
+
+const hmS = (m) => { m = Math.round(m || 0); return `${Math.floor(m / 60)}h ${m % 60}m`; };
+export function archiveYears() {
+  const ys = new Set();
+  for (const b of books()) { for (const r of b.reads || []) { if (r.start) ys.add(r.start.slice(0, 4)); if (r.end) ys.add(r.end.slice(0, 4)); } for (const l of b.log || []) if (l.date) ys.add(l.date.slice(0, 4)); }
+  ys.add(String(new Date().getFullYear()));
+  return [...ys].sort().reverse();
+}
+
+export function archiveHub() {
+  const now = String(new Date().getFullYear());
+  return note({ cls: 'bs-page', blocks: [B.div(html`<div class="ya"><div class="ya-ttl">The Archive</div><div class="ya-sub">every year, kept</div><div class="ya-grid">${archiveYears().map((y) => html`<a class="internal-link ya-y${y === now ? ' now' : ''}" href="${L.archive(y)}"><span class="ya-k">Year of</span><span class="ya-n">${y}</span></a>`)}</div></div>`)] });
+}
+
+// everything one year adds up to
+function yearData(Y) {
+  const xs = books().map(R).filter((x) => x.st !== 'trash');
+  const reads = [];
+  for (const x of xs) x.rgs.forEach((g, i) => { if (g.e && g.e.startsWith(Y) && !(x.st === 'dnf' && i === x.rgs.length - 1)) reads.push({ x, g, first: i === 0 }); });
+  const fin = reads.sort(by((r) => r.g.e, -1));
+  const dnf = xs.filter((x) => x.st === 'dnf' && (x.dE || x.dS || '').startsWith(Y));
+  const logs = allLogs((l) => l.date.startsWith(Y));
+  const days = uniq(logs.filter((l) => l.pages > 0).map((l) => l.date.slice(0, 10))).sort();
+  const firstYear = (x) => (x.rgs[0]?.s || '').slice(0, 4);
+  const rated = fin.filter((r) => r.x.rt > 0), spiced = fin.filter((r) => r.x.spc > 0);
+  const fins = uniq(fin.map((r) => r.x));
+  return {
+    fin, dnf, logs, days, fins,
+    nRead: fin.length, nDnf: dnf.length, started: fin.length + dnf.length,
+    nFave: fin.filter((r) => r.x.fv).length, nRe: fin.filter((r) => !r.first).length,
+    nOld: fin.filter((r) => !r.first && r.x.fv && firstYear(r.x) < Y).length,
+    pages: sum(logs.map((l) => l.pages)), mins: sum(logs.map((l) => l.mins)),
+    len: fins.filter((x) => x.tp > 0).length ? Math.round(avg(fins.filter((x) => x.tp > 0).map((x) => x.tp))) : 0,
+    rating: rated.length ? r1(avg(rated.map((r) => r.x.rt))) : 0, spice: spiced.length ? r1(avg(spiced.map((r) => r.x.spc))) : 0, nRated: rated.length,
+  };
+}
+
+export function archivePage(Y) {
+  Y = String(Y || new Date().getFullYear());
+  const PY = String(Number(Y) - 1);
+  const D = yearData(Y), P = yearData(PY);
+  const dl = (a, b, f = (v) => v, unit = '') => { const d = a - b; return html`<div class="dl ${d >= 0 ? 'p' : 'm'}">${d >= 0 ? '+' : '-'}${f(Math.abs(d))}${unit}<small>vs ${PY}</small></div>`; };
+  const tile = (cls, g, v, l, tip, d) => html`<div class="tile ${cls}"${tip != null ? html` data-tip="${tip}"` : none}><span class="g">${g}</span><span class="v">${v}</span><span class="l">${l}</span>${d}</div>`;
+  const rate = (d) => (d.started ? Math.round((d.nRead / d.started) * 100) : 0);
+  const panel = (inner) => B.div(html`<div class="panel">${inner}</div>`);
+  const blocks = [];
+
+  blocks.push(panel(html`<div class="ttl">✦ The ${Y} grimoire ✦</div><div class="moons">○ ◐ ● ◑ ○</div><div class="card"><div class="ct">The arcana of the year</div><div class="sub">compared with ${PY} · hover a tile for more</div><div class="tiles six">${tile('i-books', '✦', D.nRead, 'Books read', null, dl(D.nRead, P.nRead))}${tile('i-finish', '✔', `${rate(D)}%`, 'Finish rate', `${D.nRead} finished out of ${D.started} started`, dl(rate(D), rate(P), (v) => v, '%'))}${tile('i-dnf', '✘', D.nDnf, 'DNF', `${D.nDnf} DNF out of ${D.started} started`, dl(D.nDnf, P.nDnf))}${tile('i-fave', '♡', D.nFave, 'Favourites', `${D.nRead ? Math.round((D.nFave / D.nRead) * 100) : 0}% of finished books became a favourite`, dl(D.nFave, P.nFave))}${tile('i-reread', '↻', D.nRe, 'Re-reads', null, dl(D.nRe, P.nRe))}${tile('i-oldfave', '❥', D.nOld, 'Old faves revisited', 'favourites from another year, read again', dl(D.nOld, P.nOld))}${tile('i-pages', '❖', num(D.pages), 'Pages', null, dl(D.pages, P.pages, num))}${tile('i-time', '⧖', hmS(D.mins), 'Time logged', null, dl(D.mins, P.mins, hmS))}${tile('i-days', '✧', D.days.length, 'Days read', null, dl(D.days.length, P.days.length))}${tile('i-length', '❦', D.len, 'Avg book length', '', dl(D.len, P.len))}${tile('i-rating', '☾', D.rating || '—', 'Average rating', `Across ${D.nRated} books`, dl(D.rating, P.rating, (v) => r1(v)))}${tile('i-spice', '♨', D.spice || '—', 'Average spice', `Across ${D.nRated} books`, dl(D.spice, P.spice, (v) => r1(v)))}</div></div>`));
+
+  // the shelf of spines
+  const spines = [...D.fin.map((r) => ({ x: r.x, k: r.g.e, dnf: false })), ...D.dnf.map((x) => ({ x, k: x.dE || x.dS, dnf: true }))].sort(by((s) => s.k, -1));
+  blocks.push(panel(html`<div class="card"><div class="ct">The shelf</div><div class="sub">every spine, newest first</div><div class="shelf auto">${spines.map((s) => html`<a class="sp internal-link${s.dnf ? ' dnf' : s.x.fv ? ' fv' : ''}${!s.dnf && s.x.rr ? ' rr' : ''}" href="${L.book(s.x.b)}" data-tip="${s.x.name}\n${s.x.aus.join(' & ')}${s.dnf ? ' [DNF]' : ''}">${s.x.name}</a>`)}</div><div class="key"><span>♡ fv = favourite</span><span>dnf = did not finish</span><span>rr = re-read (silver band)</span></div></div>`));
+
+  if (D.fin.length) {
+    const first = D.fin[D.fin.length - 1], last = D.fin[0];
+    const end = (r, lab, cls) => html`<div class="wa-end${cls}">${hasPic(r.x.cover) ? img(r.x.cover) : none}<div><small>${lab} · ${fmt.dMMM(r.g.e)}</small>${aLink(L.book(r.x.b), r.x.name)}</div></div>`;
+    blocks.push(panel(html`<div class="card"><div class="ct">Bookends</div><div class="wa-ends">${end(first, 'first finished', '')}<span class="wa-line">✦</span>${end(last, 'latest finished', ' r')}</div></div>`));
+  }
+
+  // moon calendar
+  const tdy = todayISO();
+  const hc = heatCells(Y, tdy);
+  blocks.push(panel(html`<div class="card"><div class="ct">The moon calendar ${Y}</div><div class="sub">${hc.days} days read</div><div class="mo">${hc.months.map((m) => html`<span data-s="left:${m.left}%">${m.n}</span>`)}</div><div class="heat">${Array.from({ length: hc.lead }, () => html`<i class="h b"></i>`)}${hc.cells.map((c) => html`<i class="h h${c.lvl}${c.fut ? ' hf' : ''}" data-tip="${c.tip.replace(/ ✦ nothing read$/, ' ✦ nothing read')}"></i>`)}</div><div class="hl"><span></span><span>less <i class="h" data-tip="Nothing read"></i> <i class="h h1" data-tip="Under 1h"></i> <i class="h h2" data-tip="1h to 2h"></i> <i class="h h3" data-tip="2h to 3h"></i> <i class="h h4" data-tip="3h to 4h"></i> <i class="h h5" data-tip="4h or more"></i> more</span></div></div>`));
+
+  // the rhythm
+  const rhythm = (d) => {
+    const ds = d.days; const runs = []; let run = [];
+    for (const k of ds) { if (run.length && Math.round((parse(k) - parse(run[run.length - 1])) / dayMs) === 1) run.push(k); else { if (run.length) runs.push(run); run = [k]; } }
+    if (run.length) runs.push(run);
+    const lr = runs.reduce((a, r) => (r.length > a.length ? r : a), []);
+    let dry = { n: 0, a: '', b: '' };
+    for (let i = 1; i < ds.length; i++) { const gap = Math.round((parse(ds[i]) - parse(ds[i - 1])) / dayMs) - 1; if (gap > dry.n) dry = { n: gap, a: iso(new Date(parse(ds[i - 1]).getTime() + dayMs)), b: iso(new Date(parse(ds[i]).getTime() - dayMs)) }; }
+    const byDay = new Map(); for (const l of d.logs) { const k = l.date.slice(0, 10); if (!byDay.has(k)) byDay.set(k, { p: 0, m: 0, b: [] }); const r = byDay.get(k); r.p += l.pages; r.m += l.mins; r.b.push(l.name); }
+    const arr = [...byDay.entries()];
+    const mar = arr.reduce((a, e) => (e[1].m > (a?.[1].m ?? -1) ? e : a), null);
+    const most = arr.reduce((a, e) => (e[1].p > (a?.[1].p ?? -1) ? e : a), null);
+    const months = MONTHS.map((_, m) => { const L2 = d.logs.filter((l) => Number(l.date.slice(5, 7)) === m + 1); return { m, mins: sum(L2.map((l) => l.mins)), days: uniq(L2.map((l) => l.date.slice(0, 10))).length, books: d.fin.filter((r) => Number(r.g.e.slice(5, 7)) === m + 1).length }; });
+    const busy = months.reduce((a, x) => (x.mins > a.mins ? x : a), months[0]);
+    const spans = d.fin.map((r) => ({ x: r.x, n: Math.round((parse(r.g.e) - parse(r.g.s)) / dayMs) + 1 }));
+    return { lr, dry, mar, most, busy, ppd: ds.length ? Math.round(d.pages / ds.length) : 0, tpd: ds.length ? Math.round(d.mins / ds.length) : 0, quick: spans.reduce((a, s) => (!a || s.n < a.n ? s : a), null), long: spans.reduce((a, s) => (!a || s.n > a.n ? s : a), null) };
+  };
+  const rh = rhythm(D), rp = rhythm(P);
+  const names = (e) => uniq(e[1].b).join(' & ');
+  const rng = (a, b) => (a && b ? (a === b ? fmt.dMMMy(a) : `${fmt.dMMM(a)} to ${fmt.dMMMy(b)}`) : '');
+  blocks.push(panel(html`<div class="card"><div class="ct">The Rhythm</div><div class="sub">compared with ${PY} · hover a tile for more</div><div class="tiles nine">${tile('i-streak', '✷', `${rh.lr.length} days`, 'Longest streak', rng(rh.lr[0], rh.lr[rh.lr.length - 1]), dl(rh.lr.length, rp.lr.length))}${tile('i-dry', '☽', `${rh.dry.n} days`, 'Longest dry spell', rh.dry.n ? `${fmt.dMMM(rh.dry.a)} to ${fmt.dMMM(rh.dry.b)}\nthe longest stretch without reading` : '', dl(rh.dry.n, rp.dry.n))}${tile('i-busy', '✶', rh.busy.mins ? MONTHS[rh.busy.m] : '—', 'Busiest month', `${rh.busy.days} days read\n${rh.busy.books} books · ${hmS(rh.busy.mins)}`, html`<div class="dl"><small>${rh.busy.books} books</small></div>`)}${tile('i-ppd', '❋', rh.ppd, 'Pages per reading day', `Across ${D.days.length} days read`, dl(rh.ppd, rp.ppd))}${tile('i-tpd', '⧖', hmS(rh.tpd).replace(/^0h /, ''), 'Time per reading day', `Across ${D.days.length} days read`, dl(rh.tpd, rp.tpd, hmS))}${tile('i-mara', '✺', rh.mar ? hmS(rh.mar[1].m) : '—', 'Marathon day', rh.mar ? `${num(rh.mar[1].p)} pages · ${names(rh.mar)}` : '', html`<div class="dl"><small>${rh.mar ? fmt.dMMM(rh.mar[0]) : ''}</small></div>`)}${tile('i-most', '✹', rh.most ? num(rh.most[1].p) : '—', 'Most pages in a day', rh.most ? `${hmS(rh.most[1].m)} · ${names(rh.most)}` : '', html`<div class="dl"><small>${rh.most ? fmt.dMMM(rh.most[0]) : ''}</small></div>`)}${tile('i-quick', '✵', rh.quick ? `${rh.quick.n} ${rh.quick.n === 1 ? 'day' : 'days'}` : '—', 'Quickest finish', rh.quick ? rh.quick.x.name : '', html`<div class="dl"><small>${rh.quick ? rh.quick.x.name : ''}</small></div>`)}${tile('i-long', '❂', rh.long ? `${rh.long.n} days` : '—', 'Longest to finish', rh.long ? rh.long.x.name : '', html`<div class="dl"><small>${rh.long ? rh.long.x.name : ''}</small></div>`)}</div></div>`));
+
+  // books + time by month
+  const isPast = (m) => Number(Y) < new Date().getFullYear() || m <= new Date().getMonth();
+  const byMonth = (d, f) => MONTHS.map((_, m) => f(d, m));
+  const bN = byMonth(D, (d, m) => d.fin.filter((r) => Number(r.g.e.slice(5, 7)) === m + 1).length), bP = byMonth(P, (d, m) => d.fin.filter((r) => Number(r.g.e.slice(5, 7)) === m + 1).length);
+  const tN = byMonth(D, (d, m) => sum(d.logs.filter((l) => Number(l.date.slice(5, 7)) === m + 1).map((l) => l.mins))), tP = byMonth(P, (d, m) => sum(d.logs.filter((l) => Number(l.date.slice(5, 7)) === m + 1).map((l) => l.mins)));
+  const mb = (vals, prev, fmtV, tipV, cls = '') => html`<div class="mb" data-s="--max:${Math.max(1, ...vals, ...prev)}">${vals.map((v, m) => html`<div class="mcol${isPast(m) ? '' : ' f'}"><b>${isPast(m) ? fmtV(v) : html`&nbsp;`}</b><div class="ar" data-s="--v:${v};--p:${prev[m]}" data-tip="${MONTHS[m]}\n${tipV(v)}\n${PY}: ${tipV(prev[m])}${cls !== 't' && isPast(m) ? ` (${v - prev[m] >= 0 ? '+' : ''}${v - prev[m]})` : ''}"><i></i><u></u></div><span>${MON[m]}</span></div>`)}</div>`;
+  blocks.push(panel(html`<div class="cols"><div class="card"><div class="ct">Books finished by month</div><div class="sub">dashed line: the same month in ${PY}</div>${mb(bN, bP, (v) => v, (v) => `${v} ${v === 1 ? 'book' : 'books'}`)}</div><div class="card"><div class="ct">Reading time by month</div><div class="sub">dashed line: the same month in ${PY}</div>${mb(tN.map((v) => r1(v / 60)), tP.map((v) => r1(v / 60)), (v) => `${Math.floor(v)}h`, (v) => hmS(v * 60), 't')}</div></div>`));
+
+  // star chart: authors new this year
+  const firstSeen = new Map();
+  for (const x of books().map(R)) for (const g of x.rgs) { const y = (g.e || g.s).slice(0, 4); for (const a of x.aus) if (!firstSeen.has(a) || y < firstSeen.get(a)) firstSeen.set(a, y); }
+  const newAus = [...firstSeen.entries()].filter(([a, y]) => y === Y && !authorInfo(a).readBefore).map(([a]) => a);
+  const newP = [...firstSeen.entries()].filter(([, y]) => y === PY).length;
+  const dN = newAus.length - newP;
+  blocks.push(panel(html`<div class="card"><div class="ct">The star chart</div><div class="sub">authors new to you this year · hover a star to see what you read</div><div class="map"><div class="mc"><b>${newAus.length}</b><span>new stars</span><i><span data-s="color:${dN >= 0 ? '#C9B8F5' : '#F58AD0'}">${dN >= 0 ? '+' : ''}${dN} vs ${PY}</span></i></div><div class="sky auto">${newAus.map((a) => { const bs = books().map(R).filter((x) => x.aus.includes(a) && x.rgs.some((g) => (g.e || g.s).startsWith(Y))); return html`<a class="star internal-link${authorInfo(a).fave ? ' f' : ''}" href="${L.author(a)}" data-tip="${a}${authorInfo(a).fave ? ' ♡' : ''}\n${bs.map((x) => `• ${x.name}${x.st === 'dnf' ? ' [DNF]' : ''}`).join('\n')}"><i></i></a>`; })}</div></div><div class="key" data-s="margin-top:12px"><span data-s="color:#ffc2e6">● favourite author, lit brighter</span><span data-s="color:#cbbcf5">● first read this year</span></div></div>`));
+
+  // pies
+  const pie = (title, list, prevList, cap, max = 8) => {
+    const cnt = (l) => { const m = new Map(); for (const v of l) if (v) m.set(v, (m.get(v) || 0) + 1); return m; };
+    const c = cnt(list), cp = cnt(prevList);
+    const top = [...c.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, max);
+    const t = sum(top.map((e) => e[1]));
+    let s = 0;
+    return html`<div class="card"><div class="ct">${title}</div><div class="sub">change vs ${PY}</div><div class="pie"><div class="dn auto" data-s="--t:${t};--c:${c.size}"><svg viewBox="0 0 100 100">${top.map(([, n]) => { const el = html`<circle data-s="--n:${n};--s:${s}"></circle>`; s += n; return el; })}</svg><b><small>${cap}</small></b></div><div class="leg auto">${top.map(([k, n]) => { const d = n - (cp.get(k) || 0); return html`<span data-tip="${k} ✦ ${n} ${n === 1 ? 'book' : 'books'}">${k}<u>${t ? Math.round((n / t) * 100) : 0}%<b class="${d >= 0 ? 'p' : 'm'}">${d >= 0 ? '+' : '−'}${Math.abs(d)}</b></u></span>`; })}</div></div></div>`;
+  };
+  const yb = (d) => [...d.fins, ...d.dnf];
+  blocks.push(panel(html`<div class="cols four three">${pie('Genres', yb(D).flatMap((x) => x.gs), yb(P).flatMap((x) => x.gs), 'genres')}${pie('Tropes', yb(D).flatMap((x) => x.ts), yb(P).flatMap((x) => x.ts), 'tropes')}${pie('Where I got them', yb(D).flatMap((x) => x.fmts), yb(P).flatMap((x) => x.fmts), 'books')}${pie('Series and standalones', yb(D).map((x) => (x.se ? 'Series' : 'Standalone')), yb(P).map((x) => (x.se ? 'Series' : 'Standalone')), 'books')}${pie('POV', yb(D).map((x) => x.pov), yb(P).map((x) => x.pov), 'books')}${pie('Age', yb(D).map((x) => x.age), yb(P).map((x) => x.age), 'books')}</div>`));
+
+  // weekday, stars, spice
+  const wk = (d) => WDL.map((_, i) => { const L2 = d.logs.filter((l) => wdIdx(parse(l.date)) === i); return { m: sum(L2.map((l) => l.mins)), p: sum(L2.map((l) => l.pages)), n: uniq(L2.map((l) => l.date.slice(0, 10))).length }; });
+  const wD = wk(D), wP = wk(P);
+  const wMax = Math.max(1, ...wD.map((w) => r1(w.m / 60)), ...wP.map((w) => r1(w.m / 60)));
+  const rv = [5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0.5].map((v) => ({ v, n: D.fins.filter((x) => x.rt === v).length })).filter((r) => r.n);
+  const sv = [5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0.5, 0].map((v) => ({ v, n: D.fins.filter((x) => x.spc === v).length })).filter((r) => r.n);
+  blocks.push(panel(html`<div class="cols three"><div class="card"><div class="ct">By weekday</div><div class="sub">hours read · dashed line: ${PY}</div><div class="mb wa-small" data-s="--max:${wMax};grid-template-columns:repeat(7,minmax(0,1fr))">${wD.map((w, i) => html`<div class="mcol"><b>${Math.floor(w.m / 60)}h</b><div class="ar" data-s="--v:${r1(w.m / 60)};--p:${r1(wP[i].m / 60)}" data-tip="${WDL[i]}\n${w.n} days · ${hmS(w.m)} · ${num(w.p)} pages\n${PY}: ${hmS(wP[i].m)}"><i class="t"></i><u></u></div><span>${WD[i]}</span></div>`)}</div></div><div class="card"><div class="ct">Stars</div><div class="sub">average ${D.rating}★ · ${D.nRated} rated books</div><div class="mb wa-small" data-s="--max:${Math.max(1, ...rv.map((r) => r.n))};grid-template-columns:repeat(${Math.max(1, rv.length)},minmax(0,1fr))">${rv.map((r) => html`<div class="mcol"><b>${r.n}</b><div class="ar" data-s="--v:${r.n}" data-tip="${r.v}★ · ${r.n} ${r.n === 1 ? 'book' : 'books'}"><i></i></div><span>${r.v}★</span></div>`)}</div></div><div class="card"><div class="ct">Spice</div><div class="sub">average ${D.spice} · ${D.spice - P.spice >= 0 ? '+' : ''}${r1(D.spice - P.spice)} vs ${PY}</div><div class="mb wa-small" data-s="--max:${Math.max(1, ...sv.map((r) => r.n))};grid-template-columns:repeat(${Math.max(1, sv.length)},minmax(0,1fr))">${sv.map((r) => html`<div class="mcol"><b>${r.n}</b><div class="ar" data-s="--v:${r.n}" data-tip="Spice ${r.v} · ${r.n} ${r.n === 1 ? 'book' : 'books'}"><i class="s"></i></div><span>${r.v}<i class="wa-fl"></i></span></div>`)}</div></div></div>`));
+
+  // hall of records
+  const xsY = D.fins;
+  const cntBy = (list) => { const m = new Map(); for (const v of list) m.set(v, (m.get(v) || 0) + 1); return [...m.entries()].sort((a, b) => b[1] - a[1]); };
+  const auC = cntBy(xsY.flatMap((x) => x.aus)); const topN = auC[0]?.[1] || 0; const topAus = auC.filter((e) => e[1] === topN).map((e) => e[0]);
+  const withPg = xsY.filter((x) => x.tp > 0).sort(by((x) => x.tp));
+  const gC = cntBy(xsY.flatMap((x) => x.gs))[0], tC = cntBy(xsY.flatMap((x) => x.ts))[0];
+  const five = xsY.filter((x) => x.rt === 5);
+  const rec = (l, v, s) => html`<div class="tile"><div class="l">${l}</div><div class="rv">${v}</div><div class="l">${s}</div></div>`;
+  blocks.push(panel(html`<div class="card"><div class="ct">The Hall of Records</div><div class="sub">the extremes of the year</div><div class="rec five">${rec('Most read author', topAus.length ? topAus.map((a) => html`<a class="internal-link" href="${L.author(a)}" data-tip="${xsY.filter((x) => x.aus.includes(a)).map((x) => x.name).join('\n')}">${a}</a>`) : '—', topN ? `${topN} ${topN === 1 ? 'book' : 'books'} this year` : '')}${rec('Longest book', withPg.length ? aLink(L.book(withPg[withPg.length - 1].b), withPg[withPg.length - 1].name) : '—', withPg.length ? `${withPg[withPg.length - 1].tp} pages` : '')}${rec('Shortest book', withPg.length ? aLink(L.book(withPg[0].b), withPg[0].name) : '—', withPg.length ? `${withPg[0].tp} pages` : '')}${rec('Most read genre', gC ? gC[0] : '—', gC ? `${gC[1]} ${gC[1] === 1 ? 'book' : 'books'}` : '')}${rec('Most read trope', tC ? tC[0] : '—', tC ? `${tC[1]} ${tC[1] === 1 ? 'book' : 'books'}` : '')}</div>${five.length ? html`<div class="ct" data-s="margin-top:28px">Top rated</div><div class="sub">every 5★ read of ${Y}</div><div data-s="display:flex;flex-wrap:wrap;justify-content:center;gap:16px">${five.map((x) => html`<div data-s="width:160px"><div class="bc"><div class="fr">${hasPic(x.cover) ? img(x.cover) : none}</div><span class="bt">${aLink(L.book(x.b), x.name)}</span></div></div>`)}</div>` : none}</div>`));
+
+  // series progress
+  const serY = uniq(xsY.map((x) => x.se).filter(Boolean));
+  const ser = serY.map((name) => {
+    const rs = seriesBooks(name); const s = seriesState(name, rs);
+    const readY = rs.filter((x) => xsY.includes(x)).map((x) => Number.parseFloat(x.sn) || 0);
+    const before = rs.some((x) => x.rgs.some((g) => g.e && g.e < `${Y}-01-01`));
+    const done = rs.filter((x) => x.st === 'finished').length;
+    const kind = s.st === 'complete' || (done >= s.total && s.total > 0) ? 'completed' : before ? 'continued' : 'started';
+    const total = Math.max(s.total, ...readY);
+    return { name, au: uniq(rs.flatMap((x) => x.aus)), readY, kind, total, known: !!(s.sp.booksInSeries || rs.some((x) => x.b.booksInSeries)), done, tyL: s.tyL };
+  });
+  if (ser.length) {
+    const c = (k) => ser.filter((s) => s.kind === k).length;
+    blocks.push(panel(html`<div class="card"><div class="ct">Series progress</div><div class="sub">${c('started')} started · ${c('continued')} continued · ${c('completed')} completed · lit circles are the books read this year</div><div class="wa-ser" data-s="--c:${Math.min(3, ser.length)}">${ser.map((s) => html`<div class="wa-sl"><span class="wa-kind">${s.tyL || '-'}</span><div class="wa-sn">${aLink(L.series(s.name), s.name)}</div><div class="wa-au">${join(s.au.map((a) => aLink(L.author(a), a)), ', ')}</div><div class="wa-dots">${Array.from({ length: Math.max(1, s.total) }, (_, i) => (s.readY.includes(i + 1) ? html`<i class="on">${i + 1}</i>` : html`<i>${i + 1}</i>`))}</div><div class="wa-foot"><span class="wa-st ${s.kind}">${s.kind}</span><span class="wa-n">${s.done}/${s.known ? s.total : '?'}</span></div></div>`)}</div></div>`));
+  }
+
+  // devoured + savoured
+  const paced = xsY.filter((x) => x.pph > 0);
+  const bk = (x) => html`<div class="wa-bk">${x.fv ? html`<span class="wa-rib">♡</span>` : none}<div class="wa-cv">${hasPic(x.cover) ? img(x.cover) : none}</div><div class="wa-bt">${aLink(L.book(x.b), x.name)}</div><div class="wa-ba">${join(x.aus.map((a) => aLink(L.author(a), a)), ', ')}</div><div class="wa-stars" data-s="--r:${x.rt}" data-tip="${x.rt} stars">★★★★★</div><div class="wa-pace">${x.pph} pages an hour</div><div class="wa-time">${hmS(x.mins)} to read</div></div>`;
+  if (paced.length) blocks.push(panel(html`<div class="cols"><div class="card"><div class="ct">Devoured</div><div class="sub">your five fastest reads</div><div class="wa-bks">${paced.slice().sort(by((x) => -x.pph)).slice(0, 5).map(bk)}</div></div><div class="card"><div class="ct">Savoured</div><div class="sub">your five slowest reads</div><div class="wa-bks">${paced.slice().sort(by((x) => x.pph)).slice(0, 5).map(bk)}</div></div></div>`));
+
+  return note({ cls: 'witch-archive', blocks });
+}

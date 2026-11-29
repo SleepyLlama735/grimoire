@@ -1,0 +1,38 @@
+// Which page each address shows.
+import { dashboard } from './pages/dashboard.js';
+import { shelfPage } from './pages/shelf.js';
+import { bookPage } from './pages/book.js';
+import { authorsPage, authorPage } from './pages/people.js';
+import { tagDash, tagPage } from './pages/tags.js';
+import { seriesDash, seriesPage } from './pages/series.js';
+import { upcomingPage } from './pages/upcoming.js';
+import { archiveHub, archivePage } from './pages/archive.js';
+import { quoteDash, quoteVault } from './pages/quotes.js';
+import { manhwaDash, manhwaShelf, manhwaPage } from './pages/manhwa.js';
+import { settingsPage } from './pages/settings.js';
+
+export function route() {
+  const [p, a] = location.hash.replace(/^#\/?/, '').split('/').map((x) => decodeURIComponent(x || ''));
+  switch (p) {
+    case '': return dashboard();
+    case 'shelf': return shelfPage();
+    case 'tbr': return shelfPage('tbr');
+    case 'faves': return shelfPage('fave');
+    case 'trash': return shelfPage('dnf');
+    case 'audiobooks': return shelfPage('audio');
+    case 'book': return bookPage(a);
+    case 'authors': return authorsPage();
+    case 'author': return authorPage(a);
+    case 'genres': return tagDash(false);
+    case 'tropes': return tagDash(true);
+    case 'genre': return tagPage(false, a);
+    case 'trope': return tagPage(true, a);
+    case 'series': return a ? seriesPage(a) : seriesDash();
+    case 'upcoming': return upcomingPage();
+    case 'archive': return a ? archivePage(a) : archiveHub();
+    case 'quotes': return a === 'vault' ? quoteVault() : quoteDash(a === 'seals' ? 'seals' : 'sky');
+    case 'manhwa': return a === 'shelf' ? manhwaShelf() : a ? manhwaPage(a) : manhwaDash();
+    case 'settings': return settingsPage();
+    default: return dashboard();
+  }
+}
