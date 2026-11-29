@@ -176,3 +176,6 @@ body.vault-enchanted .v-save { color: #8a5a72; }
 /* room at the top of each note where the pill row used to be, so the page sits inside its night sky */
 .markdown-reading-view .markdown-preview-sizer > .mod-header { display: block; height: 34px; }
 @media (max-width: 600px) { .markdown-reading-view .markdown-preview-sizer > .mod-header { height: 22px; } }
+/* light theme: your vault backs each page with a white sheet (it blends into Obsidian's white note);
+   here it showed as a white border on the blush background, so it's see-through */
+html body.vault-enchanted.vault-enchanted.vault-enchanted .workspace-leaf-content.workspace-leaf-content .markdown-preview-view.markdown-rendered.markdown-rendered .markdown-preview-sizer.markdown-preview-section.markdown-preview-section:not(.markdown-embed *, .internal-embed *) { background-color: transparent !important; }

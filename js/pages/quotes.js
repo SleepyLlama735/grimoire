@@ -29,7 +29,7 @@ export function quoteVault() {
 
 export function quoteDash(kind = 'sky') {
   const term = lc((search.quotes || '').trim());
-  const hits = term ? lib().quotes.filter((q) => { const b = bookOf(q); return lc([q.text, b?.title, q.author, ...(b?.authors || []), ...(q.tags || []).map((t) => '#' + t), q.comment].join(' ')).includes(term); }) : [];
+  const hits = term ? lib().quotes.filter((q) => { const b = bookOf(q); return lc([q.text, b?.title, q.book, q.author, ...(b?.authors || []), ...(q.tags || []).map((t) => '#' + t), q.comment].join(' ')).includes(term); }) : [];
   const results = term ? B.list(hits.map((q) => html`<span class="qd-hq">${lines(q.text)}</span><span class="qd-hs">${subLine(q)}</span><span class="qd-hcm">${md(q.comment || '')}</span>`)) : B.list([]);
   const head = kind === 'sky'
     ? html`<div class="qd-in"><div class="qd-ttl">The Night Sky</div><div class="qd-moons">☾ ✦ ☽</div><div class="qd-sub">every line that stayed with you</div></div>`

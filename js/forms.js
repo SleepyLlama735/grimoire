@@ -212,24 +212,34 @@ export function quoteForm(existing, bookId) {
   const q = existing ? structuredClone(existing) : { id: uid(), text: '', bookId: bookId || '', tags: [], created: todayISO() };
   modal(existing ? 'Edit this quote' : 'Keep a quote', (close) => {
     const text = area(q.text, 'The quote itself. Press Enter for a new paragraph.', 6);
-    const bk = h('select', { class: 'v-in' }, h('option', { value: '' }, '— which book? —'),
-      lib().books.slice().sort((a, b) => a.title.localeCompare(b.title)).map((b) => h('option', { value: b.id, selected: b.id === q.bookId }, b.title)));
+    // any title: pick one from your shelf, or type a book that isn't on it
+    const shelf = lib().books.slice().sort((a, b) => a.title.localeCompare(b.title));
+    const cur = q.bookId ? shelf.find((b) => b.id === q.bookId) : null;
+    const listId = 'v-bklist-' + uid();
+    const bk = textIn(cur ? cur.title : (q.book || ''), 'Start typing a title…', 'text', { list: listId, autocomplete: 'off' });
+    const bkList = h('datalist', { id: listId }, shelf.map((b) => h('option', { value: b.title })));
+    const match = () => { const t = bk.value.trim().toLowerCase(); return t ? shelf.find((b) => b.title.trim().toLowerCase() === t) : null; };
+    const bkNote = h('small', { class: 'v-hint' });
+    const showNote = () => { const t = bk.value.trim(); bkNote.textContent = !t ? 'Pick a book from your shelf, or type any title.' : match() ? '☾ On your shelf' : '✦ Not on your shelf: add the author below'; };
+    bk.addEventListener('input', showNote); showNote();
     const page = textIn(q.page ?? '', '13 or 217-218');
     const speaker = textIn(q.speaker, 'Who said it (optional)');
     const tags = tagInput(q.tags, uniq([...QUOTE_TAGS, ...lib().quotes.flatMap((x) => x.tags || [])]), 'Tag (lol, yearning…)');
     const comment = area(q.comment, 'Your thoughts (optional)', 2);
-    const author = textIn(q.author, 'Author (only if it isn\'t from a book on your shelf)');
+    const author = textIn(q.author, 'Author (only if it isn\'t from a book on your shelf)', 'text', { list: listId + '-a', autocomplete: 'off' });
+    const auList = h('datalist', { id: listId + '-a' }, uniq(lib().books.flatMap((b) => b.authors || []).concat(lib().quotes.map((x) => x.author).filter(Boolean))).sort().map((a) => h('option', { value: a })));
     const flags = chips([['fave', '💘 A favourite'], ['oracle', '☾ Show it in the oracle on the dashboard']], [q.fave ? 'fave' : '', q.oracle ? 'oracle' : ''].filter(Boolean), true);
     const form = h('form', { class: 'v-form', novalidate: true },
-      field('Quote', text), field('Book', bk), h('div', { class: 'v-grid2' }, field('Page', page), field('Speaker', speaker)),
-      field('Tags', tags), field('Comment', comment), field('Author', author), field('', flags),
+      field('Quote', text), h('label', { class: 'v-field' }, h('span', { class: 'v-lb' }, 'Book'), bk, bkList, bkNote), h('div', { class: 'v-grid2' }, field('Page', page), field('Speaker', speaker)),
+      field('Tags', tags), field('Comment', comment), h('label', { class: 'v-field' }, h('span', { class: 'v-lb' }, 'Author'), author, auList), field('', flags),
       h('div', { class: 'v-actions' },
         existing ? h('button', { type: 'button', class: 'v-link danger', onclick: async () => { if (await confirmBox('Delete this quote?')) { lib().quotes = lib().quotes.filter((x) => x.id !== q.id); commit(); close(); } } }, 'Delete') : null,
         h('button', { type: 'submit', class: 'v-go' }, 'Seal it in the vault ☾')));
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!text.value.trim()) return err(form, 'Write the quote first.');
-      Object.assign(q, { text: text.value.trim(), bookId: bk.value, page: page.value.trim(), speaker: speaker.value.trim(), tags: tags.get().map((t) => t.toLowerCase().replace(/^#/, '').replace(/\s+/g, '-')), comment: comment.value.trim(), author: author.value.trim(), fave: flags.get().includes('fave'), oracle: flags.get().includes('oracle') });
+      const hit = match();
+      Object.assign(q, { text: text.value.trim(), bookId: hit ? hit.id : '', book: hit ? '' : bk.value.trim(), page: page.value.trim(), speaker: speaker.value.trim(), tags: tags.get().map((t) => t.toLowerCase().replace(/^#/, '').replace(/\s+/g, '-')), comment: comment.value.trim(), author: author.value.trim(), fave: flags.get().includes('fave'), oracle: flags.get().includes('oracle') });
       const L = lib(); const i = L.quotes.findIndex((x) => x.id === q.id); if (i >= 0) L.quotes[i] = q; else L.quotes.push(q);
       commit(); close(); toast('Sealed ☾');
     });
