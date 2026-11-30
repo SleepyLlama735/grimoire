@@ -761,7 +761,6 @@ body.vault-enchanted .gt-popc a.gt-sgo { background: linear-gradient(135deg, rgb
 body.vault-enchanted .bc-left > .bc-kin { color: color-mix(in srgb, var(--acc) 75%, #000); }
 body.vault-enchanted .bc-left > .bc-kin:hover { color: #fff; background: var(--acc); }
 /* bookshelf card: a little seal in the top-left of the back, opposite the banners */
-.bs-back { position: relative; }
 .bs-back > .bs-kin { position: absolute; left: 9px; top: 9px; z-index: 4; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px;
   border-radius: 50%; cursor: pointer; font-size: 13px; line-height: 1; color: var(--acc-hi); border: 1px solid color-mix(in srgb, var(--acc) 70%, transparent);
   background: color-mix(in srgb, var(--acc) 14%, rgba(0,0,0,.25)); transition: background .2s, color .2s, box-shadow .2s, transform .2s; }
@@ -837,7 +836,7 @@ html body.vault-enchanted {
 html body.vault-enchanted .v-rail { background: color-mix(in srgb, var(--acc) 5%, #fff); }
 
 /* bookshelf card back: room at the top for the ⁂ seal so it never sits on the title */
-.bs-card .bs-back { padding-top: 34px !important; }
+.bs-card .bs-back { padding-top: 48px !important; }
 .bs-back > .bs-kin { left: 10px; top: 8px; }
 
 /* the "which book?" list in pick boxes, themed instead of the browser's grey */
