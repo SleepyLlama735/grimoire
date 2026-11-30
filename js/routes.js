@@ -20,6 +20,7 @@ export function route() {
     case 'faves': return shelfPage('fave');
     case 'trash': return shelfPage('dnf');
     case 'audiobooks': return shelfPage('audio');
+    case 'bindings': return shelfPage('bindings');
     case 'book': return bookPage(a);
     case 'authors': return authorsPage();
     case 'author': return authorPage(a);

@@ -6,7 +6,7 @@ import { R, books, allLogs, todayISO, iso, parse, dayMs, fmt, MONTHS, MON, WD, w
 import { ribs, bpop, stars, flames, aLink, authorFave, md } from '../parts.js';
 
 export const INDEX = [
-  ['Bookshelf', '#/shelf'], ['Audiobooks', '#/audiobooks'], ['Manhwa', '#/manhwa'], ['Upcoming', '#/upcoming'],
+  ['Bookshelf', '#/shelf'], ['Bindings', '#/bindings'], ['Manhwa', '#/manhwa'], ['Upcoming', '#/upcoming'],
   ['Authors', '#/authors'], ['Favorites', '#/faves'], ['TBR', '#/tbr'], ['Trash', '#/trash'], ['Genres', '#/genres'],
   ['Tropes', '#/tropes'], ['Year', '#/archive'], ['Series', '#/series'], ['Quotes', '#/quotes'],
 ];
@@ -169,7 +169,7 @@ export function heatCells(yr, tdy, { cell = 'wd-h', blank = 'wd-h wd-hb', fut = 
   const cells = [];
   for (let d = new Date(first); d.getFullYear() === y; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
     const k = iso(d);
-    const lab = `${WD[wdIdx(d)]} ${d.getDate()} ${MON[d.getMonth()]}`;
+    const lab = fmt.cccdLLL(iso(d));
     const r = byDay.get(k);
     const mins = r ? r.dm : 0;
     const lvl = r ? 1 + Math.min(4, Math.floor(mins / 60)) : 0;

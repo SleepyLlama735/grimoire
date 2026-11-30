@@ -18,10 +18,11 @@ export const dayOfYear = (d) => Math.round((new Date(d.getFullYear(), d.getMonth
 export const daysInYear = (y) => ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 366 : 365);
 // Luxon formats your queries use
 export const fmt = {
-  dMMM: (s) => { const d = parse(s); return d ? `${d.getDate()} ${MON[d.getMonth()]}` : ''; },
-  dMMMy: (s) => { const d = parse(s); return d ? `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}` : ''; },
-  dMMMMy: (s) => { const d = parse(s); return d ? `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` : ''; },
-  cccdLLL: (s) => { const d = parse(s); return d ? `${WD[wdIdx(d)]} ${d.getDate()} ${MON[d.getMonth()]}` : ''; },
+  // every date reads like 8th November 2026 (or 8th November when the year goes without saying)
+  dMMM: (s) => { const d = parse(s); return d ? `${fmt.ord(d.getDate())} ${MONTHS[d.getMonth()]}` : ''; },
+  dMMMy: (s) => fmt.long(s),
+  dMMMMy: (s) => fmt.long(s),
+  cccdLLL: (s) => { const d = parse(s); return d ? `${WD[wdIdx(d)]} ${fmt.ord(d.getDate())} ${MONTHS[d.getMonth()]}` : ''; },
   ord: (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : n % 10 === 1 ? 'st' : n % 10 === 2 ? 'nd' : n % 10 === 3 ? 'rd' : 'th'),
   long: (s) => { const d = parse(s); return d ? `${fmt.ord(d.getDate())} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` : ''; },
 };

@@ -1,5 +1,5 @@
 import { h, toast } from './util.js';
-import { state, onChange, signIn, startDemo, hasUnsaved, isDemo, lib, commit } from './store.js';
+import { state, onChange, signIn, startDemo, hasUnsaved, isDemo, lib, commit, remembered, resume } from './store.js';
 import { CLIENT_ID } from './config.js';
 import { mount } from './html.js';
 import { clearMemo } from './rows.js';
@@ -110,22 +110,28 @@ function showSave() {
 // ---------------------------------------------------------------- sign in
 function gate(msg) {
   const notSet = CLIENT_ID.startsWith('PASTE');
-  const go = h('button', { type: 'button', class: 'v-go big' }, 'Open my grimoire ☾');
+  const back = remembered();
+  const label = back?.email ? `Continue as ${back.email} ☾` : 'Open my grimoire ☾';
+  const go = h('button', { type: 'button', class: 'v-go big' }, label);
+  const keep = h('input', { type: 'checkbox', checked: true });
+  const keepRow = h('label', { class: 'v-keep' }, keep, h('span', {}, 'Keep me signed in on this device'));
   const err = h('p', { class: 'v-err', role: 'alert', hidden: !msg }, msg || '');
   go.addEventListener('click', async () => {
     if (notSet) { err.hidden = false; err.textContent = 'This copy of the app isn\'t set up with Google yet. See the setup guide (step 2).'; return; }
     go.disabled = true; go.textContent = 'Opening…'; err.hidden = true;
-    try { await signIn(); } catch (e) { err.hidden = false; err.textContent = e.message; go.disabled = false; go.textContent = 'Open my grimoire ☾'; }
+    try { await signIn(keep.checked); } catch (e) { err.hidden = false; err.textContent = e.message; go.disabled = false; go.textContent = label; }
   });
   view.replaceChildren(h('div', { class: 'v-gate' },
-    h('div', { class: 'v-modal gate' },
+    h('div', { class: 'v-modal gate' }, ...[
       h('div', { class: 'wd-bell-ico', 'aria-hidden': 'true' }, '☾'),
       h('h1', { class: 'v-ttl' }, 'The Grimoire'),
       h('div', { class: 'v-moons', 'aria-hidden': 'true' }, '☾ ✦ ☽'),
-      h('p', { class: 'v-p' }, 'Your reading, kept in your own Google Drive. Only you can see it; nothing is stored on this device.'),
-      go, err,
-      h('p', { class: 'v-p small' }, 'You\'ll be asked to let the app keep its own private file in your Drive. It can\'t see any of your other files.'),
-      h('a', { class: 'v-link', href: '?demo' }, 'Just looking? Try the demo'))));
+      h('p', { class: 'v-p' }, back ? 'Welcome back. One tap and you\'re in.' : 'Your reading, kept in your own Google Drive. Only you can see it.'),
+      go, keepRow, err,
+      h('p', { class: 'v-p small' }, back
+        ? 'This device remembers which Google account to use. Your library itself is only ever in your Drive.'
+        : 'You\'ll be asked to let the app keep its own private file in your Drive. It can\'t see any of your other files. "Keep me signed in" only remembers your sign-in on this device, never your library.'),
+      back ? null : h('a', { class: 'v-link', href: '?demo' }, 'Just looking? Try the demo')].filter(Boolean))));
 }
 
 onChange((kind) => {
@@ -137,6 +143,9 @@ window.addEventListener('beforeunload', (e) => { if (hasUnsaved()) { e.preventDe
 
 if (new URLSearchParams(location.search).has('demo')) {
   import('./demo.js').then((m) => { startDemo(m.demoLibrary()); toast('This is the demo: have a look around. Nothing is kept.'); });
+} else if (remembered()) {
+  // this device remembers you: open straight away if the sign-in pass is still good
+  resume().then((ok) => { if (!ok) gate(); });
 } else {
   gate();
 }

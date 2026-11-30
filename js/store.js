@@ -2,6 +2,8 @@
 // Signed in: one file (library.json) in the person's OWN Google Drive, in the
 // hidden app folder only this app can see. Nothing is kept on the device
 // or on any server of yours: the library is held in memory while the app is open.
+// If you choose "keep me signed in", this device remembers only your Google sign-in pass
+// (it runs out after about an hour) and which account to use: never any of your library.
 // Every save first keeps the previous version (up to 30 of them) in the same
 // hidden folder, so nothing is ever lost and any earlier version can be restored.
 
@@ -21,6 +23,23 @@ export const blank = () => ({
 });
 
 let token = null, tokenExp = 0, tokenClient = null;
+
+// ---- "keep me signed in on this device": the sign-in pass + which account, nothing else
+const KEY = 'grimoire.signin';
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
+  set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* private window: just don't remember */ } },
+  clear() { try { localStorage.removeItem(KEY); } catch { /* nothing to clear */ } },
+};
+export const remembered = () => { const s = store.get(); return s?.keep ? s : null; };
+function rememberPass() {
+  const s = store.get();
+  if (s?.keep) store.set({ ...s, t: token, exp: tokenExp });
+}
+export function setKeep(on) {
+  if (!on) { store.clear(); return; }
+  store.set({ keep: true, email: state.email || '', t: token, exp: tokenExp });
+}
 let mainId = null, mainModified = null;
 let demo = false;
 let saveTimer = null, saving = false, dirty = false;
@@ -43,7 +62,7 @@ export function loadGoogle() {
     document.head.appendChild(sc);
   });
 }
-function requestToken(prompt) {
+function requestToken(prompt, hint = remembered()?.email || '') {
   return new Promise((res, rej) => {
     tokenClient = window.google.accounts.oauth2.initTokenClient({
       client_id: CLIENT_ID,
@@ -51,20 +70,46 @@ function requestToken(prompt) {
       callback: (r) => {
         if (r.error) return rej(new Error(r.error_description || r.error));
         if (!window.google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) return rej(new Error('The app needs permission to keep your library in your Google Drive.'));
-        token = r.access_token; tokenExp = Date.now() + (Number(r.expires_in) - 120) * 1000; res();
+        token = r.access_token; tokenExp = Date.now() + (Number(r.expires_in) - 120) * 1000; rememberPass(); res();
       },
       error_callback: (e) => rej(new Error(e?.type === 'popup_closed' ? 'The Google window was closed before signing in.' : 'Google sign-in did not finish.')),
     });
-    tokenClient.requestAccessToken({ prompt });
+    tokenClient.requestAccessToken(hint ? { prompt, login_hint: hint } : { prompt });
   });
 }
-export async function signIn() {
+export async function signIn(keep = false) {
   await loadGoogle();
   await requestToken('');
+  if (keep) store.set({ keep: true, email: '', t: token, exp: tokenExp });
+  else store.clear();
+  await whoAmI();
   await openLibrary();
 }
+// Opening again on a device that remembers you: use the pass if it hasn't run out yet.
+export async function resume() {
+  const s = remembered();
+  if (!s?.t || !(s.exp > Date.now() + 60000)) return false;
+  token = s.t; tokenExp = s.exp; state.email = s.email || '';
+  try { await openLibrary(); return true; } catch { token = null; tokenExp = 0; return false; }
+}
+async function whoAmI() {
+  try {
+    const u = (await (await api(`${API}/about?fields=user(emailAddress)`)).json()).user;
+    state.email = u?.emailAddress || '';
+    const s = store.get(); if (s?.keep) store.set({ ...s, email: state.email });
+  } catch { /* the account name is only a nicety */ }
+}
+// The pass runs out after about an hour. Google only lets the app ask for a new one when you
+// tap something, so a tap in the last 10 minutes quietly renews it (no account picker).
+let renewing = false;
+document.addEventListener('pointerdown', () => {
+  if (demo || !token || renewing || Date.now() < tokenExp - 10 * 60000 || !window.google?.accounts?.oauth2) return;
+  renewing = true;
+  requestToken('').catch(() => {}).finally(() => { renewing = false; });
+}, true);
 export function signOut() {
   if (token && window.google?.accounts?.oauth2) window.google.accounts.oauth2.revoke(token, () => {});
+  store.clear();
   token = null; state.lib = blank(); mainId = null;
   for (const u of coverCache.values()) URL.revokeObjectURL(u);
   coverCache.clear();
@@ -79,7 +124,7 @@ async function ensureToken() {
 async function api(url, opts = {}, retry = true) {
   await ensureToken();
   const r = await fetch(url, { ...opts, headers: { ...(opts.headers || {}), Authorization: `Bearer ${token}` } });
-  if (r.status === 401 && retry) { token = null; return api(url, opts, false); }
+  if (r.status === 401 && retry) { token = null; tokenExp = 0; return api(url, opts, false); }
   if (!r.ok) throw new Error(`Google Drive said no (${r.status}). Try again in a moment.`);
   return r;
 }

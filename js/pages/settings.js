@@ -3,7 +3,7 @@
 import { h, toast } from '../util.js';
 import { html } from '../html.js';
 import { note, B } from '../note.js';
-import { lib, commit, isDemo, listVersions, restoreVersion, signOut, wipeAll } from '../store.js';
+import { lib, commit, isDemo, listVersions, restoreVersion, signOut, wipeAll, remembered, setKeep } from '../store.js';
 import { field, textIn, btn, confirmBox, chips } from '../ui.js';
 import { THEMES, PALETTES } from '../themes.js';
 import { subsForm } from '../forms2.js';
@@ -48,8 +48,13 @@ function build() {
     box('Your grimoire', field('Name on the dashboard', title), field(`Books to read in ${y}`, goal), field('Ring the sale bell this many days before a sale', bell), btn('Subscription boxes ✦', () => subsForm(), 'v-btn ghost')),
     box('Where your books live',
       h('p', { class: 'v-p' }, isDemo() ? 'This is the demo: nothing you change here is kept anywhere.'
-        : 'Your library is kept in a private, hidden folder in your own Google Drive. Only this app can open it; nobody else (including whoever shared the app with you) can see it. Nothing is stored on this phone or computer.'),
-      h('p', { class: 'v-p small' }, `${L.books.length} books · ${L.quotes.length} quotes · ${L.manhwa.length} manhwa`)),
+        : 'Your library is kept in a private, hidden folder in your own Google Drive. Only this app can open it; nobody else (including whoever shared the app with you) can see it. Nothing from your library is stored on this phone or computer.'),
+      h('p', { class: 'v-p small' }, `${L.books.length} books · ${L.quotes.length} quotes · ${L.manhwa.length} manhwa`),
+      ...(isDemo() ? [] : [(() => {
+        const cb = h('input', { type: 'checkbox', checked: !!remembered() });
+        cb.addEventListener('change', () => { setKeep(cb.checked); toast(cb.checked ? 'This device will keep you signed in ✦' : 'This device has forgotten your sign-in'); });
+        return h('label', { class: 'v-keep' }, cb, h('span', {}, 'Keep me signed in on this device (remembers only your sign-in, never your library)'));
+      })()])),
     box('Earlier versions', h('p', { class: 'v-p small' }, 'A copy is kept before every change, so a mistake can always be undone.'), versions),
     box('Leaving',
       h('div', { class: 'v-row v-center' },

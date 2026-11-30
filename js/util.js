@@ -71,7 +71,9 @@ export const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 86400000
 export const yearOf = (s) => (s ? Number(String(s).slice(0, 4)) : null);
 export const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 export const MON = MONTHS.map((m) => m.slice(0, 3));
-export function nice(s, withYear = true) { const d = parse(s); if (!d) return ''; return `${d.getDate()} ${MON[d.getMonth()]}${withYear ? ' ' + d.getFullYear() : ''}`; }
+export function nice(s, withYear = true) { const d = parse(s); if (!d) return ''; return `${ord(d.getDate())} ${MONTHS_FULL[d.getMonth()]}${withYear ? ' ' + d.getFullYear() : ''}`; }
+const MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : n % 10 === 1 ? 'st' : n % 10 === 2 ? 'nd' : n % 10 === 3 ? 'rd' : 'th');
 export function dayOfYear(d = new Date()) { return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000); }
 export const daysInYear = (y) => (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0) ? 366 : 365);
 export function fmtTime(mins) { mins = Math.round(mins || 0); const hh = Math.floor(mins / 60), mm = mins % 60; return hh ? `${hh}h ${mm}m` : `${mm}m`; }

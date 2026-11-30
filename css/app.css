@@ -303,3 +303,83 @@ body.vault-enchanted .v-zoom { background: rgba(58, 34, 48, .78); }
 /* genres are rose and tropes stay lavender, as in your vault (it spots genres by their Genres/ links) */
 .bc-tags-sc.bc-genres a.bc-pill { background: rgba(224,138,168,.12) !important; color: var(--bk-blush) !important; }
 .bc-tags-sc.bc-genres a.bc-pill:hover { background: rgba(224,138,168,.32) !important; color: #fff !important; }
+
+/* keep me signed in */
+.v-keep { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 10px 0 2px; cursor: pointer; font: 14.5px var(--f-serif, Georgia, serif); color: var(--soft); }
+.v-keep input { width: 17px; height: 17px; margin: 0; accent-color: var(--acc); cursor: pointer; }
+.v-settings .v-keep { justify-content: flex-start; margin-top: 12px; }
+
+/* ───────── format pills on the bookshelf (a row like the star ratings) ───────── */
+.bs-bar .bs-fr { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: -2px; }
+.bs-open-tbr .bs-bar .bs-fr, .bs-open-fave .bs-bar .bs-fr, .bs-open-dnf .bs-bar .bs-fr { display: none !important; }
+.bs-fr > details { position: static !important; inset: auto !important; display: block !important; }
+.bs-fr > details > summary { display: inline-flex !important; align-items: center; gap: 6px; list-style: none; cursor: pointer;
+  padding: 4px 13px !important; border: 1px solid rgba(var(--bs-lav), .3); border-radius: 16px !important; background: none;
+  font-family: var(--bs-delius); font-size: 13.5px !important; color: var(--bs-soft) !important; transition: border-color .2s, color .2s, background .2s; }
+.bs-fr > details > summary::-webkit-details-marker { display: none; }
+.bs-fr > details > summary::before, .bs-fr > details > summary::after { content: none !important; }
+.bs-fr > details > summary:hover { border-color: rgba(var(--bs-lav), .65); color: #fff !important; background: none; }
+.bs-fr > details[open] > summary, .bs-fr:not(:has(.bs-fm[open])) .bs-fall > summary {
+  border-color: var(--bs-rose); color: var(--bs-blush) !important; background: var(--vp-242); box-shadow: 0 0 14px -6px var(--vp-243); }
+.bs-fr small { font-size: 11.5px; opacity: .75; color: inherit !important; }
+.bs-fi { font-size: 13px; opacity: .9; }
+body.vault-enchanted .bs-fr > details > summary:hover { color: var(--vault-ptext, #3a2230) !important; }
+/* The Bindings page: the format row leads, a little bigger */
+.bs-bindings .bs-bar .bs-fr { order: -1; margin: 0 0 6px; gap: 8px; }
+.bs-bindings .bs-fr > details > summary { padding: 7px 16px !important; font-size: 15px !important; }
+.bs-bindings .bs-fi { font-size: 15px; }
+
+/* ───────── Love Notes: the mood icons become a row of named pills along the top ─────────
+   (your vault pins them in a tall side column sized for Obsidian; here it ran off the screen) */
+html body .qd-sky .callout[data-callout="qd-dash"] > .callout-content { grid-template-columns: minmax(0, 1fr) !important; }
+html body .qd-sky .callout[data-callout="qd-dash"] > .callout-content > p:not(:has(.internal-embed)) { position: relative !important; top: auto !important; }
+html body .qd-sky .callout[data-callout="qd-dash"] > .callout-content > :is(.qd-pills, :has(> .qd-pills)) {
+  grid-column: 1 !important; grid-row: 3 !important; position: static !important; margin: 18px auto 4px !important; max-width: 980px; }
+html body .qd-sky .callout[data-callout="qd-dash"] .qd-pills {
+  display: flex !important; flex-wrap: wrap; justify-content: center; gap: 8px !important; padding: 12px 14px !important; border-radius: 22px; }
+html body .qd-sky .callout[data-callout="qd-dash"] .qd-pill > summary {
+  width: auto !important; height: auto !important; padding: 5px 13px 5px 10px !important; gap: 6px !important;
+  font-size: 13.5px !important; border-radius: 999px !important; margin: 0 !important; }
+html body .qd-sky .callout[data-callout="qd-dash"] .qd-pill > summary::before { width: 15px !important; height: 15px !important; }
+html body .qd-sky .callout[data-callout="qd-dash"] .qd-pill > summary::after { content: none !important; }
+html body .qd-sky .callout[data-callout="qd-dash"] > .callout-content > :is(.block-language-dataview, pre, :has(> .block-language-dataview)) { grid-column: 1 !important; grid-row: 4 !important; }
+html body .qd-sky .callout[data-callout="qd-dash"] > .callout-content > p:has(.internal-embed) { grid-column: 1 !important; grid-row: 5 !important; }
+html body .qd-sky .callout[data-callout="qd-dash"] > .callout-content > :is(p:has(.internal-embed), .block-language-dataview, :has(> .block-language-dataview)) { position: static !important; }
+/* the quotes flow with the page instead of scrolling in their own little window */
+html body .qd-sky .callout[data-callout="qd-dash"] .internal-embed:has(.qd-vault),
+html body .qd-sky .callout[data-callout="qd-dash"] > .callout-content > .block-language-dataview { max-height: none !important; overflow: visible !important; -webkit-mask: none !important; mask: none !important; }
+@media (max-width: 700px) {
+  /* phones: the moods sit on one line you can swipe along */
+  html body .qd-sky .callout[data-callout="qd-dash"] .qd-pills { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; padding: 10px !important; }
+  html body .qd-sky .callout[data-callout="qd-dash"] .qd-pills::-webkit-scrollbar { display: none; }
+  html body .qd-sky .callout[data-callout="qd-dash"] .qd-pill { flex: none; }
+  /* the title can wrap without running into the search */
+  html body .qd-sky .callout[data-callout="qd-dash"] > .callout-content > :is(.qd-in, :has(> .qd-in)) { height: auto !important; padding-bottom: 12px; position: relative !important; }
+}
+@media (max-width: 700px) {
+  html body .qd-sky .callout[data-callout="qd-dash"] > .callout-content > :is(.qd-pills, :has(> .qd-pills)) { max-width: 100% !important; min-width: 0; box-sizing: border-box; margin: 14px 0 4px !important; }
+  html body .qd-sky .callout[data-callout="qd-dash"] .qd-pills { max-width: 100%; box-sizing: border-box; }
+}
+
+/* ───────── series pop-up: like the dashboard's "Peek inside" (pills + facts under the cover) ───────── */
+.gt-pb.gt-pb2 { gap: 22px; align-items: flex-start; }
+.gt-pb2 .gt-pl { flex: none; width: clamp(130px, 30%, 190px); display: flex !important; flex-direction: column; align-items: center; gap: 12px; }
+.gt-pb2 .gt-pl .gt-pc { width: auto; }
+.gt-pb2 .gt-pl .gt-ptags { justify-content: center; }
+.gt-pb2 .gt-pl .gt-pf { display: flex !important; flex-wrap: wrap; justify-content: center; gap: 4px 14px; text-align: center; }
+.gt-pb2 .gt-pl .gt-pfi { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.gt-pb2 .gt-pl .gt-pf b { margin: 0 !important; }
+.gt-pb2 .gt-pi { align-items: center; text-align: center; }
+.gt-pb2 .gt-pi .gt-pr { justify-content: center; }
+.gt-pb2 .gt-popen { align-self: center; }
+/* the way to the series page: a proper button under the series name */
+a.gt-sgo, a.gt-sgo.internal-link { display: table; margin: -6px auto 16px; padding: 8px 20px; border-radius: 999px; text-decoration: none !important;
+  font: 15px var(--f-serif, Georgia, serif); letter-spacing: .3px; color: #fff !important;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--acc) 85%, #000), var(--acc)); border: 1px solid color-mix(in srgb, var(--acc) 70%, #fff);
+  box-shadow: 0 8px 22px -10px var(--acc); transition: transform .15s, box-shadow .15s; }
+a.gt-sgo:hover { transform: translateY(-1px); box-shadow: 0 10px 26px -8px var(--acc); }
+@media (max-width: 600px) {
+  .gt-pb.gt-pb2 { flex-direction: column; align-items: center; }
+  .gt-pb2 .gt-pl { width: 100%; }
+}
+@media (max-width: 600px) { html body .gt-popc { max-width: calc(100vw - 96px) !important; box-sizing: border-box; } }

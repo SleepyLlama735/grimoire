@@ -8,7 +8,7 @@ import { md, pl } from '../parts.js';
 const rCls = (n) => String(Math.round((Number(n) || 0) * 2) / 2).replace('.', '');
 const brs = (s) => join(String(s || '').split(/\n\s*\n|\/\//).map((p) => p.trim()).filter(Boolean).map((p) => md(p)), html`<br>\n`);
 const minsText = (m) => { m = Math.round(m || 0); const h = Math.floor(m / 60), r = m % 60; return [h ? `${h} hour${h === 1 ? '' : 's'}` : '', r || !h ? `${r} minute${r === 1 ? '' : 's'}` : ''].filter(Boolean).join(' '); };
-const dvDate = (s) => { const d = parse(s); return d ? `${MONTHS[d.getMonth()]} ${String(d.getDate()).padStart(2, '0')}, ${d.getFullYear()}` : ''; };
+const dvDate = (s) => fmt.long(s);
 const field = (k, v) => html`<span class="dataview inline-field"><span class="dataview inline-field-key">${k}</span><span class="dataview inline-field-value">${v}</span></span>`;
 
 // how a format shows: Fairyloot (Non-Subscription) → Fairyloot · Special Edition

@@ -43,7 +43,7 @@ export const B = {
 };
 
 const CONTENTS = [
-  ['#/shelf', 'The Bookshelf'], ['#/tbr', 'The TBR pile'], ['#/faves', 'The favourites'], ['#/series', 'Series & sagas'],
+  ['#/shelf', 'The Bookshelf'], ['#/tbr', 'The TBR pile'], ['#/faves', 'The favourites'], ['#/bindings', 'The bindings'], ['#/series', 'Series & sagas'],
   ['#/authors', 'The authors'], ['#/genres', 'Genres & tropes'], ['#/upcoming', 'The horizon'], ['#/archive', 'The archive'],
   ['#/quotes', 'The quotes'], ['#/manhwa', 'Manhwa diary'], ['#/settings', 'Settings'],
 ];
