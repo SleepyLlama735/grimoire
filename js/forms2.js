@@ -178,3 +178,62 @@ export function toggleSkip(boxName, month) {
   commit(); toast(i >= 0 ? 'Not skipping that month' : 'Skipped that month ☾');
 }
 export { uid };
+
+// ---------------------------------------------------------------- Hall of Hearts
+import { SCORES, hearts } from './pages/hearts.js';
+export function heartForm(id, preset = {}) {
+  const all = hearts();
+  const i0 = id ? all.findIndex((p) => p.id === id) : -1;
+  const p = i0 >= 0 ? structuredClone(all[i0]) : { id: uid(), kind: 'bf', scores: {}, tags: [], pics: [], ...preset };
+  modal(i0 >= 0 ? `Edit ${p.name}` : 'A new book boyfriend or girlfriend', (close) => {
+    const shelf = lib().books.slice().sort((a, b) => a.title.localeCompare(b.title));
+    const cur = p.bookId ? getBook(p.bookId) : null;
+    const name = textIn(p.name, 'Their name');
+    const kind = chips([['bf', '♥ Book boyfriend'], ['gf', '♥ Book girlfriend'], ['other', '♥ Neither / both']], p.kind || 'bf');
+    const bk = textIn(cur ? cur.title : p.book || '', 'Which book (start typing)', 'text', { list: 'v-hh-books', autocomplete: 'off' });
+    const au = textIn(p.author || '', 'Author (only if the book isn\'t on your shelf)');
+    const desc = area(p.desc, 'A line or two about them');
+    const why = area(p.why, 'The moment they got you');
+    const quote = area(p.quote, 'A line of theirs you can\'t forget');
+    const tags = tagInput(p.tags || [], [...new Set(all.flatMap((x) => x.tags || []))], 'Morally grey, obsessive… (Enter to add)');
+    const sc = SCORES.map(([k, g, l, mx]) => {
+      const r = h('input', { type: 'range', min: 0, max: mx, step: 1, value: Number(p.scores?.[k]) || 0, class: 'v-range' });
+      const out = h('b', { class: 'v-rangev' }, `${r.value}/${mx}`);
+      r.addEventListener('input', () => (out.textContent = `${r.value}/${mx}`));
+      return { k, r, row: h('label', { class: 'v-field v-scorerow' }, h('span', { class: 'v-lb' }, `${g} ${l}`), h('div', { class: 'v-row' }, r, out)) };
+    });
+    // pictures: as many as you like, the first is the one that shows
+    let pics = (p.pics || []).slice(); let cps = [];
+    const sync = () => { pics = cps.map((c) => c.get()); };
+    const picBox = h('div', { class: 'v-hhpics' });
+    const drawPics = () => { cps = pics.map((c) => coverPick(c, null, saveCover)); picBox.replaceChildren(...cps.map((cp, i) =>
+      h('div', { class: 'v-hhpic' }, h('span', { class: 'v-lb' }, i === 0 ? 'Main picture' : `Picture ${i + 1}`), cp,
+        h('div', { class: 'v-row' }, i > 0 ? h('button', { type: 'button', class: 'v-link', onclick: () => { sync(); [pics[i - 1], pics[i]] = [pics[i], pics[i - 1]]; drawPics(); } }, '↑ Move up') : null,
+          h('button', { type: 'button', class: 'v-link', onclick: () => { sync(); pics.splice(i, 1); drawPics(); } }, 'Remove')))),
+      h('button', { type: 'button', class: 'v-link', onclick: () => { sync(); pics.push(null); drawPics(); } }, '+ Add a picture')); };
+    drawPics();
+    const n = all.length + (i0 >= 0 ? 0 : 1);
+    const rank = textIn(String(i0 >= 0 ? i0 + 1 : n), String(n), 'number', { min: 1, max: n, inputmode: 'numeric' });
+    const form = h('form', { class: 'v-form', novalidate: true },
+      h('datalist', { id: 'v-hh-books' }, shelf.map((b) => h('option', { value: b.title }))),
+      field('Name', name), field('', kind), field('Book', bk), field('Author', au),
+      h('div', { class: 'v-field' }, h('span', { class: 'v-lb' }, 'Pictures'), picBox, h('small', { class: 'v-hint' }, 'The first is the one that shows · tap ‹ › on their card to flick through')),
+      field('About them', desc), h('div', { class: 'v-scores' }, sc.map((x) => x.row)), field('Tags', tags),
+      field('Why they called to me', why), field('Quote', quote),
+      field('Rank', rank, `1 puts them on the throne · out of ${n}`),
+      actions(i0 >= 0 ? async () => { if (await confirmBox(`Take ${p.name} out of the Hall of Hearts?`)) { all.splice(all.findIndex((x) => x.id === p.id), 1); commit(); close(); toast('Removed'); } } : null, i0 >= 0 ? 'Save ✦' : 'Add to the Hall ✦'));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!name.value.trim()) return err(form, 'Give them a name first.');
+      const t = bk.value.trim(), hit = shelf.find((b) => b.title.toLowerCase() === t.toLowerCase());
+      Object.assign(p, { name: name.value.trim(), kind: kind.get(), bookId: hit ? hit.id : '', book: hit ? '' : t, author: hit ? '' : au.value.trim(),
+        desc: desc.value, why: why.value, quote: quote.value, tags: tags.get(), pics: (sync(), pics.filter(Boolean)),
+        scores: Object.fromEntries(sc.map((x) => [x.k, Number(x.r.value)])) });
+      if (i0 >= 0) all.splice(i0, 1);
+      const want = Math.min(Math.max(1, Number(rank.value) || all.length + 1), all.length + 1);
+      all.splice(want - 1, 0, p);
+      commit(); close(); toast(want === 1 ? 'On the throne ♛' : 'Saved ♥');
+    });
+    return form;
+  }, { wide: true, icon: '♥' });
+}

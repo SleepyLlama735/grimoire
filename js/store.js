@@ -125,7 +125,11 @@ async function api(url, opts = {}, retry = true) {
   await ensureToken();
   const r = await fetch(url, { ...opts, headers: { ...(opts.headers || {}), Authorization: `Bearer ${token}` } });
   if (r.status === 401 && retry) { token = null; tokenExp = 0; return api(url, opts, false); }
-  if (!r.ok) throw new Error(`Google Drive said no (${r.status}). Try again in a moment.`);
+  if (!r.ok) {
+    const why = { 401: 'Your Google sign-in ran out. Sign in again and try once more.', 403: 'Google Drive wouldn\'t allow that (it may be full, or the app\'s permission was removed). Sign out, sign back in and try again.',
+      404: 'That file couldn\'t be found in your Drive any more.', 413: 'That file is too big for Drive to take.', 429: 'Google Drive is busy. Wait a minute and try again.' }[r.status];
+    throw new Error(why || `Google Drive said no (error ${r.status}). Try again in a moment.`);
+  }
   return r;
 }
 async function list(q, fields = 'files(id,name,modifiedTime,size)') {
@@ -167,8 +171,8 @@ function migrate(d) {
   const b = blank();
   const lib = { ...b, ...(d || {}) };
   lib.settings = { ...b.settings, ...(lib.settings || {}) };
-  for (const k of ['books', 'quotes', 'manhwa']) if (!Array.isArray(lib[k])) lib[k] = [];
-  for (const k of ['authors', 'series']) if (!lib[k] || typeof lib[k] !== 'object') lib[k] = {};
+  for (const k of ['books', 'quotes', 'manhwa', 'hearts']) if (!Array.isArray(lib[k])) lib[k] = [];
+  for (const k of ['authors', 'series', 'crowning']) if (!lib[k] || typeof lib[k] !== 'object') lib[k] = {};
   return lib;
 }
 
@@ -238,7 +242,8 @@ export async function coverURL(c) {
 }
 function shrink(file, max) {
   return new Promise((res, rej) => {
-    if (!/^image\//.test(file.type)) return rej(new Error('That file is not a picture.'));
+    if (/heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name || '')) return rej(new Error('That\'s an iPhone HEIC photo, which this browser can\'t open. Save it as a JPG or PNG first (or upload it from your phone), then try again.'));
+    if (!/^image\//.test(file.type)) return rej(new Error('That file isn\'t a picture. Try a JPG, PNG or WebP.'));
     const img = new Image(); const u = URL.createObjectURL(file);
     img.onload = () => {
       const k = Math.min(1, max / Math.max(img.width, img.height));
@@ -247,7 +252,7 @@ function shrink(file, max) {
       URL.revokeObjectURL(u);
       c.toBlob((b) => (b ? res(b) : rej(new Error('Could not read that picture.'))), 'image/jpeg', 0.85);
     };
-    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Could not read that picture.')); };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('This browser couldn\'t open that picture. Try saving it as a JPG or PNG first.')); };
     img.src = u;
   });
 }

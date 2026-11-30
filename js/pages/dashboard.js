@@ -8,7 +8,7 @@ import { ribs, bpop, stars, flames, aLink, authorFave, md } from '../parts.js';
 export const INDEX = [
   ['Bookshelf', '#/shelf'], ['Bindings', '#/bindings'], ['Manhwa', '#/manhwa'], ['Upcoming', '#/upcoming'],
   ['Authors', '#/authors'], ['Favorites', '#/faves'], ['TBR', '#/tbr'], ['Trash', '#/trash'], ['Genres', '#/genres'],
-  ['Tropes', '#/tropes'], ['Year', '#/archive'], ['Series', '#/series'], ['Quotes', '#/quotes'],
+  ['Tropes', '#/tropes'], ['Year', '#/archive'], ['Series', '#/series'], ['Crowning', '#/crowning'], ['Hearts', '#/hearts'], ['Quotes', '#/quotes'],
 ];
 
 let bellShut = false;   // "I'm ready" closes the bell until the app is opened again

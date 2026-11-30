@@ -10,6 +10,8 @@ import { archiveHub, archivePage } from './pages/archive.js';
 import { quoteDash, quoteVault } from './pages/quotes.js';
 import { manhwaDash, manhwaShelf, manhwaPage } from './pages/manhwa.js';
 import { settingsPage } from './pages/settings.js';
+import { crowningPage } from './pages/crowning.js';
+import { heartsPage } from './pages/hearts.js';
 
 export function route() {
   const [p, a] = location.hash.replace(/^#\/?/, '').split('/').map((x) => decodeURIComponent(x || ''));
@@ -20,7 +22,7 @@ export function route() {
     case 'faves': return shelfPage('fave');
     case 'trash': return shelfPage('dnf');
     case 'audiobooks': return shelfPage('audio');
-    case 'bindings': return shelfPage('bindings');
+    case 'bindings': return shelfPage('bindings', a);
     case 'book': return bookPage(a);
     case 'authors': return authorsPage();
     case 'author': return authorPage(a);
@@ -34,6 +36,8 @@ export function route() {
     case 'quotes': return a === 'vault' ? quoteVault() : quoteDash(a === 'seals' ? 'seals' : 'sky');
     case 'manhwa': return a === 'shelf' ? manhwaShelf() : a ? manhwaPage(a) : manhwaDash();
     case 'settings': return settingsPage();
+    case 'crowning': return crowningPage(a);
+    case 'hearts': return heartsPage();
     default: return dashboard();
   }
 }

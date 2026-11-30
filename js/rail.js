@@ -4,7 +4,7 @@ import { h } from './util.js';
 import { railState, CONTENTS_LIST } from './note.js';
 import { act } from './actions.js';
 
-const ADD = [['A book', 'add-book'], ['A reading session', 'add-log'], ['A quote', 'add-quote'], ['A manhwa', 'add-manhwa']];
+const ADD = [['A book', 'add-book'], ['A reading session', 'add-log'], ['A quote', 'add-quote'], ['A book boyfriend or girlfriend', 'add-heart'], ['A manhwa', 'add-manhwa']];
 const here = () => location.hash.replace(/^#\/?/, '').split('/')[0];
 
 function tip(text) { return h('span', { class: 'v-rtip' }, text); }

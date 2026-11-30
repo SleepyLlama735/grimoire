@@ -3,11 +3,11 @@
 import { h } from './util.js';
 import { act } from './actions.js';
 
-const ZONE = '.nightshade';
-const GROUP = '.wd-board, .el-div, .el-p, .el-pre, .el-table, .markdown-preview-sizer';
+const ZONE = '.nightshade, .hh-pic';
+const GROUP = '.hh-pic, .wd-board, .el-div, .el-p, .el-pre, .el-table, .markdown-preview-sizer';
 
 function zoomable(im) {
-  return im && im.closest(ZONE) && !im.closest('a[href]:not([href="#"])') && im.currentSrc && !im.closest('.v-zoom');
+  return im && im.closest(ZONE) && !im.closest('a[href]:not([href="#"])') && (im.currentSrc || im.src) && !im.closest('.v-zoom');
 }
 function captionFor(im) {
   const holder = im.closest('.wd-pol, .ns-char, .ns-wiki, .ns-den, .ns-drg, .ns-lore, .ns-lp, td, .bc-cover');
@@ -70,7 +70,7 @@ export function initZoom(view) {
     e.preventDefault(); e.stopImmediatePropagation();
     const group = im.closest(GROUP) || view;
     const imgs = [...group.querySelectorAll('img')].filter(zoomable);
-    const list = imgs.map((x) => ({ src: x.currentSrc, cap: captionFor(x), edit: x.closest('[data-zedit]')?.dataset.zedit || '' }));
+    const list = imgs.map((x) => ({ src: x.currentSrc || x.src, cap: captionFor(x), edit: x.closest('[data-zedit]')?.dataset.zedit || '' }));
     open(list, Math.max(0, imgs.indexOf(im)));
   }, true);
 }

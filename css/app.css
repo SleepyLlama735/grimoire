@@ -280,7 +280,7 @@ body.has-rail .v-save { left: 72px; }
 body.vault-enchanted .v-zoom { background: rgba(58, 34, 48, .78); }
 .v-zfig { grid-column: 2; margin: 0; height: 100vh; box-sizing: border-box; padding: 4vh 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .v-zimg { max-width: 100%; max-height: calc(100vh - 150px); object-fit: contain; border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent); box-shadow: 0 20px 60px -20px rgba(0,0,0,.8), 0 0 40px -16px color-mix(in srgb, var(--acc) 70%, transparent); }
+  box-shadow: 0 20px 50px -20px rgba(0,0,0,.7); }
 .v-zcap { max-width: 640px; text-align: center; font: italic 17px var(--f-serif, Georgia, serif); color: #f1edfb; }
 .v-zrow { display: flex; align-items: center; gap: 14px; min-height: 30px; }
 .v-zcount { font: 12px var(--f-title, Georgia, serif); letter-spacing: 2px; color: #c9b8f5; }
@@ -430,3 +430,185 @@ body.vault-enchanted .v-chip.on { color: var(--vault-ptext, #3c0b35); background
 .v-more[open] > :not(summary) + :not(summary) { margin-top: 12px; }
 .v-more[open] > :last-child { margin-bottom: 14px; }
 .v-datebtn { gap: 10px; white-space: nowrap; }
+
+/* light theme: the "highlight" shade of your accent is a deeper tone instead of near-white,
+   so error messages, small headings and hints stay readable */
+body.vault-enchanted { --acc-hi: color-mix(in srgb, var(--acc) 72%, #2a0a1e); }
+body.vault-enchanted .v-err { color: var(--vault-ptext, #4a1030); background: color-mix(in srgb, var(--acc) 14%, white); border-color: color-mix(in srgb, var(--acc) 45%, transparent); }
+body.vault-enchanted #v-toast { color: var(--vault-ptext, #4a1030); background: #fffafc; border-color: color-mix(in srgb, var(--acc) 40%, transparent); box-shadow: 0 12px 26px -10px rgba(92, 17, 82, .4); }
+/* genre pills: on hover the words turn a deeper rose (not white) */
+body.vault-enchanted .bc-tags-sc.bc-genres a.bc-pill:hover { color: color-mix(in srgb, var(--acc) 70%, #2a0a1e) !important; background: rgba(224,138,168,.3) !important; }
+body.vault-enchanted .bc-tags-sc:not(.bc-genres) a.bc-pill:hover { color: color-mix(in srgb, rgb(var(--lav)) 55%, #2a0a3e) !important; }
+/* manhwa header: no stray scrollbars (it's only a few pixels bigger than its box) */
+.markdown-preview-view.manhwa .el-pre > .block-language-dataview { overflow: visible !important; }
+
+/* ───────── moods on the book page (their own soft blue, so they don't blend into genres/tropes) ───────── */
+.nightshade .bc-moods .bc-pill.bc-mood { cursor: default; background: rgba(110,180,205,.16) !important; color: #a9d6e6 !important; border-color: transparent !important; }
+body.vault-enchanted .nightshade .bc-moods .bc-pill.bc-mood { background: rgba(94,170,199,.17) !important; color: #2f5f78 !important; }
+/* DNF reason: a little card on hover / tap */
+.bc-tipw { position: relative; display: inline-block; outline: none; cursor: help; }
+.bc-tip { position: absolute; top: calc(100% + 9px); left: 50%; translate: -50% -4px; z-index: 30; width: max-content; max-width: 260px; padding: 8px 14px; border-radius: 10px;
+  text-align: center; font: 14px/1.45 var(--f-serif, Georgia, serif); color: var(--ink); background: var(--vp-9, #1c1150); border: 1px solid color-mix(in srgb, var(--acc) 50%, transparent);
+  box-shadow: 0 14px 28px -12px rgba(0,0,0,.7); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .18s, translate .18s, visibility .18s; }
+.bc-tip b { display: block; font: 400 11px var(--f-title, Georgia, serif); letter-spacing: 2px; text-transform: uppercase; color: var(--acc-hi); }
+.bc-tip::before { content: ""; position: absolute; top: -6px; left: 50%; width: 10px; height: 10px; translate: -50% 0; rotate: 45deg; background: inherit; border-left: inherit; border-top: inherit; }
+.bc-tipw:hover .bc-tip, .bc-tipw:focus .bc-tip, .bc-tipw:focus-within .bc-tip { opacity: 1; visibility: visible; translate: -50% 0; }
+body.vault-enchanted .bc-tip { background: #fff; box-shadow: 0 14px 28px -12px rgba(120,20,70,.45); }
+.v-dnfbox { display: grid; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px dashed color-mix(in srgb, var(--acc) 40%, transparent); }
+.v-dnfbox[hidden] { display: none; }
+
+/* ───────── DNF shelf: filter by why you stopped ───────── */
+.bs-whyl { margin-top: 2px; } .bs-whys { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 4px; }
+.bs-whys > details > summary { list-style: none; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; padding: 4px 13px; border-radius: 16px; font: 13.5px var(--bs-delius, Georgia, serif); color: var(--bs-soft, var(--soft)); border: 1px solid rgba(var(--lav), .3); transition: border-color .2s, color .2s, background .2s; }
+.bs-whys > details > summary::-webkit-details-marker { display: none; } .bs-whys small { font-size: 11.5px; opacity: .75; }
+.bs-whys > details > summary:hover { border-color: rgba(var(--lav), .65); color: var(--ink); }
+.bs-whys > details[open] > summary, .bs-whys:not(:has(details[open]:not(.w-all))) .w-all > summary { border-color: var(--bs-rose, var(--acc)); color: var(--bs-blush, var(--ink)); background: var(--vp-242, color-mix(in srgb, var(--acc) 18%, transparent)); }
+body.vault-enchanted .bs-whys > details[open] > summary, body.vault-enchanted .bs-whys:not(:has(details[open]:not(.w-all))) .w-all > summary { color: var(--vault-ptext, #5c1132); }
+.bs:has(.bs-why.w-too-slow[open]) .bs-grid > .bs-card:not(.w-too-slow) { display: none !important; }
+.bs:has(.bs-why.w-the-ick[open]) .bs-grid > .bs-card:not(.w-the-ick) { display: none !important; }
+.bs:has(.bs-why.w-the-writing[open]) .bs-grid > .bs-card:not(.w-the-writing) { display: none !important; }
+.bs:has(.bs-why.w-wrong-time[open]) .bs-grid > .bs-card:not(.w-wrong-time) { display: none !important; }
+.bs:has(.bs-why.w-not-for-me[open]) .bs-grid > .bs-card:not(.w-not-for-me) { display: none !important; }
+.bs:has(.bs-why.w-too-dark[open]) .bs-grid > .bs-card:not(.w-too-dark) { display: none !important; }
+.bs:has(.bs-why.w-bored[open]) .bs-grid > .bs-card:not(.w-bored) { display: none !important; }
+.bs:has(.bs-why.w-lost-the-thread[open]) .bs-grid > .bs-card:not(.w-lost-the-thread) { display: none !important; }
+
+/* ───────── archive: moods, DNF reasons, Book of the Year ───────── */
+.wa-mbar { display: flex; align-items: flex-end; gap: 6px; height: 124px; padding: 6px 6px 0; }
+.wa-mcol { flex: 1; display: flex; flex-direction: column-reverse; gap: 1px; height: 100%; justify-content: flex-start; }
+.wa-mcol i { display: block; border-radius: 2px; min-height: 3px; }
+.wa-mlab { display: flex; gap: 6px; padding: 4px 6px 0; } .wa-mlab span { flex: 1; text-align: center; font-size: 10px; letter-spacing: 1px; opacity: .7; }
+.wa-mleg { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 12px; font-size: 14px; }
+.wa-mleg i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; vertical-align: 0; }
+.wa-mleg small { margin-left: 5px; opacity: .65; }
+.wa-why { display: grid; gap: 10px; padding: 6px; }
+.wa-wrow { display: grid; grid-template-columns: 120px 1fr 26px; gap: 10px; align-items: center; font-size: 15px; }
+.wa-wrow b { font-weight: 400; text-align: right; }
+.wa-wbar { height: 9px; border-radius: 5px; background: color-mix(in srgb, var(--acc) 14%, transparent); overflow: hidden; }
+.wa-wbar i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 40%, rgb(var(--lav))), var(--acc)); }
+.wa-crown { display: flex; gap: 24px; align-items: center; justify-content: center; padding: 8px 0; flex-wrap: wrap; }
+.wa-ccv { width: 92px; height: 138px; object-fit: cover; border-radius: 6px; border: 2px solid var(--acc); box-shadow: 0 14px 26px -14px rgba(0,0,0,.6); }
+.wa-ccv0 { display: grid; place-items: center; font-size: 26px; color: #fff; background: linear-gradient(160deg, color-mix(in srgb, var(--acc) 30%, white), var(--acc)); }
+.wa-ck { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--acc-hi); }
+a.wa-cbig, a.wa-cbig.internal-link { display: block; font: italic 600 30px/1.15 var(--f-serif, Georgia, serif); color: var(--ink) !important; text-decoration: none !important; }
+.wa-csub { font-style: italic; opacity: .8; margin-top: 2px; }
+a.wa-cgo, a.wa-cgo.internal-link { display: inline-block; margin-top: 10px; padding: 5px 16px; border-radius: 999px; text-decoration: none !important; color: #fff !important; background: color-mix(in srgb, var(--acc) 80%, #000); }
+/* Hall of Hearts cards: coloured by whichever theme is on */
+.hh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+.hh { --hh-line: color-mix(in srgb, var(--acc) 32%, transparent); position: relative; display: flex; flex-direction: column; border-radius: 18px; overflow: hidden;
+  background: color-mix(in srgb, var(--vp-10, #0b0725) 82%, transparent); border: 1px solid var(--hh-line); color: var(--ink);
+  box-shadow: 0 18px 34px -22px rgba(0,0,0,.8), 0 0 26px -16px var(--acc); }
+body.vault-enchanted .hh { background: #fff; box-shadow: 0 16px 30px -22px rgba(120,20,70,.5); }
+.hh.top { border-color: var(--acc); }
+.hh-pic { position: relative; aspect-ratio: 4 / 5; background: linear-gradient(165deg, color-mix(in srgb, rgb(var(--lav)) 45%, var(--vp-9, #1c1150)), color-mix(in srgb, var(--acc) 60%, var(--vp-10, #0b0725))); }
+body.vault-enchanted .hh-pic { background: linear-gradient(165deg, color-mix(in srgb, var(--acc) 22%, white), color-mix(in srgb, var(--acc) 55%, rgb(var(--lav)))); }
+.hh-pic::after { content: "✦"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; color: rgba(255,255,255,.7); }
+/* the rank: a small round seal */
+.hh-seal { position: absolute; z-index: 2; top: 12px; left: 12px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+  font: 17px var(--f-title, Georgia, serif); color: var(--ink); background: var(--vp-10, #0b0725); border: 1.5px solid var(--acc);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vp-10, #0b0725) 55%, transparent), 0 6px 14px -6px rgba(0,0,0,.7); }
+body.vault-enchanted .hh-seal { background: #fff; color: var(--vault-ptext, #5c1132); box-shadow: 0 0 0 3px rgba(255,255,255,.55), 0 6px 14px -6px rgba(120,20,70,.5); }
+.hh.top .hh-seal { width: 44px; height: 44px; background: var(--acc); color: #fff; border-color: color-mix(in srgb, var(--acc) 60%, white); line-height: 1; align-content: center; gap: 0; }
+.hh.top .hh-seal::before { content: "♛"; font-size: 11px; margin-bottom: -2px; }
+.hh-nav { position: absolute; z-index: 2; top: 50%; translate: 0 -50%; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--vp-10, #0b0725) 70%, transparent); color: var(--ink); font: 20px/1 Georgia, serif; border: 1px solid var(--hh-line); }
+body.vault-enchanted .hh-nav { background: rgba(255,255,255,.88); color: var(--vault-ptext, #5c1132); }
+.hh-nav.l { left: 10px; } .hh-nav.r { right: 10px; }
+.hh-dots { position: absolute; z-index: 2; bottom: 10px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; }
+.hh-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.5); } .hh-dots i.on { background: #fff; width: 18px; border-radius: 4px; }
+.hh-edit { position: absolute; z-index: 2; top: 12px; right: 12px; padding: 3px 10px; border-radius: 999px; font: 12px var(--f-title, Georgia, serif); letter-spacing: 1px;
+  background: color-mix(in srgb, var(--vp-10, #0b0725) 75%, transparent); color: var(--ink); border: 1px solid var(--hh-line); }
+body.vault-enchanted .hh-edit { background: rgba(255,255,255,.88); color: var(--vault-ptext, #5c1132); }
+.hh-body { padding: 14px 16px 16px; display: grid; gap: 10px; }
+.hh-name { font: italic 600 24px/1.05 var(--f-serif, Georgia, serif); color: var(--ink); }
+.hh-bk { margin-top: 3px; font: 12.5px var(--f-title, Georgia, serif); letter-spacing: 1.5px; color: var(--acc-hi); }
+.hh-au { font: italic 14px var(--f-serif, Georgia, serif); color: var(--soft); }
+.hh-p { font: 15px/1.45 var(--f-serif, Georgia, serif); color: var(--ink); opacity: .92; }
+.hh-scores { display: grid; gap: 7px; padding: 10px 0; border-top: 1px dashed var(--hh-line); border-bottom: 1px dashed var(--hh-line); }
+.hh-sc { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; font: 13px var(--f-serif, Georgia, serif); color: var(--soft); }
+.hh-sc b { font-weight: 400; color: var(--ink); }
+.hh-sc em { font-style: normal; margin-right: 6px; color: var(--acc); }
+.hh-sc span { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--acc) 16%, transparent); overflow: hidden; }
+.hh-sc span i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 45%, rgb(var(--lav))), var(--acc)); }
+.hh-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.hh-tags span { padding: 2px 9px; border-radius: 999px; font: 12px var(--f-serif, Georgia, serif); color: var(--ink); background: color-mix(in srgb, rgb(var(--lav)) 16%, transparent); border: 1px solid color-mix(in srgb, rgb(var(--lav)) 22%, transparent); }
+.hh-h { font: 11px var(--f-title, Georgia, serif); letter-spacing: 2.5px; text-transform: uppercase; color: var(--acc-hi); }
+/* quote B: a little note held on with washi tape */
+.hq-b { position: relative; margin: 12px 6px 4px; padding: 16px 16px 14px; border-radius: 3px; rotate: -1deg; text-align: center;
+  background: color-mix(in srgb, var(--acc) 9%, var(--vp-9, #1c1150)); border: 1px solid var(--hh-line); box-shadow: 0 10px 18px -12px rgba(0,0,0,.8); }
+body.vault-enchanted .hq-b { background: color-mix(in srgb, var(--acc) 6%, white); border-color: transparent; box-shadow: 0 8px 16px -10px rgba(120,20,70,.45); }
+.hq-b::before { content: ""; position: absolute; top: -8px; left: 50%; width: 58px; height: 16px; margin-left: -29px; rotate: -3deg; background: color-mix(in srgb, rgb(var(--lav)) 45%, transparent); }
+body.vault-enchanted .hq-b::before { background: #dfe7f3; opacity: .92; }
+.hq-b p { margin: 0; font: italic 17px/1.4 var(--f-serif, Georgia, serif); color: var(--ink); }
+.hh-tag { text-align: center; font: 11px var(--f-title, Georgia, serif); letter-spacing: 3px; color: var(--soft); margin-bottom: 6px; }
+.hq-b p + p { margin-top: .6em; }
+/* long quotes: about seven lines, then a soft fade and "read the rest" */
+.hq-b.long .hq-txt { max-height: 10.2em; overflow: hidden; -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); }
+.hq-more { display: inline-block; margin-top: 6px; font: italic 13.5px var(--f-serif, Georgia, serif); color: var(--acc-hi); border-bottom: 1px dashed currentColor; }
+/* ── Hall of Hearts: page layout ── */
+.hh-intro, .cr-intro { text-align: center; margin: -6px 0 14px; }
+.hh-pic { overflow: hidden; }
+.hh-pic .hh-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; cursor: zoom-in; }
+.hh-pic .hh-img.on { display: block; }
+.hh-pic:has(.hh-img)::after { content: none; }
+.hh-none { display: none; }
+a.hh-edit { text-decoration: none !important; cursor: pointer; }
+button.hh-nav { cursor: pointer; padding: 0; }
+a.hh-bk { text-decoration: none !important; } a.hh-bk:hover { text-decoration: underline !important; }
+body.vault-enchanted .hh-bk { color: color-mix(in srgb, var(--acc) 70%, #2a0a1e); }
+.hh.throne { flex-direction: row; }
+.hh.throne .hh-pic { width: 320px; flex: none; aspect-ratio: auto; min-height: 430px; }
+.hh.throne .hh-body { flex: 1; padding: 22px 26px; gap: 12px; } .hh.throne .hh-name { font-size: 34px; }
+.hh.throne .hh-scores { grid-template-columns: 1fr 1fr; column-gap: 22px; }
+.hh-courtcard { margin-top: 18px; }
+.hh-court { columns: 4 240px; column-gap: 18px; }
+.hh-court > .hh { break-inside: avoid; margin-bottom: 18px; }
+.hh-sort { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.hh-sort a { padding: 4px 13px; border-radius: 16px; font: 13.5px var(--f-serif, Georgia, serif); color: var(--soft) !important; text-decoration: none !important; border: 1px solid color-mix(in srgb, var(--acc) 30%, transparent); }
+.hh-sort a:hover { color: var(--ink) !important; border-color: color-mix(in srgb, var(--acc) 65%, transparent); }
+.hh-sort a.on { color: var(--ink) !important; border-color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); }
+details.hq-b > summary { list-style: none; cursor: pointer; } details.hq-b > summary::-webkit-details-marker { display: none; }
+details.hq-b[open] > summary { display: none; }
+.hq-b p + p { margin-top: .6em; }
+.hq-b .hq-txt { max-height: 10.2em; overflow: hidden; -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); }
+.hq-more { display: inline-block; margin-top: 6px; font: italic 13.5px var(--f-serif, Georgia, serif); color: var(--acc-hi); border-bottom: 1px dashed currentColor; }
+.hh-empty { text-align: center; }
+.v-scores { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
+.v-scorerow .v-row { align-items: center; gap: 10px; } .v-range { flex: 1; accent-color: var(--acc); } .v-rangev { min-width: 42px; text-align: right; font-weight: 400; }
+.v-hhpics { display: grid; gap: 12px; } .v-hhpic { padding: 10px; border-radius: 10px; border: 1px dashed color-mix(in srgb, var(--acc) 35%, transparent); }
+@media (max-width: 700px) {
+  .hh.throne { flex-direction: column; } .hh.throne .hh-pic { width: auto; min-height: 0; aspect-ratio: 4 / 5; }
+  .hh.throne .hh-scores, .v-scores { grid-template-columns: 1fr; } .hh-court { columns: 1; }
+}
+
+/* ───────── The Crowning ───────── */
+.cr-years { display: flex; justify-content: center; gap: 6px; margin: 0 0 16px; flex-wrap: wrap; }
+.cr-years a { padding: 3px 14px; border-radius: 999px; text-decoration: none !important; color: var(--soft) !important; border: 1px solid color-mix(in srgb, var(--acc) 30%, transparent); }
+.cr-years a.on { color: var(--ink) !important; border-color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); }
+.cr-br { display: grid; grid-template-columns: 1.15fr .95fr .9fr 1.1fr .9fr .95fr 1.15fr; gap: 12px; align-items: center; margin-top: 8px; }
+.cr-col { display: grid; gap: 10px; align-content: center; min-width: 0; }
+.cr-rh { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--acc-hi); text-align: center; margin-bottom: 2px; }
+.cr-duel { display: grid; gap: 4px; padding: 6px; border-radius: 12px; background: color-mix(in srgb, var(--acc) 7%, transparent); }
+.cr-m { position: relative; display: flex; gap: 8px; align-items: center; min-height: 52px; padding: 6px 8px; box-sizing: border-box; border-radius: 10px; font: 14px/1.15 var(--f-serif, Georgia, serif); color: var(--ink);
+  background: color-mix(in srgb, var(--vp-10, #0b0725) 70%, transparent); border: 1px solid color-mix(in srgb, var(--acc) 28%, transparent); transition: border-color .15s, opacity .15s; }
+body.vault-enchanted .cr-m { background: #fff; }
+.cr-m[data-act] { cursor: pointer; } .cr-m[data-act]:hover { border-color: var(--acc); }
+.cr-m em { font-style: normal; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--acc-hi); width: 28px; flex: none; }
+.cr-m .cr-t { flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.cr-cv { width: 30px; height: 44px; flex: none; object-fit: cover; border-radius: 3px; }
+.cr-cv0 { display: grid; place-items: center; color: #fff; font-size: 14px; background: linear-gradient(160deg, color-mix(in srgb, var(--acc) 30%, rgb(var(--lav))), var(--acc)); }
+.cr-m.win { border-color: var(--acc); box-shadow: 0 6px 16px -9px var(--acc); }
+.cr-m.lose { opacity: .42; }
+.cr-m.wait { border-style: dashed; color: var(--soft); font-style: italic; }
+a.cr-ch { flex: none; text-decoration: none !important; color: var(--soft) !important; font-size: 13px; padding: 2px 4px; border-radius: 6px; }
+a.cr-ch:hover { color: var(--ink) !important; background: color-mix(in srgb, var(--acc) 16%, transparent); }
+.cr-final { text-align: center; justify-items: center; }
+.cr-big { display: grid; place-items: center; width: 110px; height: 165px; object-fit: cover; border-radius: 8px; border: 2px solid var(--acc); font-size: 30px; box-shadow: 0 16px 30px -16px rgba(0,0,0,.6); }
+.cr-ft { font: italic 600 21px/1.2 var(--f-serif, Georgia, serif); color: var(--ink); }
+.cr-fs { font-style: italic; font-size: 13.5px; color: var(--soft); }
+@media (max-width: 900px) {
+  .cr-br { grid-template-columns: 1fr; }
+  .cr-final { order: 3; } .cr-col:nth-child(3) { order: 2; } .cr-col:nth-child(5) { order: 4; }
+  .cr-col:nth-child(6) { order: 5; } .cr-col:nth-child(7) { order: 6; } .cr-col:nth-child(1) { order: 0; } .cr-col:nth-child(2) { order: 1; }
+}
+html body a.wa-cgo, html body a.wa-cgo.internal-link { background: color-mix(in srgb, var(--acc) 80%, #000) !important; padding: 5px 16px !important; border-radius: 999px !important; }

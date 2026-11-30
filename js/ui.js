@@ -243,12 +243,12 @@ export const field = (label, input, hint) => h('label', { class: 'v-field' }, h(
 export const textIn = (value, ph = '', type = 'text', extra = {}) => h('input', { class: 'v-in', type, value: value ?? '', placeholder: ph, ...extra });
 export const area = (value, ph = '', rows = 4) => { const t = h('textarea', { class: 'v-in', rows, placeholder: ph }); t.value = value || ''; return t; };
 
-export function chips(options, current, multi = false) {
+export function chips(options, current, multi = false, max = 0) {
   let val = multi ? new Set(current || []) : current;
   const wrap = h('div', { class: 'v-chips', role: multi ? 'group' : 'radiogroup' });
   const draw = () => { wrap.replaceChildren(...options.map(([k, label]) => {
     const on = multi ? val.has(k) : val === k;
-    return h('button', { type: 'button', class: 'v-chip' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => { if (multi) { val.has(k) ? val.delete(k) : val.add(k); } else val = k; draw(); wrap.dispatchEvent(new Event('change')); } }, label);
+    return h('button', { type: 'button', class: 'v-chip' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => { if (multi) { if (val.has(k)) val.delete(k); else { if (max && val.size >= max) { toast(`Up to ${max}`); return; } val.add(k); } } else val = k; draw(); wrap.dispatchEvent(new Event('change')); } }, label);
   })); };
   draw();
   wrap.get = () => (multi ? [...val] : val);

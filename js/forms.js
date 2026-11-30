@@ -3,6 +3,7 @@
 import { h, uid, todayISO, toast, uniq } from './util.js';
 import { lib, commit, saveCover, deleteCover, book as getBook } from './store.js';
 import { plain } from './parts.js';
+import { moodList, DNF_WHY } from './extras.js';
 import { STATUSES, allTags, allFormats, allAuthors } from './stats.js';
 import { modal, field, textIn, area, chips, starPick, tagInput, coverPick, confirmBox } from './ui.js';
 
@@ -41,6 +42,9 @@ export function bookForm(existing, preset = {}) {
       review: area(b.review, 'What you thought'),
       flType: chips([['', 'Work it out from the format'], ['sub', 'Subscription'], ['sequel', 'Sub sequel'], ['general', 'Special edition']], b.flType || ''),
       bd: BDK.map(([k]) => starPick(b.breakdown?.[k] || 0, 'stars')),
+      moods: chips(uniq([...moodList(), ...(b.moods || [])]).map((m) => [m, m]), b.moods || [], true, 3),
+      dnfWhy: chips(DNF_WHY.map((m) => [m, m]), b.dnfWhy || ''),
+      dnfPage: textIn(b.dnfPage ?? '', 'Page you stopped on', 'number', { min: 0, inputmode: 'numeric' }),
     };
     const readsBox = h('div', { class: 'v-reads' });
     let earlier = b.reads.slice(0, -1);
@@ -78,10 +82,12 @@ export function bookForm(existing, preset = {}) {
     const datesRow = h('div', { class: 'v-grid2' }, field('Started', f.start), field('Finished', f.end, 'Leave empty while you\'re reading'));
     const pagesRow = h('div', { class: 'v-grid2' }, field('On page', f.current), field('Total pages', f.total));
     const relRow = field('Release date', f.release);
+    const dnfRow = h('div', { class: 'v-dnfbox' }, field('Why you put it down', f.dnfWhy), field('Stopped on page', f.dnfPage));
     const showFor = () => {
       const st = f.status.get();
       datesRow.hidden = st === 'tbr' || st === 'upcoming';
       relRow.hidden = st !== 'upcoming';
+      dnfRow.hidden = st !== 'dnf';
       f.end.closest('.v-field').hidden = st === 'reading' || st === 'paused';
     };
     f.status.addEventListener('change', showFor);
@@ -92,10 +98,10 @@ export function bookForm(existing, preset = {}) {
         field('Title', f.title), field('Author', f.authors),
         h('div', { class: 'v-row' }, h('div', { class: 'v-grow' }, field('Series', f.series)), field('No.', f.seriesNo)))),
       field('Where is it', f.status),
-      datesRow, relRow, pagesRow,
+      datesRow, relRow, dnfRow, pagesRow,
       h('div', { class: 'v-grid2 v-center' }, field('Stars', f.rating), field('Spice', f.spice)),
       field('', f.fave),
-      field('Genres', f.genres), field('Tropes', f.tropes),
+      field('Genres', f.genres), field('Tropes', f.tropes), field('Moods (up to 3)', f.moods, 'How the book made you feel'),
       h('details', { class: 'v-more' }, h('summary', null, 'More details'),
         field('Format', f.formats), field('Fairyloot ribbon', f.flType, 'Only matters when a format says Fairyloot'), field('Tagline', f.tagline),
         h('div', { class: 'v-grid2' }, field('Age', f.age), field('POV', f.pov)),
@@ -131,6 +137,7 @@ export function bookForm(existing, preset = {}) {
         genres: f.genres.get(), tropes: f.tropes.get(), formats: f.formats.get(), cover: f.cover.get(),
         tagline: f.tagline.value.trim(), age: f.age.value.trim(), pov: f.pov.value.trim(),
         summary: f.summary.value, review: f.review.value, editions: eds.filter((x) => x.sale || x.delivery), flType: f.flType.get(), breakdown: Object.fromEntries(BDK.map(([k], i) => [k, f.bd[i].get()])),
+        moods: f.moods.get().slice(0, 3), dnfWhy: st === 'dnf' ? f.dnfWhy.get() : (b.dnfWhy || ''), dnfPage: st === 'dnf' && f.dnfPage.value !== '' ? Number(f.dnfPage.value) : (st === 'dnf' ? null : b.dnfPage ?? null),
       });
       if (existing && existing.cover?.driveId && existing.cover.driveId !== b.cover?.driveId) deleteCover(existing.cover);
       const L = lib(); const i = L.books.findIndex((x) => x.id === b.id);
@@ -143,11 +150,11 @@ export function bookForm(existing, preset = {}) {
 }
 
 // ---------------------------------------------------------------- a reading session
-export function pickBook(title, onPick, filter = (b) => b.status === 'reading') {
+export function pickBook(title, onPick, filter = (b) => b.status === 'reading', groupLabel = 'Reading now') {
   const list = lib().books.filter(filter).sort((a, b) => a.title.localeCompare(b.title));
   const rest = lib().books.filter((b) => !filter(b)).sort((a, b) => a.title.localeCompare(b.title));
   modal(title, (close) => {
-    const sel = h('select', { class: 'v-in' }, list.length ? h('optgroup', { label: 'Reading now' }, list.map((b) => h('option', { value: b.id }, b.title))) : null,
+    const sel = h('select', { class: 'v-in' }, list.length ? h('optgroup', { label: groupLabel }, list.map((b) => h('option', { value: b.id }, b.title))) : null,
       rest.length ? h('optgroup', { label: 'Everything else' }, rest.map((b) => h('option', { value: b.id }, b.title))) : null);
     const form = h('form', { class: 'v-form', novalidate: true }, field('Which book?', sel), h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Next ☾')));
     form.addEventListener('submit', (e) => { e.preventDefault(); if (!sel.value) return; close(); onPick(sel.value); });

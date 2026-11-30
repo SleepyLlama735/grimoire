@@ -2,7 +2,9 @@
 import { lib, commit, book as getBook } from './store.js';
 import { toast } from './util.js';
 import { bookForm, logForm, editLogForm, quoteForm, manhwaForm, chapterForm, arcForm, goalForm, authorForm, seriesForm, pictureForm, pickBook, pickQuote } from './forms.js';
-import { recapForm, charForm, loreForm, denForm, seriesQuoteForm, editionForm, subsForm, toggleSkip } from './forms2.js';
+import { recapForm, charForm, loreForm, denForm, seriesQuoteForm, editionForm, subsForm, toggleSkip, heartForm } from './forms2.js';
+import { search } from './uistate.js';
+import { monthBooks } from './pages/crowning.js';
 import { shutBell } from './pages/dashboard.js';
 import { rerender } from './uistate.js';
 
@@ -28,6 +30,23 @@ export function act(key) {
     case 'goal': goalForm(String(new Date().getFullYear())); break;
     case 'bell-ok': shutBell(); rerender(); break;
     case 'add-book': bookForm(null); break;
+    case 'add-heart': heartForm(null, a[0] ? { bookId: a[0] } : {}); break;
+    case 'edit-heart': heartForm(a[0]); break;
+    case 'heart-sort': search.hearts = a[0] || ''; rerender(); break;
+    case 'crown-win': {
+      const [Y, slot, id] = a; const L0 = lib(); L0.crowning ||= {}; const c = (L0.crowning[Y] ||= {});
+      if (slot.startsWith('r1-')) { (c.r1 ||= {})[slot.slice(3)] = c.r1[slot.slice(3)] === id ? null : id; }
+      else c[slot] = c[slot] === id ? null : id;
+      commit(); if (slot === 'final' && c.final) toast('Crowned ♛'); break;
+    }
+    case 'crown-pick': {
+      const [Y, m] = a; const cand = new Set(monthBooks(Y, Number(m)).map((x) => x.id));
+      pickBook(`${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][Number(m) - 1]}'s pick`, (id) => {
+        const L0 = lib(); L0.crowning ||= {}; const c = (L0.crowning[Y] ||= {}); (c.picks ||= {})[m] = id; commit();
+      }, (b) => cand.has(b.id), 'Finished that month');
+      break;
+    }
+    case 'crown-reset': { const L0 = lib(); if (L0.crowning?.[a[0]]) { delete L0.crowning[a[0]]; commit(); toast('Bracket cleared'); } break; }
     case 'add-book-by': bookForm(null, { authors: [a[0]] }); break;
     case 'add-upcoming': bookForm(null, { status: 'upcoming' }); break;
     case 'add-log': logForm(); break;

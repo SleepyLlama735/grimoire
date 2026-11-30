@@ -74,9 +74,21 @@ export function demoLibrary() {
     { id: 'm3', title: 'Ash Tower Hunter', shelf: 'hiatus', rating: 7.5, pubStatus: 'hiatus', latestChapter: 61, genres: ['Action'], tropes: ['System'], reads: [{ start: d(-200), end: '' }], log: [{ date: d(-200), chapters: 61 }] },
     { id: 'm4', title: 'Petals in the Snow Palace', shelf: 'finished', rating: 10, fave: true, pubStatus: 'completed', latestChapter: 120, genres: ['Historical'], tropes: ['Arranged Marriage'], reads: [{ start: d(-300), end: d(-250) }], log: [{ date: d(-300), chapters: 70 }, { date: d(-255), chapters: 50 }] },
   ];
+  // moods + DNF reasons + a few hearts for the demo
+  const MO = [['Feral', 'Swoony'], ['Gutted'], ['Cosy', 'Comforted'], ['Feral', 'Obsessed', 'Unhinged'], ['Swoony', 'Giddy'], ['Haunted'], ['Gutted', 'Healed']];
+  B.filter((b) => b.status === 'finished').forEach((b, i) => { b.moods = MO[i % MO.length]; });
+  B.filter((b) => b.status === 'dnf').forEach((b, i) => { b.dnfWhy = ['The ick', 'Too slow', 'The writing'][i % 3]; b.dnfPage = b.currentPage || 80; });
+  const fin0 = B.find((b) => b.status === 'finished');
+  const hearts = [
+    { id: 'h1', name: 'The Keeper', kind: 'bf', bookId: B[0].id, scores: { red: 6, obs: 9, vil: 4, spice: 3 }, tags: ['Morally grey', 'Protective', 'Ancient'], desc: 'Older than the building, kinder than he lets on.', why: 'He waited three hundred years and still let her choose.', quote: '“Read me the ending. I have waited long enough.”', pics: [] },
+    { id: 'h2', name: 'Riven Ashe', kind: 'bf', bookId: fin0 ? fin0.id : '', scores: { red: 9, obs: 10, vil: 8, spice: 5 }, tags: ['Obsessive', 'Possessive', 'Would commit a crime'], desc: 'A thief-prince with a very long game.', why: 'The reveal recontextualised every page before it, and I screamed into my pillow.', quote: '“Some people think love is soft. They are wrong. Love is the sharpest thing I own, and I would cut the whole world open with it if it meant you could sleep easy.\n\nYou can run. You can hide behind every locked door in that house. But I will always find you, because finding you is the only thing I was ever made to do.”', pics: [] },
+    { id: 'h3', name: 'Wren Hale', kind: 'gf', bookId: B[0].id, scores: { red: 2, obs: 6, vil: 1, spice: 3 }, tags: ['Bookish', 'Stubborn'], desc: 'Reads too late, sleeps too little and argues with the library.', why: 'She kept choosing the hard door.', quote: '“The library did not keep books. It kept the people who could not stop reading them.”', pics: [] },
+    { id: 'h4', name: 'Cassian Vale', kind: 'bf', book: 'A Court of Starlight', author: 'Imaginary Author', scores: { red: 3, obs: 7, vil: 2, spice: 4 }, tags: ['Golden retriever', 'Protective'], desc: 'All muscle, all heart, terrible at feelings.', why: 'He carried her up a mountain. Twice.', quote: '“I would carry you anywhere.”', pics: [] },
+  ];
 
   return {
     version: 1,
+    hearts,
     settings: { title: 'The reading grimoire', goals: { [y]: 30, [y - 1]: 24 }, bellDays: 5, theme: 'vault-indigo' },
     subs: [{ box: 'Fairyloot', day: 1, price: 32.99 }, { box: 'Illumicrate', day: 15, price: 31.99 }],
     skips: [{ box: 'Illumicrate', month: at(new Date().getMonth() + 1, 1).slice(0, 7) }],

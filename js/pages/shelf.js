@@ -1,6 +1,7 @@
 // The Bookshelf (cssclasses: bs-page) and the TBR / Fave / Trash / Audiobook dashes,
 // written the way your Bookshelf note's queries write it.
 import { html, join, none, img, hasPic, trusted } from '../html.js';
+import { DNF_WHY, slug } from '../extras.js';
 import { note, B, L } from '../note.js';
 import { R, books, uniq, by, lc, parse } from '../rows.js';
 import { shelfCard, matcher, bookBlob, aLink } from '../parts.js';
@@ -32,7 +33,7 @@ function zone() {
 }
 
 // ---------------------------------------------------------------- the shelf
-function theShelf({ openFormat = null, bindings = false } = {}) {
+function theShelf({ openFormat = null, bindings = false, dnf = false } = {}) {
   const q = search.shelf || '';
   const mt = matcher(q, bookBlob);
   const ty = new Date().getFullYear();
@@ -46,39 +47,40 @@ function theShelf({ openFormat = null, bindings = false } = {}) {
   const hasQ = !!mt;
   const nHit = mt ? rows.filter(mt).length : rows.length;
   const fIdx = (f) => fmtsAll.filter((y) => y < f).length;
-  const cs = rows.map((x) => ({ x, h: shelfCard(x, { ty, search: mt, fmtClass: x.fmts.map((f) => 'f' + fIdx(f)).join(' ') }) }));
+  const cs = rows.map((x) => ({ x, h: shelfCard(x, { ty, search: mt, fmtClass: x.fmts.map((f) => 'f' + fIdx(f)).join(' ') + (x.why ? ' w-' + slug(x.why) : '') }) }));
   const nUp = rows.filter((x) => x.st === 'upcoming').length;
   const openF = openFormat ? fmtsAll.find((f) => openFormat.test(f)) : null;
-  const shelf = html`<div class="bs"><div class="bs-sub"><b>${rows.filter((x) => x.st !== 'upcoming').length}</b> books on the shelf · <b>${rows.filter((x) => x.fv).length}</b> favourites${nUp > 0 ? html` · <b>${nUp}</b> upcoming` : none}</div>${hasQ ? html`<div class="bs-hit">${nHit > 0 ? html`<b>${nHit}</b> ${nHit === 1 ? 'book matches' : 'books match'}` : 'No books match'} “${q}” · clear the box to see everything</div>` : none}<div class="bs-bar"><div class="bs-pw"><details class="bs-pick" name="bs-yp"><summary></summary></details><div class="bs-alm"><div class="bs-dbox"><b>All time</b><details class="bs-y bs-all" name="bs-year"><summary>All years<small>${rows.length}</small></summary></details></div>${decs.map((d) => html`<div class="bs-dbox"><b>${d}0s</b>${years.filter((y) => y.startsWith(d)).map((y) => html`<details class="bs-y bs-yr o${ty - Number(y)}" name="bs-year"${y === tys && !hasQ && !openF && !bindings ? html` open` : none}><summary>${y}<small>${rows.filter((x) => x.yrs.includes(y)).length}</small></summary></details>`)}</div>`)}</div></div><div class="bs-st"><details class="bs-s s-all" name="bs-status"><summary>All</summary></details><details class="bs-s s-finished" name="bs-status"><summary>✦ Finished</summary></details><details class="bs-s s-reading" name="bs-status"><summary>☾ Reading</summary></details><details class="bs-s s-tbr" name="bs-status"><summary>✧ TBR</summary></details><details class="bs-s s-upcoming" name="bs-status"><summary>☽ Upcoming</summary></details><details class="bs-s s-dnf" name="bs-status"><summary>✘ DNF</summary></details><details class="bs-s s-fave" name="bs-status"><summary>♡ Faves</summary></details><details class="bs-s s-rr" name="bs-status"><summary>↻ Re-reads</summary></details></div>${bindings ? html`<div class="bs-fr"><details class="bs-fall" name="bs-fmt"><summary>Any format<small>${rows.length}</small></summary></details>${fmtsAll.map((f) => html`<details class="bs-y bs-fm f${fIdx(f)}" name="bs-fmt"${f === openF ? html` open` : none}><summary>${fmtIcon(f)}${f}<small>${rows.filter((x) => x.fmts.includes(f)).length}</small></summary></details>`)}</div>` : html`<div class="bs-rt"><details class="bs-r r-all" name="bs-rate"><summary>Any ★</summary></details><details class="bs-r r5" name="bs-rate"><summary>★ 5</summary></details><details class="bs-r r4" name="bs-rate"><summary>★ 4</summary></details><details class="bs-r r3" name="bs-rate"><summary>★ 3</summary></details><details class="bs-r r2" name="bs-rate"><summary>★ 2 &amp; under</summary></details><details class="bs-r r0" name="bs-rate"><summary>Unrated</summary></details></div>`}<div class="bs-ord"><b>Order by</b><details class="bs-o o-recent" name="bs-sort"><summary>Most recent</summary></details><details class="bs-o o-pct" name="bs-sort"><summary>Highest %</summary></details><details class="bs-o o-last" name="bs-sort"><summary>Last read</summary></details><details class="bs-o o-fast" name="bs-sort"><summary>Fastest</summary></details></div></div><div class="bs-grid g-main">${cs.map((c) => c.h)}</div><div class="bs-grid g-pct">${cs.filter((c) => c.x.st === 'reading').sort(by((c) => -c.x.pct)).map((c) => c.h)}</div><div class="bs-grid g-fast">${cs.filter((c) => c.x.st === 'finished').sort(by((c) => -c.x.pph)).map((c) => c.h)}</div><div class="bs-more">${[1, 2, 3, 4, 5, 6, 7, 8].map((i) => html`<details class="bs-m m${i}"><summary>Load 25 more ✦</summary></details>`)}<details class="bs-m bs-mall"><summary>Show all ${rows.length}</summary></details></div></div>`;
+  const shelf = html`<div class="bs"><div class="bs-sub"><b>${rows.filter((x) => x.st !== 'upcoming').length}</b> books on the shelf · <b>${rows.filter((x) => x.fv).length}</b> favourites${nUp > 0 ? html` · <b>${nUp}</b> upcoming` : none}</div>${hasQ ? html`<div class="bs-hit">${nHit > 0 ? html`<b>${nHit}</b> ${nHit === 1 ? 'book matches' : 'books match'}` : 'No books match'} “${q}” · clear the box to see everything</div>` : none}<div class="bs-bar"><div class="bs-pw"><details class="bs-pick" name="bs-yp"><summary></summary></details><div class="bs-alm"><div class="bs-dbox"><b>All time</b><details class="bs-y bs-all" name="bs-year"><summary>All years<small>${rows.length}</small></summary></details></div>${decs.map((d) => html`<div class="bs-dbox"><b>${d}0s</b>${years.filter((y) => y.startsWith(d)).map((y) => html`<details class="bs-y bs-yr o${ty - Number(y)}" name="bs-year"${y === tys && !hasQ && !openF && !bindings ? html` open` : none}><summary>${y}<small>${rows.filter((x) => x.yrs.includes(y)).length}</small></summary></details>`)}</div>`)}</div></div><div class="bs-st"><details class="bs-s s-all" name="bs-status"><summary>All</summary></details><details class="bs-s s-finished" name="bs-status"><summary>✦ Finished</summary></details><details class="bs-s s-reading" name="bs-status"><summary>☾ Reading</summary></details><details class="bs-s s-tbr" name="bs-status"><summary>✧ TBR</summary></details><details class="bs-s s-upcoming" name="bs-status"><summary>☽ Upcoming</summary></details><details class="bs-s s-dnf" name="bs-status"><summary>✘ DNF</summary></details><details class="bs-s s-fave" name="bs-status"><summary>♡ Faves</summary></details><details class="bs-s s-rr" name="bs-status"><summary>↻ Re-reads</summary></details></div>${dnf && rows.some((x) => x.why) ? html`<div class="bs-sub bs-whyl">why I put them down${(() => { const d = rows.filter((x) => x.st === 'dnf' && x.tp > 0 && (x.dnfPg || x.cp) > 0); return d.length ? html` · <b>usually around ${Math.round(d.reduce((t, x) => t + (x.dnfPg || x.cp) / x.tp, 0) / d.length * 100)}% in</b>` : none; })()}</div><div class="bs-whys"><details class="bs-why w-all" name="bs-why"><summary>All reasons</summary></details>${DNF_WHY.filter((w) => rows.some((x) => x.why === w)).map((w) => html`<details class="bs-why w-${slug(w)}" name="bs-why"><summary>${w}<small>${rows.filter((x) => x.why === w).length}</small></summary></details>`)}</div>` : none}${bindings ? html`<div class="bs-fr"><details class="bs-fall" name="bs-fmt"><summary>Any format<small>${rows.length}</small></summary></details>${fmtsAll.map((f) => html`<details class="bs-y bs-fm f${fIdx(f)}" name="bs-fmt"${f === openF ? html` open` : none}><summary>${fmtIcon(f)}${f}<small>${rows.filter((x) => x.fmts.includes(f)).length}</small></summary></details>`)}</div>` : html`<div class="bs-rt"><details class="bs-r r-all" name="bs-rate"><summary>Any ★</summary></details><details class="bs-r r5" name="bs-rate"><summary>★ 5</summary></details><details class="bs-r r4" name="bs-rate"><summary>★ 4</summary></details><details class="bs-r r3" name="bs-rate"><summary>★ 3</summary></details><details class="bs-r r2" name="bs-rate"><summary>★ 2 &amp; under</summary></details><details class="bs-r r0" name="bs-rate"><summary>Unrated</summary></details></div>`}<div class="bs-ord"><b>Order by</b><details class="bs-o o-recent" name="bs-sort"><summary>Most recent</summary></details><details class="bs-o o-pct" name="bs-sort"><summary>Highest %</summary></details><details class="bs-o o-last" name="bs-sort"><summary>Last read</summary></details><details class="bs-o o-fast" name="bs-sort"><summary>Fastest</summary></details></div></div><div class="bs-grid g-main">${cs.map((c) => c.h)}</div><div class="bs-grid g-pct">${cs.filter((c) => c.x.st === 'reading').sort(by((c) => -c.x.pct)).map((c) => c.h)}</div><div class="bs-grid g-fast">${cs.filter((c) => c.x.st === 'finished').sort(by((c) => -c.x.pph)).map((c) => c.h)}</div><div class="bs-more">${[1, 2, 3, 4, 5, 6, 7, 8].map((i) => html`<details class="bs-m m${i}"><summary>Load 25 more ✦</summary></details>`)}<details class="bs-m bs-mall"><summary>Show all ${rows.length}</summary></details></div></div>`;
   return B.list([shelf]);
 }
 
-// a little line icon for each format (same thin-line style as the status pills)
+// each format's icon: the same ones your vault uses on the book page
 const ICO = {
-  audio: '<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2zM3 15a2 2 0 0 0 2 2h1v-6H5a2 2 0 0 0-2 2z"/>',
-  ku: '<path d="M12 12c-2-2.7-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1.3 6-4zm0 0c2 2.7 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.3-6 4z"/>',
-  ebook: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 18h6"/>',
-  library: '<path d="M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M2 10l10-6 10 6z"/>',
-  hard: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
-  paper: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
-  box: '<rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12h18M7.5 8a2.5 2.5 0 1 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 1 1 0 5"/>',
-  other: '<path d="M12 3l2.2 6.8H21l-5.5 4 2.1 6.7L12 16.5 6.4 20.5l2.1-6.7L3 9.8h6.8z"/>',
+  hard: "<path d='M5 5a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z'/><path d='M9 5a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z'/><path d='M5 8h4'/><path d='M9 16h4'/><path d='M13.803 4.56l2.184 -.53c.562 -.135 1.133 .19 1.282 .732l3.695 13.418a1.02 1.02 0 0 1 -.634 1.219l-.133 .041l-2.184 .53c-.562 .135 -1.133 -.19 -1.282 -.732l-3.695 -13.418a1.02 1.02 0 0 1 .634 -1.219z'/><path d='M14 9l4 -1'/><path d='M16 16l3.923 -.98'/>",
+  paper: "<path d='M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12z'/><path d='M19 16h-12a2 2 0 0 0 -2 2'/><path d='M9 8h6'/>",
+  kindle: "<path d='M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z'/>",
+  ku: "<path d='M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z'/><path d='M17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2'/><path d='M19 11h2m-1 -1v2'/>",
+  ebook: "<path d='M6 5a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-14z'/><path d='M11 4h2'/><path d='M12 17v.01'/>",
+  fairyloot: "<path d='M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z'/>",
+  audio: "<path d='M4 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2z'/><path d='M15 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2z'/><path d='M4 15v-3a8 8 0 0 1 16 0v3'/>",
+  library: "<path d='M3 21h18'/><path d='M5 21v-10'/><path d='M9 21v-10'/><path d='M15 21v-10'/><path d='M19 21v-10'/><path d='M2 11l10 -7l10 7'/>",
+  box: "<path d='M3 8m0 1a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1z'/><path d='M12 8l0 13'/><path d='M19 12v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-7'/><path d='M7.5 8a2.5 2.5 0 0 1 0 -5a4.8 8 0 0 1 4.5 5a4.8 8 0 0 1 4.5 -5a2.5 2.5 0 0 1 0 5'/>",
 };
 export function fmtIcon(f) {
   const s = String(f).toLowerCase();
-  const k = /audio/.test(s) ? 'audio' : /unlimited|\bku\b/.test(s) ? 'ku' : /kindle|ebook|e-book|kobo|digital/.test(s) ? 'ebook' : /library/.test(s) ? 'library'
-    : /hard/.test(s) ? 'hard' : /paper/.test(s) ? 'paper' : /fairyloot|owlcrate|box|sub|special|edition|signed/.test(s) ? 'box' : 'other';
-  return trusted(`<svg class="bs-fi" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`);
+  const k = /fairyloot/.test(s) ? 'fairyloot' : /audio/.test(s) ? 'audio' : /unlimited|\bku\b/.test(s) ? 'ku' : /kindle/.test(s) ? 'kindle' : /ebook|e-book|kobo|digital/.test(s) ? 'ebook'
+    : /library/.test(s) ? 'library' : /hard/.test(s) ? 'hard' : /owlcrate|box|sub|special|edition|signed/.test(s) ? 'box' : 'paper';
+  return trusted(`<svg class="bs-fi" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`);
 }
 
 // kind: '' (bookshelf), 'tbr', 'fave', 'dnf', 'audio', 'bindings'
-export function shelfPage(kind = '') {
+export function shelfPage(kind = '', fmt = '') {
   const bindings = kind === 'bindings' || kind === 'audio';
   const cls = 'bs-page' + (kind === 'tbr' ? ' bs-open-tbr' : kind === 'fave' ? ' bs-open-fave' : kind === 'dnf' ? ' bs-open-dnf' : bindings ? ' bs-bindings' : '');
   return note({
     cls,
     blocks: bindings
-      ? [searchCallout('The Bindings', 'shelf', 'Search title · author · format'), theShelf({ openFormat: kind === 'audio' ? /audio/i : null, bindings: true })]
-      : [searchCallout('The Bookshelf', 'shelf', 'Search title · author · series · trope'), zone(), theShelf()],
+      ? [searchCallout('The Bindings', 'shelf', 'Search title · author · format'), theShelf({ openFormat: kind === 'audio' ? /audio/i : fmt ? new RegExp('^' + fmt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') : null, bindings: true })]
+      : [searchCallout('The Bookshelf', 'shelf', 'Search title · author · series · trope'), zone(), theShelf({ dnf: kind === 'dnf' })],
   });
 }

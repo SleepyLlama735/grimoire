@@ -71,7 +71,7 @@ export function R(b) {
     gs: (b.genres || []).filter(Boolean), ts: (b.tropes || []).filter(Boolean), fmts: (b.formats || []).filter(Boolean),
     rt: Number(b.rating) || 0, spc: Number(b.spice) || 0, cover: b.cover || null,
     tag: b.tagline || '', sum: String(b.summary || '').split(/\n\s*\n|\/\//).map((s) => s.trim()).filter(Boolean),
-    age: b.age || '', pov: b.pov || '', rel: b.release || '', log, mins, logPages, pph,
+    age: b.age || '', pov: b.pov || '', rel: b.release || '', log, mins, logPages, pph, why: b.dnfWhy || '', moods: b.moods || [], dnfPg: Number(b.dnfPage) || 0,
   };
   memo.set(b, x);
   return x;

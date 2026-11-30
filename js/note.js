@@ -44,7 +44,7 @@ export const B = {
 
 const CONTENTS = [
   ['#/shelf', 'The Bookshelf'], ['#/tbr', 'The TBR pile'], ['#/faves', 'The favourites'], ['#/bindings', 'The bindings'], ['#/series', 'Series & sagas'],
-  ['#/authors', 'The authors'], ['#/genres', 'Genres & tropes'], ['#/upcoming', 'The horizon'], ['#/archive', 'The archive'],
+  ['#/authors', 'The authors'], ['#/genres', 'Genres & tropes'], ['#/upcoming', 'The horizon'], ['#/archive', 'The archive'], ['#/crowning', 'The Crowning'], ['#/hearts', 'Hall of Hearts'],
   ['#/quotes', 'The quotes'], ['#/manhwa', 'Manhwa diary'], ['#/settings', 'Settings'],
 ];
 

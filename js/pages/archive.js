@@ -6,6 +6,8 @@ import { lib } from '../store.js';
 import { R, books, allLogs, todayISO, parse, iso, dayMs, MONTHS, MON, WD, WDL, wdIdx, daysInYear, uniq, by, sum, avg, r1, num, lc, authorInfo, fmt } from '../rows.js';
 import { aLink } from '../parts.js';
 import { heatCells } from './dashboard.js';
+import { moodColour, DNF_WHY } from '../extras.js';
+import { book as getBook } from '../store.js';
 import { seriesBooks, seriesState } from './series.js';
 
 const hmS = (m) => { m = Math.round(m || 0); return `${Math.floor(m / 60)}h ${m % 60}m`; };
@@ -93,6 +95,21 @@ export function archivePage(Y) {
   const rng = (a, b) => (a && b ? (a === b ? fmt.dMMMy(a) : `${fmt.dMMM(a)} to ${fmt.dMMMy(b)}`) : '');
   blocks.push(panel(html`<div class="card"><div class="ct">The Rhythm</div><div class="sub">compared with ${PY} · hover a tile for more</div><div class="tiles nine">${tile('i-streak', '✷', `${rh.lr.length} days`, 'Longest streak', rng(rh.lr[0], rh.lr[rh.lr.length - 1]), dl(rh.lr.length, rp.lr.length))}${tile('i-dry', '☽', `${rh.dry.n} days`, 'Longest dry spell', rh.dry.n ? `${fmt.dMMM(rh.dry.a)} to ${fmt.dMMM(rh.dry.b)}\nthe longest stretch without reading` : '', dl(rh.dry.n, rp.dry.n))}${tile('i-busy', '✶', rh.busy.mins ? MONTHS[rh.busy.m] : '—', 'Busiest month', `${rh.busy.days} days read\n${rh.busy.books} books · ${hmS(rh.busy.mins)}`, html`<div class="dl"><small>${rh.busy.books} books</small></div>`)}${tile('i-ppd', '❋', rh.ppd, 'Pages per reading day', `Across ${D.days.length} days read`, dl(rh.ppd, rp.ppd))}${tile('i-tpd', '⧖', hmS(rh.tpd).replace(/^0h /, ''), 'Time per reading day', `Across ${D.days.length} days read`, dl(rh.tpd, rp.tpd, hmS))}${tile('i-mara', '✺', rh.mar ? hmS(rh.mar[1].m) : '—', 'Marathon day', rh.mar ? `${num(rh.mar[1].p)} pages · ${names(rh.mar)}` : '', html`<div class="dl"><small>${rh.mar ? fmt.dMMM(rh.mar[0]) : ''}</small></div>`)}${tile('i-most', '✹', rh.most ? num(rh.most[1].p) : '—', 'Most pages in a day', rh.most ? `${hmS(rh.most[1].m)} · ${names(rh.most)}` : '', html`<div class="dl"><small>${rh.most ? fmt.dMMM(rh.most[0]) : ''}</small></div>`)}${tile('i-quick', '✵', rh.quick ? `${rh.quick.n} ${rh.quick.n === 1 ? 'day' : 'days'}` : '—', 'Quickest finish', rh.quick ? rh.quick.x.name : '', html`<div class="dl"><small>${rh.quick ? rh.quick.x.name : ''}</small></div>`)}${tile('i-long', '❂', rh.long ? `${rh.long.n} days` : '—', 'Longest to finish', rh.long ? rh.long.x.name : '', html`<div class="dl"><small>${rh.long ? rh.long.x.name : ''}</small></div>`)}</div></div>`));
 
+  // the year's moods + why the DNFs were put down
+  {
+    const moodCount = {}; const perMonth = MONTHS.map(() => ({}));
+    for (const r of D.fin) for (const m of r.x.moods || []) { moodCount[m] = (moodCount[m] || 0) + 1; const mi = Number(r.g.e.slice(5, 7)) - 1; perMonth[mi][m] = (perMonth[mi][m] || 0) + 1; }
+    const top = Object.entries(moodCount).sort((a, b) => b[1] - a[1]).map(([m]) => m);
+    const whys = {}; for (const x of D.dnf) if (x.why) whys[x.why] = (whys[x.why] || 0) + 1;
+    const wl = Object.entries(whys).sort((a, b) => b[1] - a[1]);
+    const dp = D.dnf.filter((x) => x.tp > 0 && (x.dnfPg || x.cp) > 0);
+    const at = dp.length ? Math.round(dp.reduce((t, x) => t + (x.dnfPg || x.cp) / x.tp, 0) / dp.length * 100) : 0;
+    const maxM = Math.max(1, ...perMonth.map((o) => Object.values(o).reduce((a, b) => a + b, 0)));
+    const moodCard = top.length ? html`<div class="card"><div class="ct">The year's moods</div><div class="sub">mostly <b>${top[0].toLowerCase()}</b>${top[1] ? html` · then ${top[1].toLowerCase()}` : none}${top[2] ? html` and ${top[2].toLowerCase()}` : none}</div><div class="wa-mbar">${perMonth.map((o, m) => html`<div class="wa-mcol" title="${MONTHS[m]}: ${Object.entries(o).map(([k, v]) => `${k} ${v}`).join(', ') || 'nothing finished'}">${Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => html`<i data-s="height:${Math.round((v / maxM) * 110)}px;background:${moodColour(k)}"></i>`)}</div>`)}</div><div class="wa-mlab">${MON.map((m) => html`<span>${m[0]}</span>`)}</div><div class="wa-mleg">${top.slice(0, 6).map((m) => html`<span><i data-s="background:${moodColour(m)}"></i>${m}<small>${moodCount[m]}</small></span>`)}</div></div>` : none;
+    const whyCard = wl.length ? html`<div class="card"><div class="ct">Why I put them down</div><div class="sub">${D.nDnf} ${D.nDnf === 1 ? 'book' : 'books'} did not finish${at ? ` · usually around ${at}% in` : ''}</div><div class="wa-why">${wl.map(([w, n]) => html`<div class="wa-wrow"><span>${w}</span><span class="wa-wbar"><i data-s="width:${Math.round((n / wl[0][1]) * 100)}%"></i></span><b>${n}</b></div>`)}</div></div>` : none;
+    if (top.length || wl.length) blocks.push(panel(top.length && wl.length ? html`<div class="cols">${moodCard}${whyCard}</div>` : html`${moodCard}${whyCard}`));
+  }
+
   // books + time by month
   const isPast = (m) => Number(Y) < new Date().getFullYear() || m <= new Date().getMonth();
   const byMonth = (d, f) => MONTHS.map((_, m) => f(d, m));
@@ -137,6 +154,15 @@ export function archivePage(Y) {
   const gC = cntBy(xsY.flatMap((x) => x.gs))[0], tC = cntBy(xsY.flatMap((x) => x.ts))[0];
   const five = xsY.filter((x) => x.rt === 5);
   const rec = (l, v, s) => html`<div class="tile"><div class="l">${l}</div><div class="rv">${v}</div><div class="l">${s}</div></div>`;
+  // ♛ the book of the year, from The Crowning
+  {
+    const cr = lib().crowning?.[Y]; const won = cr?.final ? getBook(cr.final) : null;
+    if (won) {
+      const xw = R(won); const lost = [cr.h1, cr.h2].find((id) => id && id !== cr.final); const lb = lost ? getBook(lost) : null;
+      const pickM = Object.entries(cr.picks || {}).find(([, id]) => id === cr.final)?.[0];
+      blocks.push(panel(html`<div class="card"><div class="ct">♛ Book of the Year ♛</div><div class="sub">crowned in the final of the ${Y} bracket</div><div class="wa-crown">${hasPic(xw.cover) ? img(xw.cover, 'class="wa-ccv" alt=""') : html`<span class="wa-ccv wa-ccv0">✦</span>`}<div><div class="wa-ck">The Crowning · ${Y}</div>${aLink(L.book(won.id), won.title, 'wa-cbig')}<div class="wa-csub">${(won.authors || []).join(' & ')}${pickM ? ` · ${MONTHS[Number(pickM) - 1]}'s pick` : ''}${lb ? ` · beat ${lb.title}` : ''}</div><a class="internal-link wa-cgo" href="#/crowning/${Y}">See the whole bracket ✦</a></div></div></div>`));
+    }
+  }
   blocks.push(panel(html`<div class="card"><div class="ct">The Hall of Records</div><div class="sub">the extremes of the year</div><div class="rec five">${rec('Most read author', topAus.length ? topAus.map((a) => html`<a class="internal-link" href="${L.author(a)}" data-tip="${xsY.filter((x) => x.aus.includes(a)).map((x) => x.name).join('\n')}">${a}</a>`) : '—', topN ? `${topN} ${topN === 1 ? 'book' : 'books'} this year` : '')}${rec('Longest book', withPg.length ? aLink(L.book(withPg[withPg.length - 1].b), withPg[withPg.length - 1].name) : '—', withPg.length ? `${withPg[withPg.length - 1].tp} pages` : '')}${rec('Shortest book', withPg.length ? aLink(L.book(withPg[0].b), withPg[0].name) : '—', withPg.length ? `${withPg[0].tp} pages` : '')}${rec('Most read genre', gC ? gC[0] : '—', gC ? `${gC[1]} ${gC[1] === 1 ? 'book' : 'books'}` : '')}${rec('Most read trope', tC ? tC[0] : '—', tC ? `${tC[1]} ${tC[1] === 1 ? 'book' : 'books'}` : '')}</div>${five.length ? html`<div class="ct" data-s="margin-top:28px">Top rated</div><div class="sub">every 5★ read of ${Y}</div><div data-s="display:flex;flex-wrap:wrap;justify-content:center;gap:16px">${five.map((x) => html`<div data-s="width:160px"><div class="bc"><div class="fr">${hasPic(x.cover) ? img(x.cover) : none}</div><span class="bt">${aLink(L.book(x.b), x.name)}</span></div></div>`)}</div>` : none}</div>`));
 
   // series progress
