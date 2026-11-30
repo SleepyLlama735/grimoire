@@ -1,10 +1,10 @@
 // Pop-up forms for the series page wiki (recaps, characters, world building, dragons,
 // quotes), special-edition sales and subscription boxes. Nobody types any HTML.
-import { h, uid, toast } from './util.js?v=202611302135';
-import { lib, commit, saveCover, book as getBook } from './store.js?v=202611302135';
-import { modal, field, textIn, area, chips, coverPick, confirmBox, tagInput } from './ui.js?v=202611302135';
-import { pickBook } from './forms.js?v=202611302135';
-import { ICONS, REL, seriesBooks } from './pages/series.js?v=202611302135';
+import { h, uid, toast } from './util.js?v=202611302144';
+import { lib, commit, saveCover, book as getBook } from './store.js?v=202611302144';
+import { modal, field, textIn, area, chips, coverPick, confirmBox, tagInput } from './ui.js?v=202611302144';
+import { pickBook } from './forms.js?v=202611302144';
+import { ICONS, REL, seriesBooks } from './pages/series.js?v=202611302144';
 
 const err = (form, msg) => { let e = form.querySelector('.v-err'); if (!e) { e = h('div', { class: 'v-err', role: 'alert' }); form.prepend(e); } e.textContent = msg; };
 const ser = (name) => (lib().series[name] = lib().series[name] || {});
@@ -180,7 +180,7 @@ export function toggleSkip(boxName, month) {
 export { uid };
 
 // ---------------------------------------------------------------- Hall of Hearts
-import { SCORES, hearts } from './pages/hearts.js?v=202611302135';
+import { SCORES, hearts } from './pages/hearts.js?v=202611302144';
 export function heartForm(id, preset = {}) {
   const all = hearts();
   const i0 = id ? all.findIndex((p) => p.id === id) : -1;
