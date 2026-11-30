@@ -113,6 +113,7 @@ export function modal(title, build, { wide = false, icon = '☾' } = {}) {
   const wrap = h('div', { class: 'v-back', onclick: (e) => { if (e.target === wrap) close(); } }, card);
   card.appendChild(build(close));
   card.querySelectorAll('textarea').forEach(fmtBar);
+  card.querySelectorAll('input[type="date"]').forEach(datePicker);
   document.body.appendChild(wrap);
   document.addEventListener('keydown', key);
   setTimeout(() => (card.querySelector('input,select,textarea,button:not(.v-x)') || card).focus(), 30);
@@ -152,6 +153,83 @@ export function fmtBar(ta) {
     if (k) { e.preventDefault(); wrapSel(ta, k); }
   });
 }
+// ---------------------------------------------------------------- a calendar in your theme
+// (the browser's own date picker can't take your colours, so date boxes use this instead;
+//  the box underneath still holds the date as 2026-11-30, so the forms work the same)
+const MONTHS_L = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const pad2 = (n) => String(n).padStart(2, '0');
+const isoOf = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
+const todayIso = () => { const t = new Date(); return isoOf(t.getFullYear(), t.getMonth(), t.getDate()); };
+let openCal = null;
+function closeCal() { if (openCal) { openCal(); openCal = null; } }
+document.addEventListener('pointerdown', (e) => { if (openCal && !e.target.closest('.v-date')) closeCal(); }, true);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openCal) { e.stopPropagation(); closeCal(); } }, true);
+
+export function datePicker(input) {
+  if (input.dataset.cal) return; input.dataset.cal = '1';
+  const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  input.type = 'hidden';
+  const btn = h('button', { type: 'button', class: 'v-in v-datebtn', 'aria-haspopup': 'dialog' });
+  const cal = h('div', { class: 'v-cal', role: 'dialog', 'aria-label': 'Choose a date', hidden: true });
+  const wrap = h('div', { class: 'v-date' }, btn, cal);
+  input.after(wrap);
+  const label = () => { const v = proto.get.call(input); btn.textContent = v ? nice(v) : 'Pick a date'; btn.classList.toggle('empty', !v); };
+  Object.defineProperty(input, 'value', { configurable: true, get() { return proto.get.call(this); }, set(v) { proto.set.call(this, v); label(); } });
+  label();
+  let vy, vm, mode = 'days';
+  const set = (v) => {
+    input.value = v;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    closeCal(); btn.focus();
+  };
+  const nav = (txt, lab, fn) => { const b = h('button', { type: 'button', class: 'v-calnav', 'aria-label': lab }, txt); b.addEventListener('click', fn); return b; };
+  const draw = () => {
+    const sel = proto.get.call(input), today = todayIso();
+    if (mode === 'months') {
+      const head = h('div', { class: 'v-calhead' },
+        nav('‹', 'Previous year', () => { vy--; draw(); }),
+        h('button', { type: 'button', class: 'v-caltitle', onclick: () => { mode = 'days'; draw(); } }, String(vy)),
+        nav('›', 'Next year', () => { vy++; draw(); }));
+      const grid = h('div', { class: 'v-calmonths' }, MONTHS_L.map((m, i) => {
+        const b = h('button', { type: 'button', class: 'v-calm' + (sel && sel.slice(0, 7) === `${vy}-${pad2(i + 1)}` ? ' on' : '') }, m.slice(0, 3));
+        b.addEventListener('click', () => { vm = i; mode = 'days'; draw(); });
+        return b;
+      }));
+      cal.replaceChildren(head, grid);
+      return;
+    }
+    const first = new Date(vy, vm, 1), lead = (first.getDay() + 6) % 7, dim = new Date(vy, vm + 1, 0).getDate();
+    const head = h('div', { class: 'v-calhead' },
+      nav('‹', 'Previous month', () => { if (--vm < 0) { vm = 11; vy--; } draw(); }),
+      h('button', { type: 'button', class: 'v-caltitle', title: 'Pick a month or year', onclick: () => { mode = 'months'; draw(); } }, `${MONTHS_L[vm]} ${vy} ▾`),
+      nav('›', 'Next month', () => { if (++vm > 11) { vm = 0; vy++; } draw(); }));
+    const wd = h('div', { class: 'v-calwd', 'aria-hidden': 'true' }, ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => h('span', {}, d)));
+    const cells = [];
+    const total = Math.ceil((lead + dim) / 7) * 7;
+    for (let i = 0; i < total; i++) {
+      const d = new Date(vy, vm, 1 - lead + i);
+      const v = isoOf(d.getFullYear(), d.getMonth(), d.getDate());
+      const b = h('button', { type: 'button', class: 'v-cald' + (d.getMonth() !== vm ? ' out' : '') + (v === today ? ' today' : '') + (v === sel ? ' on' : ''), 'aria-label': nice(v) }, String(d.getDate()));
+      b.addEventListener('click', () => set(v));
+      cells.push(b);
+    }
+    const foot = h('div', { class: 'v-calfoot' },
+      h('button', { type: 'button', class: 'v-callink', onclick: () => set('') }, 'Clear'),
+      h('button', { type: 'button', class: 'v-callink', onclick: () => set(todayIso()) }, 'Today'));
+    cal.replaceChildren(head, wd, h('div', { class: 'v-caldays' }, cells), foot);
+  };
+  btn.addEventListener('click', () => {
+    if (!cal.hidden) { closeCal(); return; }
+    closeCal();
+    const v = proto.get.call(input) || todayIso();
+    vy = Number(v.slice(0, 4)); vm = Number(v.slice(5, 7)) - 1; mode = 'days';
+    draw(); cal.hidden = false; wrap.classList.add('open');
+    openCal = () => { cal.hidden = true; wrap.classList.remove('open'); };
+    (cal.querySelector('.v-cald.on') || cal.querySelector('.v-cald.today') || cal.querySelector('.v-cald'))?.focus();
+  });
+}
+
 export function confirmBox(text, yes = 'Yes, delete it') {
   return new Promise((res) => modal('Are you sure?', (close) => h('div', null,
     h('p', { class: 'v-p' }, text),

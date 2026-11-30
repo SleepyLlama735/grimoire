@@ -163,19 +163,42 @@ export function logForm(id) {
     const now = textIn('', String(b.currentPage || 0), 'number', { min: 0, inputmode: 'numeric' });
     const pages = textIn('', '0', 'number', { min: 0, inputmode: 'numeric' });
     const mins = textIn('', '0', 'number', { min: 0, inputmode: 'numeric' });
-    now.addEventListener('input', () => { if (now.value !== '') pages.value = Math.max(0, Number(now.value) - (Number(b.currentPage) || 0)); });
+    // An earlier day (adding old sessions) works from what was logged before that day and
+    // leaves where you're up to now alone; your newest session works from your current page.
+    const logs = () => b.log || [];
+    const isLatest = () => { const d = date.value || todayISO(); return !logs().some((l) => (l.date || '') > d); };
+    const startOfRead = () => { const r = (b.reads || []).filter((x) => x.start).at(-1); return r ? r.start : ''; };
+    const before = () => {
+      if (isLatest()) return Number(b.currentPage) || 0;
+      const d = date.value, s0 = startOfRead();
+      return logs().filter((l) => (l.date || '') <= d && (!s0 || s0 > d || (l.date || '') >= s0)).reduce((t, l) => t + (Number(l.pages) || 0), 0);
+    };
+    const nowHint = h('small', { class: 'v-hint' });
+    const pastNote = h('p', { class: 'v-hint v-past', hidden: true }, '☾ An earlier day: this goes into your log in date order and won\'t change the page you\'re on now.');
+    const sync = () => {
+      const st = before();
+      now.placeholder = String(st);
+      nowHint.textContent = `you were on page ${st}${b.totalPages ? ` of ${b.totalPages}` : ''}`;
+      pastNote.hidden = isLatest();
+      if (now.value !== '') pages.value = Math.max(0, Number(now.value) - st);
+    };
+    now.addEventListener('input', sync); date.addEventListener('change', sync); date.addEventListener('input', sync);
     const form = h('form', { class: 'v-form', novalidate: true },
       h('p', { class: 'v-p' }, b.title),
-      field('When', date),
-      h('div', { class: 'v-grid2' }, field('Now on page', now, b.totalPages ? `of ${b.totalPages}` : ''), field('Pages read', pages)),
+      field('When', date), pastNote,
+      h('div', { class: 'v-grid2' }, h('label', { class: 'v-field' }, h('span', { class: 'v-lb' }, 'Now on page'), now, nowHint), field('Pages read', pages)),
       field('Minutes read (optional)', mins, 'Used for your pages-an-hour and time read'),
       h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Write it in the log ☾')));
+    sync();
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const p = Number(pages.value) || 0, m = Number(mins.value) || 0;
       if (!p && !m) return err(form, 'Add the page you\'re on or how many pages you read.');
+      const latest = isLatest();
       b.log = b.log || [];
       b.log.push({ date: date.value || todayISO(), pages: p, minutes: m });
+      b.log.sort((x, y) => (x.date || '').localeCompare(y.date || ''));
+      if (!latest) { commit(); close(); toast('Added to the log ☾'); return; }
       b.currentPage = now.value !== '' ? Number(now.value) : (Number(b.currentPage) || 0) + p;
       if (b.status === 'tbr' || b.status === 'paused') { b.status = 'reading'; if (!b.reads?.some((r) => !r.end)) (b.reads = b.reads || []).push({ start: date.value || todayISO(), end: '' }); }
       let done = false;

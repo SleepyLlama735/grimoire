@@ -38,7 +38,7 @@ export function bookPage(id) {
   const log = x.log.slice().sort((a, b2) => (a.date < b2.date ? -1 : 1));
   const logCallout = B.callout('readlog', {
     title: '✧Reading Log✧', fold: '-',
-    content: log.length ? html`<ul>${log.map((l, i) => html`<li data-act="edit-log:${b.id}:${i}">${field('pages', l.pages || 0)} ${field('time', minsText(l.minutes))} ${field('logged', dvDate(l.date))}</li>`)}</ul>` : html`<p>Nothing logged yet. Use ☾ Log at the top to add a reading session.</p>`,
+    content: log.length ? html`<ul>${log.map((l) => html`<li data-act="edit-log:${b.id}:${(b.log || []).indexOf(l)}">${field('pages', l.pages || 0)} ${field('time', minsText(l.minutes))} ${field('logged', dvDate(l.date))}</li>`)}</ul>` : html`<p>Nothing logged yet. Use ☾ Log at the top to add a reading session.</p>`,
   });
 
   const sr = html`<div class="summary-review-section"><div class="summary-box"><p class="box-title">✧Summary✧</p><div class="box-content">${brs(b.summary)}</div></div><div class="review-box"><p class="box-title">✧Review✧</p><div class="box-content">${brs(b.review)}</div></div></div>`;
