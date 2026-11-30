@@ -1,7 +1,7 @@
 // Pieces shared by every page: covers, ribbons, flip cards, pop-ups, form fields.
-import { h, s, stars, flames, safeImg, nice, clamp, uniq, toast } from './util.js?v=202611301809';
-import { coverURL } from './store.js?v=202611301809';
-import { isReread, lastRead, progress } from './stats.js?v=202611301809';
+import { h, s, stars, flames, safeImg, nice, clamp, uniq, toast } from './util.js?v=202611302108';
+import { coverURL } from './store.js?v=202611302108';
+import { isReread, lastRead, progress } from './stats.js?v=202611302108';
 
 // ---------------------------------------------------------------- covers
 export function cover(c, cls = 'bs-cover', glyph = '✦') {
@@ -124,6 +124,8 @@ export function modal(title, build, { wide = false, icon = '☾' } = {}) {
     suggest(inp, () => items);
   });
   card.querySelectorAll('input[type="date"]').forEach(datePicker);
+  // dates added later (an earlier read, a new edition…) get the themed calendar too
+  new MutationObserver(() => card.querySelectorAll('input[type="date"]').forEach(datePicker)).observe(card, { childList: true, subtree: true });
   document.body.appendChild(wrap);
   document.addEventListener('keydown', key);
   setTimeout(() => (card.querySelector('input,select,textarea,button:not(.v-x)') || card).focus(), 30);
@@ -242,7 +244,7 @@ export function datePicker(input) {
 
 // ---------------------------------------------------------------- suggestions while you type
 // Shows up to 8 matches under the box once you've typed something; ↑ ↓ to move, Enter or tap to pick, Esc to close.
-export function suggest(inp, getItems) {
+export function suggest(inp, getItems, onPick = null) {
   const box = h('div', { class: 'v-sug', role: 'listbox', hidden: true });
   let items = [], at = -1;
   const place = () => {
@@ -253,7 +255,13 @@ export function suggest(inp, getItems) {
     box.style.setProperty('width', `${inp.offsetWidth}px`);
   };
   const close = () => { box.hidden = true; at = -1; };
-  const pick = (v) => { inp.value = v; close(); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); inp.focus(); };
+  let picking = false;
+  const pick = (v) => {
+    picking = false; close();
+    if (onPick) { inp.value = ''; onPick(v); inp.focus(); return; }
+    inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); inp.focus();
+  };
+  inp.isPicking = () => picking;
   const draw = () => {
     const t = inp.value.trim().toLowerCase();
     if (!t) return close();
@@ -265,13 +273,17 @@ export function suggest(inp, getItems) {
     box.replaceChildren(...items.map((x, i) => {
       const i0 = x.toLowerCase().indexOf(t);
       const o = h('div', { class: 'v-sugi' + (i === at ? ' on' : ''), role: 'option' }, x.slice(0, i0), h('b', null, x.slice(i0, i0 + t.length)), x.slice(i0 + t.length));
-      o.addEventListener('pointerdown', (e) => { e.preventDefault(); pick(x); });
+      // press keeps the box open and the cursor in place; the choice is made when the press ends,
+      // so a long press, a trackpad tap or a touch screen all land on the same thing
+      o.addEventListener('pointerdown', (e) => { e.preventDefault(); picking = true; });
+      o.addEventListener('click', (e) => { e.preventDefault(); pick(x); });
       return o;
     }));
     place(); box.hidden = false;
   };
   inp.addEventListener('input', (e) => { if (e.isTrusted) { at = -1; draw(); } });
-  inp.addEventListener('blur', () => setTimeout(close, 120));
+  inp.addEventListener('blur', () => setTimeout(() => { if (!picking) close(); }, 120));
+  document.addEventListener('pointerup', () => setTimeout(() => { picking = false; }, 300), true);
   inp.addEventListener('keydown', (e) => {
     if (box.hidden) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; draw(); }
@@ -326,13 +338,15 @@ export function tagInput(current, suggestions = [], ph = 'Type and press Enter',
   let val = uniq(current || []);
   const list = 'dl' + Math.random().toString(36).slice(2);
   const inp = h('input', { class: 'v-in v-tagin', placeholder: ph, autocomplete: 'off' });
-  void list; suggest(inp, () => suggestions.filter((x) => !val.includes(x)));
+  void list;
+  const addTag = (t) => { val = uniq([...val, t]); draw(); const last = box.lastElementChild; last?.classList.add('v-new'); setTimeout(() => last?.classList.remove('v-new'), 700); };
+  suggest(inp, () => suggestions.filter((x) => !val.includes(x)), (t) => addTag(t));
   const box = h('div', { class: 'bs-tags v-tagbox' });
   const draw = () => box.replaceChildren(...val.map((t) => h('span', { class: 'bs-tag ' + cls }, t, h('button', { type: 'button', class: 'v-tagx', 'aria-label': 'Remove ' + t, onclick: () => { val = val.filter((x) => x !== t); draw(); } }, '×'))));
   const addNow = () => { const parts = inp.value.split(',').map((x) => x.trim()).filter(Boolean); if (parts.length) { val = uniq([...val, ...parts]); inp.value = ''; draw(); } };
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addNow(); } if (e.key === 'Backspace' && !inp.value && val.length) { val.pop(); draw(); } });
   inp.addEventListener('change', addNow);
-  inp.addEventListener('blur', addNow);
+  inp.addEventListener('blur', () => { if (!inp.isPicking?.()) addNow(); });
   draw();
   const wrap = h('div', { class: 'v-tagw' }, box, inp);
   wrap.get = () => { addNow(); return val; };

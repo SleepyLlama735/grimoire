@@ -7,10 +7,12 @@
 // Every save first keeps the previous version (up to 30 of them) in the same
 // hidden folder, so nothing is ever lost and any earlier version can be restored.
 
-import { CLIENT_ID } from './config.js?v=202611301809';
-import { uid, todayISO } from './util.js?v=202611301809';
+import { CLIENT_ID } from './config.js?v=202611302108';
+import { uid, todayISO } from './util.js?v=202611302108';
 
-const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+const SCOPE_APP = 'https://www.googleapis.com/auth/drive.appdata';
+const SCOPE_FILE = 'https://www.googleapis.com/auth/drive.file';   // only files this app makes: the visible copy in a "Grimoire" folder
+const SCOPE = `${SCOPE_APP} ${SCOPE_FILE}`;
 const API = 'https://www.googleapis.com/drive/v3';
 const UP = 'https://www.googleapis.com/upload/drive/v3';
 const MAIN = 'library.json';
@@ -41,6 +43,7 @@ export function setKeep(on) {
   store.set({ keep: true, email: state.email || '', t: token, exp: tokenExp });
 }
 let mainId = null, mainModified = null;
+let canMirror = true, lastMirror = 0;
 let demo = false;
 let saveTimer = null, saving = false, dirty = false;
 const listeners = new Set();
@@ -70,7 +73,8 @@ async function requestToken(prompt, hint = remembered()?.email || '') {
       scope: SCOPE,
       callback: (r) => {
         if (r.error) return rej(new Error(r.error_description || r.error));
-        if (!window.google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) return rej(new Error('The app needs permission to keep your library in your Google Drive.'));
+        canMirror = window.google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE_FILE);
+        if (!window.google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE_APP)) return rej(new Error('The app needs permission to keep your library in your Google Drive.'));
         token = r.access_token; tokenExp = Date.now() + (Number(r.expires_in) - 120) * 1000; rememberPass(); res();
       },
       error_callback: (e) => rej(new Error(e?.type === 'popup_closed' ? 'The Google window was closed before signing in.' : 'Google sign-in did not finish.')),
@@ -162,6 +166,7 @@ export async function openLibrary() {
     mainId = r.id; mainModified = r.modifiedTime;
   }
   setStatus('ready'); emit('lib');
+  mirrorToDrive().catch(() => {});
 }
 
 export function startDemo(data) {
@@ -196,6 +201,7 @@ async function save() {
     const r = await upload(MAIN, JSON.stringify(state.lib), 'application/json', mainId);
     mainModified = r.modifiedTime;
     pruneVersions().catch(() => {});
+    if (Date.now() - lastMirror > 5 * 60e3) mirrorToDrive().catch(() => {});
     setStatus(dirty ? 'pending' : 'saved');
   } catch (e) {
     dirty = true; setStatus('error');
@@ -271,3 +277,36 @@ export async function wipeAll() {
 export const lib = () => state.lib;
 export const book = (id) => state.lib.books.find((b) => b.id === id);
 export const today = todayISO;
+
+// ---------------------------------------------------------------- a copy you can see in your Drive
+// The real library lives in the hidden app folder. A copy is also kept in "My Drive › Grimoire"
+// (at most every 5 minutes), so it can be opened, downloaded or checked from Drive itself.
+const MIRROR_FOLDER = 'Grimoire', MIRROR_FILE = 'Grimoire library.json';
+async function driveFind(q) {
+  const p = new URLSearchParams({ spaces: 'drive', q: q + ' and trashed = false', fields: 'files(id,webViewLink)', pageSize: '5' });
+  return (await (await api(`${API}/files?${p}`)).json()).files || [];
+}
+export async function mirrorToDrive(force = false) {
+  if (demo || !token || (!canMirror && !force)) return null;
+  try {
+    let folder = (await driveFind(`name = '${MIRROR_FOLDER}' and mimeType = 'application/vnd.google-apps.folder' and 'root' in parents`))[0];
+    if (!folder) folder = await (await api(`${API}/files?fields=id,webViewLink`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: MIRROR_FOLDER, mimeType: 'application/vnd.google-apps.folder' }) })).json();
+    const file = (await driveFind(`name = '${MIRROR_FILE}' and '${folder.id}' in parents`))[0];
+    const meta = file ? {} : { name: MIRROR_FILE, parents: [folder.id] };
+    const fd = new FormData();
+    fd.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
+    fd.append('file', new Blob([JSON.stringify(state.lib, null, 1)], { type: 'application/json' }));
+    const url = file ? `${UP}/files/${file.id}?uploadType=multipart&fields=id,webViewLink` : `${UP}/files?uploadType=multipart&fields=id,webViewLink`;
+    await api(url, { method: file ? 'PATCH' : 'POST', body: fd });
+    lastMirror = Date.now(); canMirror = true;
+    return folder.webViewLink || 'https://drive.google.com/drive/my-drive';
+  } catch (e) { canMirror = false; throw e; }
+}
+export const mirrorInfo = () => ({ ok: canMirror && !!lastMirror, last: lastMirror });
+// ask Google again, this time including the "files this app makes" permission
+export async function allowMirror() { await requestToken('consent'); return mirrorToDrive(true); }
+// how full the Drive is
+export async function driveStorage() {
+  if (demo || !token) return null;
+  return (await (await api(`${API}/about?fields=storageQuota`)).json()).storageQuota || null;
+}

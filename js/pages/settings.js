@@ -1,12 +1,12 @@
 // Settings: your Style Settings choices (vault theme, light theme + palette, backdrop,
 // classic plum), the dashboard name, goals, the sale bell, versions and leaving.
-import { h, toast } from '../util.js?v=202611301809';
-import { html } from '../html.js?v=202611301809';
-import { note, B } from '../note.js?v=202611301809';
-import { lib, commit, isDemo, listVersions, restoreVersion, signOut, wipeAll, remembered, setKeep } from '../store.js?v=202611301809';
-import { field, textIn, btn, confirmBox, chips } from '../ui.js?v=202611301809';
-import { THEMES, PALETTES } from '../themes.js?v=202611301809';
-import { subsForm } from '../forms2.js?v=202611301809';
+import { h, toast } from '../util.js?v=202611302108';
+import { html } from '../html.js?v=202611302108';
+import { note, B } from '../note.js?v=202611302108';
+import { lib, commit, isDemo, listVersions, restoreVersion, signOut, wipeAll, remembered, setKeep, mirrorToDrive, mirrorInfo, allowMirror, driveStorage } from '../store.js?v=202611302108';
+import { field, textIn, btn, confirmBox, chips } from '../ui.js?v=202611302108';
+import { THEMES, PALETTES } from '../themes.js?v=202611302108';
+import { subsForm } from '../forms2.js?v=202611302108';
 
 const box = (title, ...kids) => h('section', { class: 'v-set' }, h('div', { class: 'v-ct' }, title), ...kids);
 
@@ -53,6 +53,30 @@ function build() {
         cb.addEventListener('change', () => { setKeep(cb.checked); toast(cb.checked ? 'This device will keep you signed in ✦' : 'This device has forgotten your sign-in'); });
         return h('label', { class: 'v-keep' }, cb, h('span', {}, 'Keep me signed in on this device (remembers only your sign-in, never your library)'));
       })()])),
+    box('Where your library lives',
+      h('p', { class: 'v-p small' }, 'The app works from a private, hidden app folder in your Google Drive. A copy you can see is also kept in My Drive › Grimoire › “Grimoire library.json”, updated every few minutes while you make changes.'),
+      (() => {
+        const st = h('p', { class: 'v-p v-drivest' }, isDemo() ? 'Sign in with Google to see your storage.' : 'Checking your Drive…');
+        if (!isDemo()) driveStorage().then((q) => {
+          if (!q) return;
+          const gb = (n) => (Number(n) / 1073741824).toFixed(Number(n) < 1073741824 * 10 ? 2 : 1) + ' GB';
+          const used = Number(q.usage || 0), lim = Number(q.limit || 0);
+          const pct = lim ? Math.min(100, Math.round(used / lim * 100)) : 0;
+          st.replaceChildren(h('span', {}, lim ? `You've used ${gb(used)} of ${gb(lim)} in your Google storage (${pct}%).` : `You've used ${gb(used)} of your Google storage.`),
+            lim ? h('span', { class: 'v-drivebar' }, h('i', { 'data-s': `width:${pct}%` })) : null);
+          st.querySelectorAll('[data-s]').forEach((e) => e.style.setProperty('width', pct + '%'));
+        }).catch(() => st.replaceChildren('Couldn\'t check your storage just now.'));
+        return st;
+      })(),
+      isDemo() ? null : h('div', { class: 'v-row v-center' }, btn('Update the Drive copy now', async () => {
+        try { await mirrorToDrive(true); toast('Saved to My Drive › Grimoire ✦'); }
+        catch { if (await confirmBox('Google needs one more permission so the app can put a copy you can see in your Drive. It can only see the files it makes itself.', 'Allow it')) { try { await allowMirror(); toast('Saved to My Drive › Grimoire ✦'); } catch (e) { toast(e.message); } } }
+      }, 'v-btn ghost'), h('a', { class: 'v-btn ghost', href: 'https://drive.google.com/drive/my-drive', target: '_blank', rel: 'noopener' }, 'Open my Drive ↗')),
+      h('div', { class: 'v-row v-center' }, btn('Download a copy ✦', () => {
+        const blob = new Blob([JSON.stringify(lib(), null, 1)], { type: 'application/json' });
+        const a = h('a', { href: URL.createObjectURL(blob), download: `grimoire-${new Date().toISOString().slice(0, 10)}.json` });
+        document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }))),
     box('Earlier versions', h('p', { class: 'v-p small' }, 'A copy is kept before every change, so a mistake can always be undone.'), versions),
     box('Leaving',
       h('div', { class: 'v-row v-center' },

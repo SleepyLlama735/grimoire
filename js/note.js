@@ -1,6 +1,6 @@
 // The page skeleton: the same structure Obsidian's reading view builds, so the
 // vault's own CSS applies exactly as it does in Obsidian.
-import { html, join, none, trusted } from './html.js?v=202611301809';
+import { html, join, none, trusted } from './html.js?v=202611302108';
 
 // Obsidian's chevron for foldable callouts
 const FOLD = trusted('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>');

@@ -1,15 +1,15 @@
 // The Archive: the list of years (archive hub) and each year's grimoire (witch-archive),
 // worked out from your books the way your yearly archive notes show them.
-import { html, join, none, img, hasPic } from '../html.js?v=202611301809';
-import { note, B, L } from '../note.js?v=202611301809';
-import { lib } from '../store.js?v=202611301809';
-import { R, books, allLogs, todayISO, parse, iso, dayMs, MONTHS, MON, WD, WDL, wdIdx, daysInYear, uniq, by, sum, avg, r1, num, lc, authorInfo, fmt } from '../rows.js?v=202611301809';
-import { tipLines } from '../rows.js?v=202611301809';
-import { aLink, auLinks } from '../parts.js?v=202611301809';
-import { heatCells } from './dashboard.js?v=202611301809';
-import { moodColour, DNF_WHY } from '../extras.js?v=202611301809';
-import { book as getBook } from '../store.js?v=202611301809';
-import { seriesBooks, seriesState } from './series.js?v=202611301809';
+import { html, join, none, img, hasPic } from '../html.js?v=202611302108';
+import { note, B, L } from '../note.js?v=202611302108';
+import { lib } from '../store.js?v=202611302108';
+import { R, books, allLogs, todayISO, parse, iso, dayMs, MONTHS, MON, WD, WDL, wdIdx, daysInYear, uniq, by, sum, avg, r1, num, lc, authorInfo, fmt } from '../rows.js?v=202611302108';
+import { tipLines } from '../rows.js?v=202611302108';
+import { aLink, auLinks } from '../parts.js?v=202611302108';
+import { heatCells } from './dashboard.js?v=202611302108';
+import { moodColour, DNF_WHY } from '../extras.js?v=202611302108';
+import { book as getBook } from '../store.js?v=202611302108';
+import { seriesBooks, seriesState } from './series.js?v=202611302108';
 
 const hmS = (m) => { m = Math.round(m || 0); return `${Math.floor(m / 60)}h ${m % 60}m`; };
 export function archiveYears() {
@@ -96,7 +96,7 @@ export function archivePage(Y) {
   const rng = (a, b) => (a && b ? (a === b ? fmt.dMMMy(a) : `${fmt.dMMM(a)} to ${fmt.dMMMy(b)}`) : '');
   const dTip = (e) => (e ? tipLines(fmt.cccdLLL(e[0]), e[1].p, e[1].m, e[1].b) : '');
   const runTip = (days) => { if (!days.length) return ''; const rs = days.map((k) => rh.byDay.get(k)).filter(Boolean); return tipLines(rng(days[0], days[days.length - 1]), sum(rs.map((r) => r.p)), sum(rs.map((r) => r.m)), rs.flatMap((r) => r.b)); };
-  blocks.push(panel(html`<div class="card"><div class="ct">The Rhythm</div><div class="sub">compared with ${PY} · hover a tile for more</div><div class="tiles nine">${tile('i-streak', '✷', `${rh.lr.length} days`, 'Longest streak', runTip(rh.lr), dl(rh.lr.length, rp.lr.length))}${tile('i-dry', '☽', `${rh.dry.n} days`, 'Longest dry spell', rh.dry.n ? `${fmt.dMMM(rh.dry.a)} to ${fmt.dMMM(rh.dry.b)}\nthe longest stretch without reading` : '', dl(rh.dry.n, rp.dry.n))}${tile('i-busy', '✶', rh.busy.mins ? MONTHS[rh.busy.m] : '—', 'Busiest month', tipLines(`${MONTHS[rh.busy.m]} · ${rh.busy.days} days read`, rh.busy.pages, rh.busy.mins, rh.busy.names), html`<div class="dl"><small>${rh.busy.books} books</small></div>`)}${tile('i-ppd', '❋', rh.ppd, 'Pages per reading day', `Across ${D.days.length} days read`, dl(rh.ppd, rp.ppd))}${tile('i-tpd', '⧖', hmS(rh.tpd).replace(/^0h /, ''), 'Time per reading day', `Across ${D.days.length} days read`, dl(rh.tpd, rp.tpd, hmS))}${tile('i-mara', '✺', rh.mar ? hmS(rh.mar[1].m) : '—', 'Marathon day', dTip(rh.mar), html`<div class="dl"><small>${rh.mar ? fmt.dMMM(rh.mar[0]) : ''}</small></div>`)}${tile('i-most', '✹', rh.most ? num(rh.most[1].p) : '—', 'Most pages in a day', dTip(rh.most), html`<div class="dl"><small>${rh.most ? fmt.dMMM(rh.most[0]) : ''}</small></div>`)}${tile('i-quick', '✵', rh.quick ? `${rh.quick.n} ${rh.quick.n === 1 ? 'day' : 'days'}` : '—', 'Quickest finish', rh.quick ? rh.quick.x.name : '', html`<div class="dl"><small>${rh.quick ? rh.quick.x.name : ''}</small></div>`)}${tile('i-long', '❂', rh.long ? `${rh.long.n} days` : '—', 'Longest to finish', rh.long ? rh.long.x.name : '', html`<div class="dl"><small>${rh.long ? rh.long.x.name : ''}</small></div>`)}</div></div>`));
+  blocks.push(panel(html`<div class="card"><div class="ct">The Rhythm</div><div class="sub">compared with ${PY} · hover a tile for more</div><div class="tiles nine">${tile('i-streak', '✷', `${rh.lr.length} days`, 'Longest streak', rng(rh.lr[0], rh.lr[rh.lr.length - 1]), dl(rh.lr.length, rp.lr.length))}${tile('i-dry', '☽', `${rh.dry.n} days`, 'Longest dry spell', rh.dry.n ? `${fmt.dMMM(rh.dry.a)} to ${fmt.dMMM(rh.dry.b)}\nthe longest stretch without reading` : '', dl(rh.dry.n, rp.dry.n))}${tile('i-busy', '✶', rh.busy.mins ? MONTHS[rh.busy.m] : '—', 'Busiest month', `${MONTHS[rh.busy.m]} ${Y}\n${rh.busy.days} ${rh.busy.days === 1 ? 'day' : 'days'} read`, html`<div class="dl"><small>${rh.busy.books} books</small></div>`)}${tile('i-ppd', '❋', rh.ppd, 'Pages per reading day', `Across ${D.days.length} days read`, dl(rh.ppd, rp.ppd))}${tile('i-tpd', '⧖', hmS(rh.tpd).replace(/^0h /, ''), 'Time per reading day', `Across ${D.days.length} days read`, dl(rh.tpd, rp.tpd, hmS))}${tile('i-mara', '✺', rh.mar ? hmS(rh.mar[1].m) : '—', 'Marathon day', dTip(rh.mar), html`<div class="dl"><small>${rh.mar ? fmt.dMMM(rh.mar[0]) : ''}</small></div>`)}${tile('i-most', '✹', rh.most ? num(rh.most[1].p) : '—', 'Most pages in a day', dTip(rh.most), html`<div class="dl"><small>${rh.most ? fmt.dMMM(rh.most[0]) : ''}</small></div>`)}${tile('i-quick', '✵', rh.quick ? `${rh.quick.n} ${rh.quick.n === 1 ? 'day' : 'days'}` : '—', 'Quickest finish', rh.quick ? rh.quick.x.name : '', html`<div class="dl"><small>${rh.quick ? rh.quick.x.name : ''}</small></div>`)}${tile('i-long', '❂', rh.long ? `${rh.long.n} days` : '—', 'Longest to finish', rh.long ? rh.long.x.name : '', html`<div class="dl"><small>${rh.long ? rh.long.x.name : ''}</small></div>`)}</div></div>`));
 
   // the year's moods + why the DNFs were put down
   {

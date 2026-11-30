@@ -1,10 +1,10 @@
 // The dashboard (cssclasses: witch-dash): the same eight queries as your Dashboard note.
-import { html, join, none, img, hasPic } from '../html.js?v=202611301809';
-import { note, B, L } from '../note.js?v=202611301809';
-import { lib } from '../store.js?v=202611301809';
-import { R, books, allLogs, todayISO, iso, parse, dayMs, fmt, MONTHS, MON, WD, wdIdx, dayOfYear, daysInYear, hmShort, uniq, sum, lc, roman, by } from '../rows.js?v=202611301809';
-import { tipLines } from '../rows.js?v=202611301809';
-import { ribs, bpop, stars, flames, aLink, authorFave, md, auLinks as auL } from '../parts.js?v=202611301809';
+import { html, join, none, img, hasPic } from '../html.js?v=202611302108';
+import { note, B, L } from '../note.js?v=202611302108';
+import { lib } from '../store.js?v=202611302108';
+import { R, books, allLogs, todayISO, iso, parse, dayMs, fmt, MONTHS, MON, WD, wdIdx, dayOfYear, daysInYear, hmShort, uniq, sum, lc, roman, by } from '../rows.js?v=202611302108';
+import { tipLines } from '../rows.js?v=202611302108';
+import { ribs, bpop, stars, flames, aLink, authorFave, md, auLinks as auL } from '../parts.js?v=202611302108';
 
 export const INDEX = [
   ['Bookshelf', '#/shelf'], ['Bindings', '#/bindings'], ['Manhwa', '#/manhwa'], ['Upcoming', '#/upcoming'],
@@ -124,7 +124,7 @@ function rhythm(yr, now, tdy) {
   const DY = readingDays(yr);
   const dayNo = dayOfYear(now);
   const nDays = DY.length;
-  const stat = (g, v, l, tip, small) => html`<div class="wd-stat wd-tip" data-tip="${tip}"><span class="wd-glyph">${g}</span><span class="wd-val"${small ? html` data-s="font-size:.95em"` : none}>${v}</span><span class="wd-lbl">${l}</span></div>`;
+  const stat = (g, v, l, tip, small) => html`<div class="wd-stat${tip ? ' wd-tip' : ''}"${tip ? html` data-tip="${tip}"` : none}><span class="wd-glyph">${g}</span><span class="wd-val"${small ? html` data-s="font-size:.95em"` : none}>${v}</span><span class="wd-lbl">${l}</span></div>`;
   if (!nDays) {
     return B.table([' '], [[html`<div class="wd-card wd-reading"><div class="wd-ct">The rhythm</div><div class="wd-sub"></div><div class="wd-grid wd-g4">${stat('✦', 0, 'Current streak', 'Nothing logged yet this year')}${stat('✷', '—', 'Last read', 'Nothing logged yet this year', 1)}${stat('☾', 0, 'Longest streak', '—')}${stat('❖', 0, 'Days read', `Out of ${dayNo} days so far`)}${stat('✧', 0, 'Average Pages a day', '—')}${stat('⧖', '0m', 'Average Time a day', '—')}${stat('☽', '—', 'Best month', '—')}${stat('✶', '0m', 'Marathon day', '—')}${stat('✺', 0, 'Most pages in a day', '—')}</div></div>`]]);
   }
@@ -157,12 +157,12 @@ function rhythm(yr, now, tdy) {
   const lrTip0 = lrA === lrB ? fmt.dMMMy(lrA) : `${fmt.dMMM(lrA)} to ${fmt.dMMM(lrB)}`;
   const dayTip = (r) => tipLines(fmt.cccdLLL(r.day), r.dp, r.dm, r.es.map(bookOf));
   const runTip = (days, when) => { const rs = DY.filter((r) => days.includes(r.day)); return tipLines(when, sum(rs.map((r) => r.dp)), sum(rs.map((r) => r.dm)), rs.flatMap((r) => r.es.map(bookOf))); };
-  const lrTip = runTip(lr, lrTip0);
+  const lrTip = lrTip0;
   const curRun = runs[runs.length - 1];
   const curTip = cur > 0 ? runTip(curRun, curRun.length === 1 ? fmt.cccdLLL(curRun[0]) : `${fmt.dMMM(curRun[0])} to ${fmt.dMMM(curRun[curRun.length - 1])}`) : `Last read ${agoT}\n${dayTip(last)}`;
   const bmDays = DY.filter((r) => Number(r.day.slice(5, 7)) === bm.m + 1);
-  const bmTip = tipLines(`${MONTHS[bm.m]} · ${bm.n} ${bm.n === 1 ? 'day' : 'days'} read`, sum(bmDays.map((r) => r.dp)), bmMin, bmDays.flatMap((r) => r.es.map(bookOf)));
-  return B.table([' '], [[html`<div class="wd-card wd-reading"><div class="wd-ct">The rhythm</div><div class="wd-sub"></div><div class="wd-grid wd-g4">${stat('✦', cur, 'Current streak', curTip)}${stat('✷', agoC, 'Last read', dayTip(last), 1)}${stat('☾', lng, 'Longest streak', lrTip)}${stat('❖', nDays, 'Days read', `Out of ${dayNo} days so far`)}${stat('✧', avgPg, 'Average Pages a day', `${avgT} a day on average · across ${nDays} days read`)}${stat('⧖', avgT, 'Average Time a day', `${avgPg} pages a day on average`)}${stat('☽', MONTHS[bm.m], 'Best month', bmTip)}${stat('✶', hmShort(mxm), 'Marathon day', dayTip(MX))}${stat('✺', mxp, 'Most pages in a day', dayTip(MP))}</div></div>`]]);
+  const bmTip = `${MONTHS[bm.m]} ${yr}\n${bm.n} ${bm.n === 1 ? 'day' : 'days'} read`;
+  return B.table([' '], [[html`<div class="wd-card wd-reading"><div class="wd-ct">The rhythm</div><div class="wd-sub"></div><div class="wd-grid wd-g4">${stat('✦', cur, 'Current streak', '')}${stat('✷', agoC, 'Last read', dayTip(last), 1)}${stat('☾', lng, 'Longest streak', lrTip)}${stat('❖', nDays, 'Days read', `Out of ${dayNo} days so far`)}${stat('✧', avgPg, 'Average Pages a day', `${avgT} a day on average · across ${nDays} days read`)}${stat('⧖', avgT, 'Average Time a day', `${avgPg} pages a day on average`)}${stat('☽', MONTHS[bm.m], 'Best month', bmTip)}${stat('✶', hmShort(mxm), 'Marathon day', dayTip(MX))}${stat('✺', mxp, 'Most pages in a day', dayTip(MP))}</div></div>`]]);
 }
 
 // ---------------------------------------------------------------- 5. the moon calendar

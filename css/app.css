@@ -880,3 +880,32 @@ html body .manhwa :is(.mh-days, .mh-spark) i::after {
   border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent); box-shadow: 0 12px 26px -10px rgba(0,0,0,.8) !important;
 }
 body.vault-enchanted .manhwa :is(.mh-days, .mh-spark) i::after { color: #3a2230 !important; background: #fff !important; }
+/* a tag that's just gone in gives a little glow so you can see where it went */
+.v-tagbox .bs-tag.v-new { animation: v-newtag .7s ease-out; }
+@keyframes v-newtag { 0% { transform: scale(1.15); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 55%, transparent); } 100% { transform: none; box-shadow: none; } }
+/* quote comments: the words float over the page; only the pill lives in the card */
+html body li.qd-cmt, html body li.qd-cmt:hover { visibility: hidden !important; }
+html body li.qd-cmt::before { visibility: visible !important; }
+html body li.qd-cmt::after { display: none !important; }
+html body li.qd-cmt:focus { outline: none; }
+html body li.qd-cmt:focus-visible::before { outline: 2px solid var(--acc); outline-offset: 2px; }
+.qd-float { position: fixed; z-index: 9000; max-width: min(320px, 90vw); padding: 10px 16px; border-radius: 12px; pointer-events: none;
+  font: 14.5px/1.55 var(--f-delius); text-align: center; color: var(--ink);
+  background: linear-gradient(165deg, color-mix(in srgb, var(--acc) 18%, #1a0f2e), color-mix(in srgb, var(--acc) 8%, #120a22));
+  border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent); box-shadow: 0 14px 28px -10px rgba(0,0,0,.85), 0 0 22px -6px var(--acc);
+  animation: qd-pop .14s ease-out; }
+.qd-float::after { content: ""; position: absolute; left: var(--ax); top: 100%; width: 10px; height: 10px; margin: -5px 0 0 -5px; transform: rotate(45deg);
+  background: color-mix(in srgb, var(--acc) 9%, #120a22); border-right: 1px solid color-mix(in srgb, var(--acc) 55%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--acc) 55%, transparent); }
+.qd-float.below::after { top: 0; transform: rotate(225deg); }
+.qd-float p { margin: 0; }
+body.vault-enchanted .qd-float { color: #3a2230; background: #fff; }
+body.vault-enchanted .qd-float::after { background: #fff; }
+@keyframes qd-pop { from { opacity: 0; transform: translateY(4px); } }
+/* no hover lifts while the page scrolls under the mouse */
+body.v-scrolling .markdown-preview-sizer { pointer-events: none; }
+html body li.qd-cmt { pointer-events: none !important; }
+html body li.qd-cmt::before { pointer-events: auto !important; cursor: pointer; }
+/* settings: how full the Drive is */
+.v-drivest { text-align: center; }
+.v-drivebar { display: block; height: 6px; margin: 8px auto 0; max-width: 360px; border-radius: 99px; background: color-mix(in srgb, var(--acc) 15%, transparent); overflow: hidden; }
+.v-drivebar > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--acc), var(--acc-hi)); }

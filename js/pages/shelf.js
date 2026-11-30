@@ -1,12 +1,12 @@
 // The Bookshelf (cssclasses: bs-page) and the TBR / Fave / Trash / Audiobook dashes,
 // written the way your Bookshelf note's queries write it.
-import { html, join, none, img, hasPic, trusted } from '../html.js?v=202611301809';
-import { DNF_WHY, slug } from '../extras.js?v=202611301809';
-import { note, B, L } from '../note.js?v=202611301809';
-import { R, books, uniq, by, lc, parse } from '../rows.js?v=202611301809';
-import { shelfCard, matcher, bookBlob, aLink } from '../parts.js?v=202611301809';
-import { search } from '../uistate.js?v=202611301809';
-import { finderState, SRC_LABEL } from '../kindred.js?v=202611301809';
+import { html, join, none, img, hasPic, trusted } from '../html.js?v=202611302108';
+import { DNF_WHY, slug } from '../extras.js?v=202611302108';
+import { note, B, L } from '../note.js?v=202611302108';
+import { R, books, uniq, by, lc, parse } from '../rows.js?v=202611302108';
+import { shelfCard, matcher, bookBlob, aLink } from '../parts.js?v=202611302108';
+import { search } from '../uistate.js?v=202611302108';
+import { finderState, SRC_LABEL } from '../kindred.js?v=202611302108';
 
 // the search callout at the top of the shelf
 export const searchCallout = (title, key, placeholder) => B.callout('bs-search', {
