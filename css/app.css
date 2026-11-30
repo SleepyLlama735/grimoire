@@ -273,3 +273,33 @@ body.vault-enchanted .v-ri.is-here { color: #fff; }
 body:has(.wd-bell:not(:has(> .wd-bell-x[open]))) .v-rail { filter: brightness(.45) blur(1.5px); pointer-events: none; }
 body.has-rail .v-save { left: 72px; }
 @media (max-width: 600px) { body.has-rail .v-save { left: 54px; } }
+
+/* ───────────────── enlarged pictures ───────────────── */
+.v-zoom { position: fixed; inset: 0; z-index: 1100; display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; align-items: center;
+  background: rgba(8, 4, 20, .88); backdrop-filter: blur(4px); animation: v-fade .2s ease-out both; }
+body.vault-enchanted .v-zoom { background: rgba(58, 34, 48, .78); }
+.v-zfig { grid-column: 2; margin: 0; height: 100vh; box-sizing: border-box; padding: 4vh 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.v-zimg { max-width: 100%; max-height: calc(100vh - 150px); object-fit: contain; border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent); box-shadow: 0 20px 60px -20px rgba(0,0,0,.8), 0 0 40px -16px color-mix(in srgb, var(--acc) 70%, transparent); }
+.v-zcap { max-width: 640px; text-align: center; font: italic 17px var(--f-serif, Georgia, serif); color: #f1edfb; }
+.v-zrow { display: flex; align-items: center; gap: 14px; min-height: 30px; }
+.v-zcount { font: 12px var(--f-title, Georgia, serif); letter-spacing: 2px; color: #c9b8f5; }
+.v-zedit { all: unset; cursor: pointer; padding: 5px 14px; border-radius: 999px; font: 13.5px var(--f-serif, Georgia, serif); color: #f1edfb;
+  border: 1px solid color-mix(in srgb, var(--acc) 70%, transparent); background: color-mix(in srgb, var(--acc) 22%, transparent); }
+.v-zedit:hover, .v-zedit:focus-visible { background: color-mix(in srgb, var(--acc) 40%, transparent); }
+.v-zedit[hidden], .v-znav[hidden], .v-zcap[hidden] { display: none; }
+.v-znav { all: unset; cursor: pointer; justify-self: center; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  font: 30px/1 Georgia, serif; color: #f1edfb; border: 1px solid rgba(201,184,245,.4); background: rgba(28,17,80,.6); }
+.v-znav:hover, .v-znav:focus-visible { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 30%, transparent); }
+.v-zprev { grid-column: 1; grid-row: 1; } .v-znext { grid-column: 3; grid-row: 1; }
+.v-zx { position: fixed; top: 14px; right: 14px; z-index: 2; }
+.nightshade :is(.wd-pol, .ns-char, .ns-wiki, .ns-den, .bc-cover, td) img { cursor: zoom-in; }
+@media (max-width: 600px) {
+  .v-zoom { grid-template-columns: 40px minmax(0, 1fr) 40px; }
+  .v-znav { width: 36px; height: 36px; font-size: 24px; }
+  .v-zimg { max-height: calc(100vh - 170px); }
+}
+
+/* genres are rose and tropes stay lavender, as in your vault (it spots genres by their Genres/ links) */
+.bc-tags-sc.bc-genres a.bc-pill { background: rgba(224,138,168,.12) !important; color: var(--bk-blush) !important; }
+.bc-tags-sc.bc-genres a.bc-pill:hover { background: rgba(224,138,168,.32) !important; color: #fff !important; }

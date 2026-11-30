@@ -7,6 +7,7 @@ import { route } from './routes.js';
 import { THEMES, PALETTES } from './themes.js';
 import { act } from './actions.js';
 import { drawRail } from './rail.js';
+import { initZoom } from './zoom.js';
 import { railState } from './note.js';
 import { shutBell } from './pages/dashboard.js';
 import { search, setRender } from './uistate.js';
@@ -83,6 +84,7 @@ view.addEventListener('input', (e) => {
 view.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input[data-search]')) { clearTimeout(searchTimer); render(); } });
 
 // foldable callouts open and close like Obsidian's
+initZoom(view);
 view.addEventListener('click', (e) => {
   const t = e.target.closest('.callout.is-collapsible > .callout-title');
   if (t) { t.parentElement.classList.toggle('is-collapsed'); return; }
