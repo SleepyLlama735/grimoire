@@ -7,8 +7,8 @@
 // Every save first keeps the previous version (up to 30 of them) in the same
 // hidden folder, so nothing is ever lost and any earlier version can be restored.
 
-import { CLIENT_ID } from './config.js?v=202611301749';
-import { uid, todayISO } from './util.js?v=202611301749';
+import { CLIENT_ID } from './config.js?v=202611301809';
+import { uid, todayISO } from './util.js?v=202611301809';
 
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const API = 'https://www.googleapis.com/drive/v3';
@@ -62,7 +62,8 @@ export function loadGoogle() {
     document.head.appendChild(sc);
   });
 }
-function requestToken(prompt, hint = remembered()?.email || '') {
+async function requestToken(prompt, hint = remembered()?.email || '') {
+  await loadGoogle();   // a remembered sign-in opens without Google's script, so fetch it when a new pass is needed
   return new Promise((res, rej) => {
     tokenClient = window.google.accounts.oauth2.initTokenClient({
       client_id: CLIENT_ID,
@@ -90,7 +91,7 @@ export async function resume() {
   const s = remembered();
   if (!s?.t || !(s.exp > Date.now() + 60000)) return false;
   token = s.t; tokenExp = s.exp; state.email = s.email || '';
-  try { await openLibrary(); return true; } catch { token = null; tokenExp = 0; return false; }
+  try { await openLibrary(); loadGoogle().catch(() => {}); return true; } catch { token = null; tokenExp = 0; return false; }
 }
 async function whoAmI() {
   try {
@@ -237,6 +238,7 @@ export async function coverURL(c) {
   if (!c.driveId || demo) return '';
   if (coverCache.has(c.driveId)) return coverCache.get(c.driveId);
   const p = download(c.driveId).then((r) => r.blob()).then((b) => URL.createObjectURL(b));
+  p.catch(() => coverCache.delete(c.driveId));   // a failed fetch (say, an expired pass) is tried again next time, not remembered as broken
   coverCache.set(c.driveId, p);
   return p;
 }

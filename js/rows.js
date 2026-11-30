@@ -1,6 +1,6 @@
 // What each of your Dataview queries works out from a book's properties,
 // worked out once here so every page reads the same values.
-import { lib } from './store.js?v=202611301749';
+import { lib } from './store.js?v=202611301809';
 
 // ---------------------------------------------------------------- dates
 export const pad = (n, w = 2) => String(n).padStart(w, '0');
@@ -67,7 +67,7 @@ export function R(b) {
   const x = {
     b, id: b.id, name: b.title || 'Untitled', st, rgs, yrs, dS, dE, lastDate: dE || dS,
     cp, tp, pct, rr: rgs.filter((g) => g.e).length > 1 || !!b.reread, fv: !!b.fave,
-    isFL, flSeq, flSe, flSub, aus: (b.authors || []).filter(Boolean), se, sn: b.seriesNo ? String(b.seriesNo) : '',
+    isFL, flSeq, flSe, flSub, flBox: (b.flBox || '').trim(), aus: (b.authors || []).filter(Boolean), se, sn: b.seriesNo ? String(b.seriesNo) : '',
     gs: (b.genres || []).filter(Boolean), ts: (b.tropes || []).filter(Boolean), fmts: (b.formats || []).filter(Boolean),
     rt: Number(b.rating) || 0, spc: Number(b.spice) || 0, cover: b.cover || null,
     tag: b.tagline || '', sum: String(b.summary || '').split(/\n\s*\n|\/\//).map((s) => s.trim()).filter(Boolean),
@@ -110,4 +110,11 @@ export function inlineMd(s) {
   while ((m = re.exec(t))) { if (m.index > i) out.push([t.slice(i, m.index), 0, 0]); if (m[2] != null) out.push([m[2], 1, 0]); else out.push([m[4], 0, 1]); i = re.lastIndex; }
   if (i < t.length) out.push([t.slice(i), 0, 0]);
   return out;
+}
+
+// every reading tooltip has the same three lines: when · pages ✦ time · the books (✦ between them)
+export function tipLines(when, pages, mins, books = []) {
+  const p = Math.round(pages || 0), m = Math.round(mins || 0);
+  const t = m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
+  return [when, `${p} ${p === 1 ? 'page' : 'pages'}${m > 0 ? ` ✦ ${t}` : ''}`, uniq(books).join(' ✦ ')].filter(Boolean).join('\n');
 }

@@ -1,9 +1,10 @@
 // The dashboard (cssclasses: witch-dash): the same eight queries as your Dashboard note.
-import { html, join, none, img, hasPic } from '../html.js?v=202611301749';
-import { note, B, L } from '../note.js?v=202611301749';
-import { lib } from '../store.js?v=202611301749';
-import { R, books, allLogs, todayISO, iso, parse, dayMs, fmt, MONTHS, MON, WD, wdIdx, dayOfYear, daysInYear, hmShort, uniq, sum, lc, roman, by } from '../rows.js?v=202611301749';
-import { ribs, bpop, stars, flames, aLink, authorFave, md, auLinks as auL } from '../parts.js?v=202611301749';
+import { html, join, none, img, hasPic } from '../html.js?v=202611301809';
+import { note, B, L } from '../note.js?v=202611301809';
+import { lib } from '../store.js?v=202611301809';
+import { R, books, allLogs, todayISO, iso, parse, dayMs, fmt, MONTHS, MON, WD, wdIdx, dayOfYear, daysInYear, hmShort, uniq, sum, lc, roman, by } from '../rows.js?v=202611301809';
+import { tipLines } from '../rows.js?v=202611301809';
+import { ribs, bpop, stars, flames, aLink, authorFave, md, auLinks as auL } from '../parts.js?v=202611301809';
 
 export const INDEX = [
   ['Bookshelf', '#/shelf'], ['Bindings', '#/bindings'], ['Manhwa', '#/manhwa'], ['Upcoming', '#/upcoming'],
@@ -153,8 +154,15 @@ function rhythm(yr, now, tdy) {
   const mmB = bookOf(MX.es.reduce((a, e) => (e.mins > a.mins ? e : a), MX.es[0]));
   const mxp = Math.max(...DY.map((r) => r.dp)); const MP = DY.find((r) => r.dp === mxp);
   const mpB = bookOf(MP.es.reduce((a, e) => (e.pages > a.pages ? e : a), MP.es[0]));
-  const lrTip = lrA === lrB ? fmt.dMMMy(lrA) : `${fmt.dMMM(lrA)} to ${fmt.dMMM(lrB)}`;
-  return B.table([' '], [[html`<div class="wd-card wd-reading"><div class="wd-ct">The rhythm</div><div class="wd-sub"></div><div class="wd-grid wd-g4">${stat('✦', cur, 'Current streak', `Last read ${agoT} · ${fmt.dMMM(lastDay)}\n${lastB}`)}${stat('✷', agoC, 'Last read', lastTip, 1)}${stat('☾', lng, 'Longest streak', lrTip)}${stat('❖', nDays, 'Days read', `Out of ${dayNo} days so far`)}${stat('✧', avgPg, 'Average Pages a day', `${avgT} a day on average · across ${nDays} days read`)}${stat('⧖', avgT, 'Average Time a day', `${avgPg} pages a day on average`)}${stat('☽', MONTHS[bm.m], 'Best month', `${bm.n} days · ${hmShort(bmMin)}`)}${stat('✶', hmShort(mxm), 'Marathon day', `${MX.dp} pages · ${fmt.dMMM(MX.day)} · ${mmB}`)}${stat('✺', mxp, 'Most pages in a day', `${hmShort(MP.dm)} · ${fmt.dMMM(MP.day)} · ${mpB}`)}</div></div>`]]);
+  const lrTip0 = lrA === lrB ? fmt.dMMMy(lrA) : `${fmt.dMMM(lrA)} to ${fmt.dMMM(lrB)}`;
+  const dayTip = (r) => tipLines(fmt.cccdLLL(r.day), r.dp, r.dm, r.es.map(bookOf));
+  const runTip = (days, when) => { const rs = DY.filter((r) => days.includes(r.day)); return tipLines(when, sum(rs.map((r) => r.dp)), sum(rs.map((r) => r.dm)), rs.flatMap((r) => r.es.map(bookOf))); };
+  const lrTip = runTip(lr, lrTip0);
+  const curRun = runs[runs.length - 1];
+  const curTip = cur > 0 ? runTip(curRun, curRun.length === 1 ? fmt.cccdLLL(curRun[0]) : `${fmt.dMMM(curRun[0])} to ${fmt.dMMM(curRun[curRun.length - 1])}`) : `Last read ${agoT}\n${dayTip(last)}`;
+  const bmDays = DY.filter((r) => Number(r.day.slice(5, 7)) === bm.m + 1);
+  const bmTip = tipLines(`${MONTHS[bm.m]} · ${bm.n} ${bm.n === 1 ? 'day' : 'days'} read`, sum(bmDays.map((r) => r.dp)), bmMin, bmDays.flatMap((r) => r.es.map(bookOf)));
+  return B.table([' '], [[html`<div class="wd-card wd-reading"><div class="wd-ct">The rhythm</div><div class="wd-sub"></div><div class="wd-grid wd-g4">${stat('✦', cur, 'Current streak', curTip)}${stat('✷', agoC, 'Last read', dayTip(last), 1)}${stat('☾', lng, 'Longest streak', lrTip)}${stat('❖', nDays, 'Days read', `Out of ${dayNo} days so far`)}${stat('✧', avgPg, 'Average Pages a day', `${avgT} a day on average · across ${nDays} days read`)}${stat('⧖', avgT, 'Average Time a day', `${avgPg} pages a day on average`)}${stat('☽', MONTHS[bm.m], 'Best month', bmTip)}${stat('✶', hmShort(mxm), 'Marathon day', dayTip(MX))}${stat('✺', mxp, 'Most pages in a day', dayTip(MP))}</div></div>`]]);
 }
 
 // ---------------------------------------------------------------- 5. the moon calendar

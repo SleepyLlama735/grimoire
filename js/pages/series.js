@@ -1,11 +1,11 @@
 // The Series Dash (bs-page) and each series' page (nightshade), as your notes write them.
-import { html, join, none, img, hasPic } from '../html.js?v=202611301749';
-import { note, B, L, enc } from '../note.js?v=202611301749';
-import { lib } from '../store.js?v=202611301749';
-import { R, books, uniq, by, lc, r1, avg, roman, seriesInfo } from '../rows.js?v=202611301749';
-import { stars, flames, aLink, md, pl, plain, auLinks } from '../parts.js?v=202611301749';
-import { search } from '../uistate.js?v=202611301749';
-import { searchCallout } from './shelf.js?v=202611301749';
+import { html, join, none, img, hasPic } from '../html.js?v=202611301809';
+import { note, B, L, enc } from '../note.js?v=202611301809';
+import { lib } from '../store.js?v=202611301809';
+import { R, books, uniq, by, lc, r1, avg, roman, seriesInfo } from '../rows.js?v=202611301809';
+import { stars, flames, aLink, md, pl, plain, auLinks } from '../parts.js?v=202611301809';
+import { search } from '../uistate.js?v=202611301809';
+import { searchCallout } from './shelf.js?v=202611301809';
 
 const brs = (s) => join(String(s || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => md(p)), html`<br><br>`);
 const cnt = (sn) => { const m = /^\s*(\d+)\s*[-–]\s*(\d+)\s*$/.exec(sn || ''); return m ? Number(m[2]) - Number(m[1]) + 1 : 1; };
@@ -84,7 +84,7 @@ export function seriesPage(name) {
   const top = (list) => { const m = new Map(); for (const v of list) m.set(v, (m.get(v) || 0) + 1); return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 2).map((e) => e[0]); };
   const au = uniq(rows.flatMap((r) => r.aus));
   const banner = html`<span class="ns-banner"><span class="ns-title">${name}</span><span class="ns-by">by ${au.length ? join(au.map((a) => aLink(L.author(a), a)), ' & ') : 'Author'}</span><span class="ns-chips"><span class="ns-chip"><b>${s.done}</b> of <b>${s.total}</b> read</span><span class="ns-chip ns-status" data-status="${nsSt}" data-tip="${s.tip}">${label}</span><span class="ns-chip"><span class="ns-stars r${rated.length ? rc(avg(rated)) : '0'}"></span></span><span class="ns-chip"><span class="ns-flames s${spiced.length ? Math.round(avg(spiced)) : 0}"></span></span></span><span class="ns-tropes">${top(rows.flatMap((r) => r.gs)).map((g) => html`<span class="ns-genre">${aLink(L.genre(g), g)}</span>`)}${top(rows.flatMap((r) => r.ts)).map((t) => html`<span>${aLink(L.trope(t), t)}</span>`)}</span></span>`;
-  const shelf = html`<div class="ns-shelf">${rows.map((x) => { const n = no(x); const num = n >= 1 && n <= 20 && n === Math.round(n) ? roman(n) : x.sn; return html`<div class="ns-book ${x.st === 'finished' ? 'read' : x.st}${x.fv ? ' fave' : ''}"><span class="ns-num">${num}</span>${x.flSub ? html`<span class="ns-rib fl" data-tip="Fairyloot Subscription"></span>` : none}${x.flSeq ? html`<span class="ns-rib fl seq" data-tip="Fairyloot Sub Sequel"></span>` : none}${x.flSe ? html`<span class="ns-rib fl se" data-tip="Fairyloot Special Edition"></span>` : none}<div class="ns-cover">${hasPic(x.cover) ? img(x.cover) : none}</div>${aLink(L.book(x.b), x.name, 'ns-btitle')}${x.st === 'upcoming' ? html`<span class="ns-date">${x.rel || 'TBA'}</span>` : html`<span class="ns-stars r${rc(x.rt)}"></span><span class="ns-flames s${rc(x.spc)}"></span>`}</div>`; })}</div>`;
+  const shelf = html`<div class="ns-shelf">${rows.map((x) => { const n = no(x); const num = n >= 1 && n <= 20 && n === Math.round(n) ? roman(n) : x.sn; return html`<div class="ns-book ${x.st === 'finished' ? 'read' : x.st}${x.fv ? ' fave' : ''}"><span class="ns-num">${num}</span>${x.flSub ? html`<span class="ns-rib fl" data-tip="Fairyloot ${x.flBox ? x.flBox + ' box' : 'Subscription'}"></span>` : none}${x.flSeq ? html`<span class="ns-rib fl seq" data-tip="Fairyloot Sub Sequel${x.flBox ? ' · ' + x.flBox : ''}"></span>` : none}${x.flSe ? html`<span class="ns-rib fl se" data-tip="Fairyloot Special Edition"></span>` : none}<div class="ns-cover">${hasPic(x.cover) ? img(x.cover) : none}</div>${aLink(L.book(x.b), x.name, 'ns-btitle')}${x.st === 'upcoming' ? html`<span class="ns-date">${x.rel || 'TBA'}</span>` : html`<span class="ns-stars r${rc(x.rt)}"></span><span class="ns-flames s${rc(x.spc)}"></span>`}</div>`; })}</div>`;
   const blocks = [B.list([banner]), B.h2('The books'), B.list([shelf])];
   const recaps = sp.recaps || [];
   if (recaps.length) {

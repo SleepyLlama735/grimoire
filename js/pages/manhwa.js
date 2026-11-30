@@ -1,10 +1,10 @@
 // The manhwa diary (cssclasses: manhwa): dashboard, the collection and each series' page,
 // written the way your manhwa notes write them.
-import { md } from '../parts.js?v=202611301749';
-import { html, join, none, img, hasPic } from '../html.js?v=202611301749';
-import { note, B, L } from '../note.js?v=202611301749';
-import { lib } from '../store.js?v=202611301749';
-import { todayISO, parse, iso, dayMs, fmt, MONTHS, MON, WD, WDL, wdIdx, uniq, by, sum, lc } from '../rows.js?v=202611301749';
+import { md } from '../parts.js?v=202611301809';
+import { html, join, none, img, hasPic } from '../html.js?v=202611301809';
+import { note, B, L } from '../note.js?v=202611301809';
+import { lib } from '../store.js?v=202611301809';
+import { todayISO, parse, iso, dayMs, fmt, MONTHS, MON, WD, WDL, wdIdx, uniq, by, sum, lc } from '../rows.js?v=202611301809';
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 export function M(m) {
@@ -53,7 +53,7 @@ export function manhwaDash() {
   const sow = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - wdIdx(now)));
   const som = iso(new Date(now.getFullYear(), now.getMonth(), 1)), soy = `${now.getFullYear()}-01-01`;
   const tot = (f) => sum(LG.filter(f).map((l) => l.chapters));
-  const days14 = Array.from({ length: 14 }, (_, k) => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (13 - k)); const ds = iso(d); const es = LG.filter((l) => l.date === ds); const n = sum(es.map((l) => l.chapters)); return { lab: `${fmt.cccdLLL(ds)}`, n, names: es.map((l) => `${l.name} ${l.chapters} ch`).join(' · ') }; });
+  const days14 = Array.from({ length: 14 }, (_, k) => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (13 - k)); const ds = iso(d); const es = LG.filter((l) => l.date === ds); const n = sum(es.map((l) => l.chapters)); return { lab: `${fmt.cccdLLL(ds)}`, n, names: uniq(es.map((l) => l.name)).join(' ✦ ') }; });
   const Y = String(now.getFullYear());
   const DR = xs.flatMap((x) => x.R);
   const LY = LG.filter((l) => l.date >= soy);
@@ -63,7 +63,7 @@ export function manhwaDash() {
   const maxM = Math.max(0, ...MS2), bestM = MS2.indexOf(maxM);
   const G = xs.flatMap((x) => x.m.genres || []).map(lc);
   const TOP = uniq(G).map((g) => [g, G.filter((x) => x === g).length]).sort((a, b) => b[1] - a[1]).slice(0, 3).map((e) => e[0]);
-  const trk = html`<div class="mh-trk"><div class="mh-stats"><div><b>${tot((l) => l.date >= sow)}</b><span>chapters this week</span></div><div><b>${tot((l) => l.date >= som)}</b><span>chapters this month</span></div><div><b>${tot((l) => l.date >= soy)}</b><span>chapters this year</span></div><div><b>${tot(() => true)}</b><span>chapters all time</span></div></div><div class="mh-lab mh-dayslab">last 14 days · hover a day to see what you read</div><div class="mh-days">${days14.map((d) => html`<i class="${d.n === 0 ? '' : d.n <= 5 ? 'l1' : d.n <= 15 ? 'l2' : 'l3'}" data-tip="${d.lab} · ${d.n === 0 ? 'nothing read' : d.names}"></i>`)}</div><div class="mh-year"><div><span>series this year</span><b>${DR.filter((r) => r.start.startsWith(Y)).length} started · ${DR.filter((r) => (r.end || '').startsWith(Y)).length} finished</b></div><div><span>busiest day this year</span><b>${maxW === 0 ? '–' : WDL[bestW]}</b></div><div><span>busiest month this year</span><b>${maxM === 0 ? '–' : `${MONTHS[bestM]} · ${maxM} ch`}</b></div><div><span>top genres</span>${TOP.length ? TOP.map((g) => html`<em>${g}</em>`) : html`<b>–</b>`}</div></div></div>`;
+  const trk = html`<div class="mh-trk"><div class="mh-stats"><div><b>${tot((l) => l.date >= sow)}</b><span>chapters this week</span></div><div><b>${tot((l) => l.date >= som)}</b><span>chapters this month</span></div><div><b>${tot((l) => l.date >= soy)}</b><span>chapters this year</span></div><div><b>${tot(() => true)}</b><span>chapters all time</span></div></div><div class="mh-lab mh-dayslab">last 14 days · hover a day to see what you read</div><div class="mh-days">${days14.map((d) => html`<i class="${d.n === 0 ? '' : d.n <= 5 ? 'l1' : d.n <= 15 ? 'l2' : 'l3'}" data-tip="${d.n === 0 ? `${d.lab}\nnothing read` : `${d.lab}\n${d.n} ${d.n === 1 ? 'chapter' : 'chapters'}\n${d.names}`}"></i>`)}</div><div class="mh-year"><div><span>series this year</span><b>${DR.filter((r) => r.start.startsWith(Y)).length} started · ${DR.filter((r) => (r.end || '').startsWith(Y)).length} finished</b></div><div><span>busiest day this year</span><b>${maxW === 0 ? '–' : WDL[bestW]}</b></div><div><span>busiest month this year</span><b>${maxM === 0 ? '–' : `${MONTHS[bestM]} · ${maxM} ch`}</b></div><div><span>top genres</span>${TOP.length ? TOP.map((g) => html`<em>${g}</em>`) : html`<b>–</b>`}</div></div></div>`;
   return note({
     cls: 'manhwa',
     actions: [['Log chapters', 'log-chapters']],
@@ -125,7 +125,7 @@ export function manhwaPage(id) {
   const row = html`<div class="mh-row"><div class="mh-page"><div class="mh-h2">where I'm at</div>${m.shelf === 'tbr' && x.cur === 0 ? html`<div class="mh-big">not started</div><div class="mh-lab">log your first chapters to begin</div>` : html`<div class="mh-now"><span class="mh-big">ch ${x.cur}</span><span class="mh-of">of ${latestE} out so far${x.nR > 1 ? ` · ${ord(x.nR - 1)} read` : ''}</span></div><div class="mh-bar"><i data-s="width:${latestE > 0 ? Math.min(100, Math.round((x.cur / Math.max(latestE, 1)) * 100)) : 0}%"></i></div><div class="mh-lab">${etaTxt}</div>`}<div class="mh-next"><div><div class="mh-lab">next chapter</div><div class="mh-hw">${nextTxt}</div></div><span class="mh-moon"></span></div></div><div class="mh-page"><div class="mh-h2">read-throughs</div>${x.nR === 0 ? html`<div class="mh-lab">add your dates with ✎ Edit</div>` : html`${rds}<div class="mh-lab mh-rdsum">read ${x.nR} ${x.nR === 1 ? 'time' : 'times'}</div>`}</div></div>`;
   const LG = x.LG; const mx = Math.max(1, ...LG.map((l) => l.chapters));
   let run = 0; const cum = LG.map((l) => { const a = run + 1; run += l.chapters; return [a, run]; });
-  const logview = html`<div class="mh-logview"><div class="mh-spark">${LG.slice(-12).map((l) => html`<i data-s="--h:${Math.round((l.chapters / mx) * 100)}%" data-tip="${fmt.dMMM(l.date)} · ${l.chapters} chapters"></i>`)}</div>${LG.map((l, i) => [l, i]).reverse().map(([l, i]) => html`<div class="mh-lrow"><span class="mh-ld">${fmt.dMMM(l.date)}</span><span class="mh-lt">read <b>${l.chapters} chapters</b> · ch ${cum[i][0]} → ${cum[i][1]}</span></div>`)}${LG.length ? none : html`<div class="mh-lab">nothing logged yet</div>`}<div class="mh-lab mh-addhint">to add a session, use ☾ Log chapters at the top</div></div>`;
+  const logview = html`<div class="mh-logview"><div class="mh-spark">${LG.slice(-12).map((l) => html`<i data-s="--h:${Math.round((l.chapters / mx) * 100)}%" data-tip="${fmt.dMMM(l.date)}\n${l.chapters} ${l.chapters === 1 ? 'chapter' : 'chapters'}"></i>`)}</div>${LG.map((l, i) => [l, i]).reverse().map(([l, i]) => html`<div class="mh-lrow"><span class="mh-ld">${fmt.dMMM(l.date)}</span><span class="mh-lt">read <b>${l.chapters} chapters</b> · ch ${cum[i][0]} → ${cum[i][1]}</span></div>`)}${LG.length ? none : html`<div class="mh-lab">nothing logged yet</div>`}<div class="mh-lab mh-addhint">to add a session, use ☾ Log chapters at the top</div></div>`;
   const arcs = (m.arcs || []);
   const MOOD = { loved: 'loved it', cried: 'cried', obsessed: 'obsessed', slow: 'slow', meh: 'meh' };
   return note({

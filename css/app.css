@@ -872,3 +872,11 @@ body.vault-enchanted .v-qp:hover { color: #fff; background: var(--acc); }
 body.vault-enchanted .v-tbox > span { color: color-mix(in srgb, var(--acc) 55%, #555); }
 .v-tbox > .v-in::-webkit-inner-spin-button, .v-tbox > .v-in::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .v-tbox > .v-in { -moz-appearance: textfield; appearance: textfield; }
+/* manhwa tooltips: the same three-line box as the rest of the app */
+html body .manhwa :is(.mh-days, .mh-spark) i::after {
+  white-space: pre-line !important; text-align: center; line-height: 1.55; width: max-content; max-width: 260px;
+  padding: 8px 14px !important; border-radius: 10px !important; font: 400 13.5px var(--f-serif) !important; letter-spacing: .02em;
+  color: var(--ink) !important; background: color-mix(in srgb, var(--wd-s3, var(--acc)) 16%, #120a24) !important;
+  border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent); box-shadow: 0 12px 26px -10px rgba(0,0,0,.8) !important;
+}
+body.vault-enchanted .manhwa :is(.mh-days, .mh-spark) i::after { color: #3a2230 !important; background: #fff !important; }

@@ -1,11 +1,11 @@
 // The pop-up forms: add / edit a book, log a reading session, a quote, a manhwa,
 // an author's details, a series. No HTML or code for anyone to type.
-import { h, uid, todayISO, toast, uniq } from './util.js?v=202611301749';
-import { lib, commit, saveCover, deleteCover, book as getBook } from './store.js?v=202611301749';
-import { plain } from './parts.js?v=202611301749';
-import { moodList, DNF_WHY } from './extras.js?v=202611301749';
-import { STATUSES, allTags, allFormats, allAuthors } from './stats.js?v=202611301749';
-import { modal, field, textIn, area, chips, starPick, tagInput, coverPick, confirmBox, suggest } from './ui.js?v=202611301749';
+import { h, uid, todayISO, toast, uniq } from './util.js?v=202611301809';
+import { lib, commit, saveCover, deleteCover, book as getBook } from './store.js?v=202611301809';
+import { plain } from './parts.js?v=202611301809';
+import { moodList, DNF_WHY } from './extras.js?v=202611301809';
+import { STATUSES, allTags, allFormats, allAuthors } from './stats.js?v=202611301809';
+import { modal, field, textIn, area, chips, starPick, tagInput, coverPick, confirmBox, suggest } from './ui.js?v=202611301809';
 
 export const BDK = [['plot', 'Plot'], ['characters', 'Characters'], ['writing', 'Writing'], ['world', 'World'], ['ending', 'Ending']];
 const STATUS_OPTS = STATUSES.map(([k, l, g]) => [k, `${g} ${l}`]);
@@ -41,6 +41,7 @@ export function bookForm(existing, preset = {}) {
       summary: area(b.summary, 'What it\'s about'),
       review: area(b.review, 'What you thought'),
       flType: chips([['', 'Work it out from the format'], ['sub', 'Subscription'], ['sequel', 'Sub sequel'], ['general', 'Special edition']], b.flType || ''),
+      flBox: textIn(b.flBox || '', 'Young Adult, Adult…', 'text', { list: 'v-flbox-dl' }),
       bd: BDK.map(([k]) => starPick(b.breakdown?.[k] || 0, 'stars')),
       moods: chips(uniq([...moodList(), ...(b.moods || [])]).map((m) => [m, m]), b.moods || [], true, 3),
       dnfWhy: chips(DNF_WHY.map((m) => [m, m]), b.dnfWhy || ''),
@@ -103,7 +104,7 @@ export function bookForm(existing, preset = {}) {
       field('', f.fave),
       field('Genres', f.genres), field('Tropes', f.tropes), field('Moods (up to 3)', f.moods, 'How the book made you feel'),
       h('details', { class: 'v-more' }, h('summary', null, 'More details'),
-        field('Format', f.formats), field('Fairyloot ribbon', f.flType, 'Only matters when a format says Fairyloot'), field('Tagline', f.tagline),
+        field('Format', f.formats), field('Fairyloot ribbon', f.flType, 'Only matters when a format says Fairyloot'), field('Fairyloot box', f.flBox, 'Which subscription box it came in. Shows on the format pill'), h('datalist', { id: 'v-flbox-dl' }, uniq(['Adult', 'Young Adult', ...lib().books.map((x) => x.flBox)]).map((x) => h('option', { value: x }))), field('Tagline', f.tagline),
         h('div', { class: 'v-grid2' }, field('Age', f.age), field('POV', f.pov)),
         field('Summary', f.summary), field('Your review', f.review),
         field('Earlier reads (re-reads)', readsBox)),
@@ -137,7 +138,7 @@ export function bookForm(existing, preset = {}) {
         rating: f.rating.get(), spice: f.spice.get(), fave: f.fave.get().length > 0,
         genres: f.genres.get(), tropes: f.tropes.get(), formats: f.formats.get(), cover: f.cover.get(),
         tagline: f.tagline.value.trim(), age: f.age.value.trim(), pov: f.pov.value.trim(),
-        summary: f.summary.value, review: f.review.value, editions: eds.filter((x) => x.sale || x.delivery), flType: f.flType.get(), breakdown: Object.fromEntries(BDK.map(([k], i) => [k, f.bd[i].get()])),
+        summary: f.summary.value, review: f.review.value, editions: eds.filter((x) => x.sale || x.delivery), flType: f.flType.get(), flBox: f.flBox.value.trim(), breakdown: Object.fromEntries(BDK.map(([k], i) => [k, f.bd[i].get()])),
         moods: f.moods.get().slice(0, 3), dnfWhy: st === 'dnf' ? f.dnfWhy.get() : (b.dnfWhy || ''), dnfPage: st === 'dnf' && f.dnfPage.value !== '' ? Number(f.dnfPage.value) : (st === 'dnf' ? null : b.dnfPage ?? null),
       });
       if (existing && existing.cover?.driveId && existing.cover.driveId !== b.cover?.driveId) deleteCover(existing.cover);

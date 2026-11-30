@@ -1,9 +1,9 @@
 // A book's page (cssclasses: nightshade): the same HTML as your book page template.
-import { html, join, none, img, hasPic, trusted } from '../html.js?v=202611301749';
-import { note, B, L } from '../note.js?v=202611301749';
-import { lib, book as getBook } from '../store.js?v=202611301749';
-import { R, fmt, MONTHS, parse } from '../rows.js?v=202611301749';
-import { md, pl } from '../parts.js?v=202611301749';
+import { html, join, none, img, hasPic, trusted } from '../html.js?v=202611301809';
+import { note, B, L } from '../note.js?v=202611301809';
+import { lib, book as getBook } from '../store.js?v=202611301809';
+import { R, fmt, MONTHS, parse } from '../rows.js?v=202611301809';
+import { md, pl } from '../parts.js?v=202611301809';
 
 const rCls = (n) => String(Math.round((Number(n) || 0) * 2) / 2).replace('.', '');
 const brs = (s) => join(String(s || '').split(/\n\s*\n|\/\//).map((p) => p.trim()).filter(Boolean).map((p) => md(p)), html`<br>\n`);
@@ -14,7 +14,7 @@ const field = (k, v) => html`<span class="dataview inline-field"><span class="da
 // how a format shows: Fairyloot (Non-Subscription) → Fairyloot · Special Edition
 function fmtPill(f, x) {
   if (/fairyloot/i.test(f)) {
-    const kind = x.flSeq ? 'Sub Sequel' : x.flSe ? 'Special Edition' : 'Subscription';
+    const kind = x.flSeq ? (x.flBox ? `Sub Sequel · ${x.flBox}` : 'Sub Sequel') : x.flSe ? 'Special Edition' : x.flBox || 'Subscription';
     return html`<a class="internal-link bc-fmt" href="#/bindings/${f}">Fairyloot<small>${kind}</small></a>`;
   }
   return html`<a class="internal-link bc-fmt" href="#/bindings/${f}">${f}</a>`;

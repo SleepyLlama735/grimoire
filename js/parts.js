@@ -1,7 +1,7 @@
 // Pieces several pages share, written the same way your queries write them.
-import { html, join, none, img, hasPic } from './html.js?v=202611301749';
-import { L } from './note.js?v=202611301749';
-import { R, fmt, lc, authorInfo, inlineMd, hm, todayISO } from './rows.js?v=202611301749';
+import { html, join, none, img, hasPic } from './html.js?v=202611301809';
+import { L } from './note.js?v=202611301809';
+import { R, fmt, lc, authorInfo, inlineMd, hm, todayISO } from './rows.js?v=202611301809';
 
 export const stars = (rt, cls = 'bs-stars') => html`<span class="${cls}" data-s="--r:${rt * 20}%"></span>`;
 export const flames = (sp, cls = 'bs-flames') => html`<span class="${cls}" data-s="--s:${sp * 20}%"></span>`;
@@ -35,8 +35,8 @@ export function ribs(x, { status = true, cls = 'bs-rib', wrap = 'bs-ribs', upc =
     status && x.st === 'reading' ? html`<span class="${cls} reading" data-tip="Reading">☾</span>` : none,
     x.fv ? html`<span class="${cls} fave" data-tip="Favourite">♡</span>` : none,
     x.rr ? html`<span class="${cls} rr" data-tip="Re-Read">↻</span>` : none,
-    x.flSub ? html`<span class="${cls} fl" data-tip="Fairyloot Subscription"></span>` : none,
-    x.flSeq ? html`<span class="${cls} fl seq" data-tip="Fairyloot Sub Sequel"></span>` : none,
+    x.flSub ? html`<span class="${cls} fl" data-tip="Fairyloot ${x.flBox ? x.flBox + ' box' : 'Subscription'}"></span>` : none,
+    x.flSeq ? html`<span class="${cls} fl seq" data-tip="Fairyloot Sub Sequel${x.flBox ? ' · ' + x.flBox : ''}"></span>` : none,
     x.flSe ? html`<span class="${cls} fl se" data-tip="Fairyloot Special Edition"></span>` : none,
     status && x.st === 'dnf' ? html`<span class="${cls} dnf" data-tip="Did Not Finish">✘</span>` : none,
     status && x.st === 'tbr' ? html`<span class="${cls} tbr" data-tip="To Be Read">✧</span>` : none,

@@ -1,10 +1,10 @@
 // Hall of Hearts: book boyfriends and girlfriends, ranked.
 // Your number one sits on the throne; everyone else is the court, staggered so nothing leaves gaps.
-import { html, none, img, hasPic } from '../html.js?v=202611301749';
-import { note, B, L } from '../note.js?v=202611301749';
-import { lib, book as getBook } from '../store.js?v=202611301749';
-import { md, auLinks } from '../parts.js?v=202611301749';
-import { search } from '../uistate.js?v=202611301749';
+import { html, none, img, hasPic } from '../html.js?v=202611301809';
+import { note, B, L } from '../note.js?v=202611301809';
+import { lib, book as getBook } from '../store.js?v=202611301809';
+import { md, auLinks } from '../parts.js?v=202611301809';
+import { search } from '../uistate.js?v=202611301809';
 
 export const SCORES = [['red', '⚑', 'Red flag score', 10], ['obs', '♥', 'Obsession level', 10], ['vil', '†', 'Villain rating', 10], ['spice', '🔥', 'Spice level', 5]];
 const SORTS = [['', 'My ranking'], ['red', 'Red flags'], ['obs', 'Obsession'], ['vil', 'Villainy'], ['spice', 'Spice'], ['bf', 'Boyfriends'], ['gf', 'Girlfriends']];
