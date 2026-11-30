@@ -1,12 +1,12 @@
 // Settings: your Style Settings choices (vault theme, light theme + palette, backdrop,
 // classic plum), the dashboard name, goals, the sale bell, versions and leaving.
-import { h, toast } from '../util.js?v=202611302122';
-import { html } from '../html.js?v=202611302122';
-import { note, B } from '../note.js?v=202611302122';
-import { lib, commit, isDemo, listVersions, restoreVersion, signOut, wipeAll, remembered, setKeep, mirrorToDrive, mirrorInfo, allowMirror, driveStorage } from '../store.js?v=202611302122';
-import { field, textIn, btn, confirmBox, chips } from '../ui.js?v=202611302122';
-import { THEMES, PALETTES } from '../themes.js?v=202611302122';
-import { subsForm } from '../forms2.js?v=202611302122';
+import { h, toast } from '../util.js?v=202611302135';
+import { html } from '../html.js?v=202611302135';
+import { note, B } from '../note.js?v=202611302135';
+import { lib, commit, isDemo, listVersions, restoreVersion, signOut, wipeAll, remembered, setKeep, mirrorToDrive, mirrorInfo, allowMirror, driveStorage } from '../store.js?v=202611302135';
+import { field, textIn, btn, confirmBox, chips } from '../ui.js?v=202611302135';
+import { THEMES, PALETTES } from '../themes.js?v=202611302135';
+import { subsForm } from '../forms2.js?v=202611302135';
 
 const box = (title, ...kids) => h('section', { class: 'v-set' }, h('div', { class: 'v-ct' }, title), ...kids);
 

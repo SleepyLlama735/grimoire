@@ -1,6 +1,6 @@
 // What each of your Dataview queries works out from a book's properties,
 // worked out once here so every page reads the same values.
-import { lib } from './store.js?v=202611302122';
+import { lib } from './store.js?v=202611302135';
 
 // ---------------------------------------------------------------- dates
 export const pad = (n, w = 2) => String(n).padStart(w, '0');
@@ -39,6 +39,9 @@ export const lc = (s) => String(s ?? '').toLowerCase();
 
 // ---------------------------------------------------------------- books
 export const books = () => lib().books;
+// reading sessions for a book you can't remember: they count in every stat, but there's no book page
+export const LOOSE_ID = '__loose';
+export const looseBook = () => ({ id: LOOSE_ID, title: 'A book I can\'t remember', authors: [], genres: [], tropes: [], formats: [], reads: [], status: 'loose', log: lib().looseLog || [] });
 export const shelfBooks = () => books().filter((b) => b.status !== 'trash');
 
 let memo = new WeakMap();
@@ -81,7 +84,7 @@ export const clearMemo = () => { memo = new WeakMap(); };
 // all reading-log entries, with the book they belong to
 export function allLogs(filter) {
   const out = [];
-  for (const b of books()) for (const l of b.log || []) if (l.date && (!filter || filter(l))) out.push({ ...l, book: b, name: b.title || 'Untitled', pages: Number(l.pages) || 0, mins: Number(l.minutes) || 0 });
+  for (const b of [...books(), looseBook()]) for (const l of b.log || []) if (l.date && (!filter || filter(l))) out.push({ ...l, book: b, name: b.title || 'Untitled', pages: Number(l.pages) || 0, mins: Number(l.minutes) || 0 });
   return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
 

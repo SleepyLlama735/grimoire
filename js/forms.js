@@ -1,11 +1,12 @@
 // The pop-up forms: add / edit a book, log a reading session, a quote, a manhwa,
 // an author's details, a series. No HTML or code for anyone to type.
-import { h, uid, todayISO, toast, uniq } from './util.js?v=202611302122';
-import { lib, commit, saveCover, deleteCover, book as getBook } from './store.js?v=202611302122';
-import { plain } from './parts.js?v=202611302122';
-import { moodList, DNF_WHY } from './extras.js?v=202611302122';
-import { STATUSES, allTags, allFormats, allAuthors } from './stats.js?v=202611302122';
-import { modal, field, textIn, area, chips, starPick, tagInput, coverPick, confirmBox, suggest } from './ui.js?v=202611302122';
+import { h, uid, todayISO, toast, uniq } from './util.js?v=202611302135';
+import { lib, commit, saveCover, deleteCover, book as getBook } from './store.js?v=202611302135';
+import { plain } from './parts.js?v=202611302135';
+import { fmt, LOOSE_ID } from './rows.js?v=202611302135';
+import { moodList, DNF_WHY } from './extras.js?v=202611302135';
+import { STATUSES, allTags, allFormats, allAuthors } from './stats.js?v=202611302135';
+import { modal, field, textIn, area, chips, starPick, tagInput, coverPick, confirmBox, suggest } from './ui.js?v=202611302135';
 
 export const BDK = [['plot', 'Plot'], ['characters', 'Characters'], ['writing', 'Writing'], ['world', 'World'], ['ending', 'Ending']];
 const STATUS_OPTS = STATUSES.map(([k, l, g]) => [k, `${g} ${l}`]);
@@ -152,7 +153,7 @@ export function bookForm(existing, preset = {}) {
 }
 
 // ---------------------------------------------------------------- a reading session
-export function pickBook(title, onPick, filter = (b) => b.status === 'reading', groupLabel = 'Reading now') {
+export function pickBook(title, onPick, filter = (b) => b.status === 'reading', groupLabel = 'Reading now', extra = null) {
   const all = lib().books.filter((b) => b.status !== 'trash');
   const list = all.filter(filter).sort((a, b) => a.title.localeCompare(b.title));
   modal(title, (close) => {
@@ -175,7 +176,8 @@ export function pickBook(title, onPick, filter = (b) => b.status === 'reading', 
       const t = inp.value.trim().toLowerCase(); if (!t) return null;
       return byLabel.get(t) || all.find((b) => b.title.toLowerCase() === t)?.id || all.find((b) => label(b).toLowerCase().includes(t))?.id || null;
     };
-    const form = h('form', { class: 'v-form', novalidate: true }, quick, field(quick ? 'Or find another book' : 'Which book?', inp), err,
+    const mystery = extra ? h('div', { class: 'v-row v-center' }, h('button', { type: 'button', class: 'v-qp v-qp-ghost', onclick: () => go(extra.id) }, extra.label)) : null;
+    const form = h('form', { class: 'v-form', novalidate: true }, quick, field(quick ? 'Or find another book' : 'Which book?', inp), err, mystery,
       h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Next ☾')));
     form.addEventListener('submit', (e) => { e.preventDefault(); const id = find(); if (id) go(id); else if (!inp.value.trim() && list.length === 1) go(list[0].id); else err.hidden = false; });
     return form;
@@ -191,7 +193,8 @@ function timeIn(total = 0) {
 }
 
 export function logForm(id) {
-  if (!id) return pickBook('Log a reading session', (bid) => logForm(bid));
+  if (!id) return pickBook('Log a reading session', (bid) => logForm(bid), undefined, undefined, { id: LOOSE_ID, label: '✦ A book I can\'t remember' });
+  if (id === LOOSE_ID) return looseForm();
   const b = getBook(id); if (!b) return;
   modal('Log a reading session', (close) => {
     const date = textIn(todayISO(), '', 'date');
@@ -455,4 +458,33 @@ export function pickQuote(bookId) {
     draw(); setTimeout(() => find.focus(), 50);
     return h('div', { class: 'v-form' }, find, count, list);
   }, { wide: true });
+}
+
+// sessions where you can't remember the book: they count in your stats; move one to its book any time
+export function looseForm() {
+  modal('A book I can\'t remember', (close) => {
+    const L = lib(); L.looseLog = L.looseLog || [];
+    const date = textIn(todayISO(), '', 'date');
+    const pages = textIn('', 'How many pages', 'number', { min: 0, inputmode: 'numeric' });
+    const mins = timeIn(0);
+    const list = h('div', { class: 'v-loose' });
+    const draw = () => list.replaceChildren(...(L.looseLog.length ? [h('span', { class: 'v-lb' }, 'Mystery sessions so far')] : []),
+      ...L.looseLog.slice().sort((a, b) => (a.date < b.date ? 1 : -1)).map((l) => h('div', { class: 'v-row v-looserow' },
+        h('span', {}, `${fmt.dMMMy(l.date)} · ${l.pages || 0} pages${l.minutes ? ' · ' + (l.minutes >= 60 ? `${Math.floor(l.minutes / 60)}h ${l.minutes % 60}m` : l.minutes + 'm') : ''}`),
+        h('button', { type: 'button', class: 'v-link', onclick: () => { close(); pickBook('Which book was it?', (bid) => { const b = getBook(bid); (b.log = b.log || []).push({ date: l.date, pages: l.pages, minutes: l.minutes }); b.log.sort((x, y) => (x.date < y.date ? -1 : 1)); L.looseLog = L.looseLog.filter((x) => x !== l); commit(); toast(`Moved to ${b.title} ☾`); }, () => false); } }, 'It was…'),
+        h('button', { type: 'button', class: 'v-link', onclick: () => { L.looseLog = L.looseLog.filter((x) => x !== l); commit(); draw(); } }, 'Remove'))));
+    draw();
+    const form = h('form', { class: 'v-form', novalidate: true },
+      h('p', { class: 'v-p small' }, 'For days you know you read but not what. They count in your streaks, calendar and totals. If you remember later, press “It was…” to move one to its book.'),
+      field('Date', date), field('Pages read', pages), field('Time read (optional)', mins.el),
+      h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Add it ☾')), list);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const p = Number(pages.value) || 0, m = mins.get();
+      if (!p && !m) return err(form, 'Add the pages or the time you read.');
+      L.looseLog.push({ date: date.value || todayISO(), pages: p, minutes: m });
+      commit(); pages.value = ''; mins.el.querySelectorAll('input').forEach((i) => { i.value = ''; }); draw(); toast('Added ☾ Add another, or close when you\'re done.');
+    });
+    return form;
+  });
 }

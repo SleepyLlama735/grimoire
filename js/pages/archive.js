@@ -1,19 +1,20 @@
 // The Archive: the list of years (archive hub) and each year's grimoire (witch-archive),
 // worked out from your books the way your yearly archive notes show them.
-import { html, join, none, img, hasPic } from '../html.js?v=202611302122';
-import { note, B, L } from '../note.js?v=202611302122';
-import { lib } from '../store.js?v=202611302122';
-import { R, books, allLogs, todayISO, parse, iso, dayMs, MONTHS, MON, WD, WDL, wdIdx, daysInYear, uniq, by, sum, avg, r1, num, lc, authorInfo, fmt } from '../rows.js?v=202611302122';
-import { tipLines } from '../rows.js?v=202611302122';
-import { aLink, auLinks } from '../parts.js?v=202611302122';
-import { heatCells } from './dashboard.js?v=202611302122';
-import { moodColour, DNF_WHY } from '../extras.js?v=202611302122';
-import { book as getBook } from '../store.js?v=202611302122';
-import { seriesBooks, seriesState } from './series.js?v=202611302122';
+import { html, join, none, img, hasPic } from '../html.js?v=202611302135';
+import { note, B, L } from '../note.js?v=202611302135';
+import { lib } from '../store.js?v=202611302135';
+import { R, books, allLogs, todayISO, parse, iso, dayMs, MONTHS, MON, WD, WDL, wdIdx, daysInYear, uniq, by, sum, avg, r1, num, lc, authorInfo, fmt } from '../rows.js?v=202611302135';
+import { tipLines } from '../rows.js?v=202611302135';
+import { aLink, auLinks } from '../parts.js?v=202611302135';
+import { heatCells } from './dashboard.js?v=202611302135';
+import { moodColour, DNF_WHY } from '../extras.js?v=202611302135';
+import { book as getBook } from '../store.js?v=202611302135';
+import { seriesBooks, seriesState } from './series.js?v=202611302135';
 
 const hmS = (m) => { m = Math.round(m || 0); return `${Math.floor(m / 60)}h ${m % 60}m`; };
 export function archiveYears() {
   const ys = new Set();
+  for (const l of lib().looseLog || []) if (l.date) ys.add(l.date.slice(0, 4));
   for (const b of books()) { for (const r of b.reads || []) { if (r.start) ys.add(r.start.slice(0, 4)); if (r.end) ys.add(r.end.slice(0, 4)); } for (const l of b.log || []) if (l.date) ys.add(l.date.slice(0, 4)); }
   ys.add(String(new Date().getFullYear()));
   return [...ys].sort().reverse();

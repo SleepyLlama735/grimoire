@@ -1,17 +1,17 @@
 // Which page each address shows.
-import { dashboard } from './pages/dashboard.js?v=202611302122';
-import { shelfPage } from './pages/shelf.js?v=202611302122';
-import { bookPage } from './pages/book.js?v=202611302122';
-import { authorsPage, authorPage } from './pages/people.js?v=202611302122';
-import { tagDash, tagPage } from './pages/tags.js?v=202611302122';
-import { seriesDash, seriesPage } from './pages/series.js?v=202611302122';
-import { upcomingPage } from './pages/upcoming.js?v=202611302122';
-import { archiveHub, archivePage } from './pages/archive.js?v=202611302122';
-import { quoteDash, quoteVault } from './pages/quotes.js?v=202611302122';
-import { manhwaDash, manhwaShelf, manhwaPage } from './pages/manhwa.js?v=202611302122';
-import { settingsPage } from './pages/settings.js?v=202611302122';
-import { crowningPage } from './pages/crowning.js?v=202611302122';
-import { heartsPage } from './pages/hearts.js?v=202611302122';
+import { dashboard } from './pages/dashboard.js?v=202611302135';
+import { shelfPage } from './pages/shelf.js?v=202611302135';
+import { bookPage } from './pages/book.js?v=202611302135';
+import { authorsPage, authorPage } from './pages/people.js?v=202611302135';
+import { tagDash, tagPage } from './pages/tags.js?v=202611302135';
+import { seriesDash, seriesPage } from './pages/series.js?v=202611302135';
+import { upcomingPage } from './pages/upcoming.js?v=202611302135';
+import { archiveHub, archivePage } from './pages/archive.js?v=202611302135';
+import { quoteDash, quoteVault } from './pages/quotes.js?v=202611302135';
+import { manhwaDash, manhwaShelf, manhwaPage } from './pages/manhwa.js?v=202611302135';
+import { settingsPage } from './pages/settings.js?v=202611302135';
+import { crowningPage } from './pages/crowning.js?v=202611302135';
+import { heartsPage } from './pages/hearts.js?v=202611302135';
 
 export function route() {
   const [p, a] = location.hash.replace(/^#\/?/, '').split('/').map((x) => decodeURIComponent(x || ''));

@@ -1,7 +1,7 @@
 // Tap a picture on a series page, book page or mood board to see it big.
 // ‹ › (or arrow keys / swiping) move between the pictures in the same section.
-import { h } from './util.js?v=202611302122';
-import { act } from './actions.js?v=202611302122';
+import { h } from './util.js?v=202611302135';
+import { act } from './actions.js?v=202611302135';
 
 const ZONE = '.nightshade, .hh-pic';
 const GROUP = '.hh-pic, .wd-board, .el-div, .el-p, .el-pre, .el-table, .markdown-preview-sizer';

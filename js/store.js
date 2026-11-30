@@ -7,8 +7,8 @@
 // Every save first keeps the previous version (up to 30 of them) in the same
 // hidden folder, so nothing is ever lost and any earlier version can be restored.
 
-import { CLIENT_ID } from './config.js?v=202611302122';
-import { uid, todayISO } from './util.js?v=202611302122';
+import { CLIENT_ID } from './config.js?v=202611302135';
+import { uid, todayISO } from './util.js?v=202611302135';
 
 const SCOPE_APP = 'https://www.googleapis.com/auth/drive.appdata';
 const SCOPE_FILE = 'https://www.googleapis.com/auth/drive.file';   // only files this app makes: the visible copy in a "Grimoire" folder
@@ -177,7 +177,7 @@ function migrate(d) {
   const b = blank();
   const lib = { ...b, ...(d || {}) };
   lib.settings = { ...b.settings, ...(lib.settings || {}) };
-  for (const k of ['books', 'quotes', 'manhwa', 'hearts']) if (!Array.isArray(lib[k])) lib[k] = [];
+  for (const k of ['books', 'quotes', 'manhwa', 'hearts', 'looseLog']) if (!Array.isArray(lib[k])) lib[k] = [];
   for (const k of ['authors', 'series', 'crowning']) if (!lib[k] || typeof lib[k] !== 'object') lib[k] = {};
   return lib;
 }

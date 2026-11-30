@@ -1,6 +1,6 @@
 // Everything your Dataview queries used to work out, done straight from the library.
-import { lib } from './store.js?v=202611302122';
-import { daysBetween, yearOf, avg, sum, uniq, parse, todayISO, iso } from './util.js?v=202611302122';
+import { lib } from './store.js?v=202611302135';
+import { daysBetween, yearOf, avg, sum, uniq, parse, todayISO, iso } from './util.js?v=202611302135';
 
 export const STATUSES = [
   ['reading', 'Reading', '☾'], ['finished', 'Finished', '✓'], ['paused', 'Paused', '‖'],
@@ -37,7 +37,7 @@ export function yearsWithData() {
 
 export function logEntries(year) {
   const out = [];
-  for (const b of books()) for (const l of b.log || []) if (!year || yearOf(l.date) === year) out.push({ ...l, book: b });
+  for (const b of [...books(), { title: 'A book I can\'t remember', authors: [], log: lib().looseLog || [] }]) for (const l of b.log || []) if (!year || yearOf(l.date) === year) out.push({ ...l, book: b });
   return out.sort((a, b) => (a.date < b.date ? -1 : 1));
 }
 export function pagesByDay(year) {

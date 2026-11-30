@@ -4691,3 +4691,26 @@ body.vault-crimson:not(.vault-enchanted) .gt-donut .gt-d4 { stroke: #7a6ad8; } b
 body.vault-burgundy:not(.vault-enchanted) .gt-donut .gt-d4 { stroke: #5fc8d8; } body.vault-burgundy:not(.vault-enchanted) .gt-row i.gt-d4 { background: #5fc8d8; }
 body.vault-bloodmoon:not(.vault-enchanted) .gt-donut .gt-d4 { stroke: #f08ab8; } body.vault-bloodmoon:not(.vault-enchanted) .gt-row i.gt-d4 { background: #f08ab8; }
 body.vault-raven:not(.vault-enchanted) .gt-donut .gt-d4 { stroke: #7fa0f0; } body.vault-raven:not(.vault-enchanted) .gt-row i.gt-d4 { background: #7fa0f0; }
+
+/* Aurora borealis, smoother scrolling: the page-wide lights are soft gradients on their own layer,
+   with no blur filter or colour blending (those made the browser repaint the whole page on every
+   scroll, so sections smeared and jumped). Same colours and drift. */
+body.vault-borealis .v-aurora { contain: strict; will-change: transform; transform: translateZ(0); }
+body.vault-borealis .v-aurora i { filter: none !important; mix-blend-mode: normal !important; opacity: .55 !important; }
+body.vault-borealis .v-aurora i:nth-child(1) { background: radial-gradient(closest-side, rgba(47,245,160,.55), rgba(63,224,200,.25) 55%, transparent) !important; }
+body.vault-borealis .v-aurora i:nth-child(2) { background: radial-gradient(closest-side, rgba(76,195,255,.45), rgba(138,140,255,.2) 55%, transparent) !important; }
+body.vault-borealis .v-aurora i:nth-child(3) { background: radial-gradient(closest-side, rgba(196,125,255,.38), rgba(240,122,214,.16) 55%, transparent) !important; }
+body.vault-borealis .wd-aur i { mix-blend-mode: normal !important; }
+/* Aurora borealis, steadier still: the page itself is solid (like every other theme) with the
+   northern lights painted across the top of it, so nothing see-through sits under the scrolling page.
+   The drifting lights stay inside the oracle card. */
+body.vault-borealis .v-aurora { display: none !important; }
+html body.vault-borealis .markdown-preview-view {
+  background-color: #08171a !important;
+  background-image:
+    radial-gradient(60% 260px at 18% 0, rgba(47,245,160,.20), transparent 70%),
+    radial-gradient(50% 240px at 78% 30px, rgba(76,195,255,.16), transparent 70%),
+    radial-gradient(40% 200px at 50% 80px, rgba(196,125,255,.12), transparent 70%) !important;
+  background-repeat: no-repeat !important;
+  background-attachment: local !important;
+}

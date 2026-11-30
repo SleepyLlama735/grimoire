@@ -921,3 +921,8 @@ html body details.q-comment::details-content { display: none !important; }
 html body details.q-comment.qd-on > summary { filter: brightness(1.15); }
 .qd-float.below::after { background: color-mix(in srgb, var(--acc) 18%, #1a0f2e); }
 body.vault-enchanted .qd-float.below::after { background: #fff; }
+/* "a book I can't remember" */
+.v-qp.v-qp-ghost { border-style: dashed; margin-top: 4px; }
+.v-loose { margin-top: 14px; display: grid; gap: 6px; }
+.v-looserow { justify-content: space-between; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; background: color-mix(in srgb, var(--acc) 8%, transparent); font: 13.5px var(--f-serif); }
+.v-looserow > span { flex: 1; }
