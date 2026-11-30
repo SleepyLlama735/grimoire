@@ -909,3 +909,15 @@ html body li.qd-cmt::before { pointer-events: auto !important; cursor: pointer; 
 .v-drivest { text-align: center; }
 .v-drivebar { display: block; height: 6px; margin: 8px auto 0; max-width: 360px; border-radius: 99px; background: color-mix(in srgb, var(--acc) 15%, transparent); overflow: hidden; }
 .v-drivebar > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--acc), var(--acc-hi)); }
+/* smooth scrolling: the scrolling page gets a solid backdrop in its theme colour again (a see-through
+   one made the browser repaint everything behind it while scrolling, so sections smeared and jumped),
+   and the slow glow drifts pause while the page moves */
+html body:not(.vault-enchanted):not(.vault-borealis) .markdown-preview-view { background-color: var(--background-primary) !important; }
+body.v-scrolling :is(.wd-dash, .wd-qmeta, .wd-qtext, .wd-liquid, .v-aurora i, .wd-aur i),
+body.v-scrolling :is(.wd-qmeta)::before { animation-play-state: paused !important; }
+/* book page quotes: the comment never opens inside the card; it floats (see float.js) */
+html body details.q-comment > .q-comment-content, html body details.q-comment[open] > .q-comment-content { display: none !important; }
+html body details.q-comment::details-content { display: none !important; }
+html body details.q-comment.qd-on > summary { filter: brightness(1.15); }
+.qd-float.below::after { background: color-mix(in srgb, var(--acc) 18%, #1a0f2e); }
+body.vault-enchanted .qd-float.below::after { background: #fff; }

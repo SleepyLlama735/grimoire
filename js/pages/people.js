@@ -1,9 +1,9 @@
 // The Author Dash and each author's page (cssclasses: ag-page).
-import { html, join, none, img, hasPic } from '../html.js?v=202611302108';
-import { note, B, L, enc } from '../note.js?v=202611302108';
-import { R, books, authorInfo, authorNames, uniq, by, lc, r1, avg, parse, fmt } from '../rows.js?v=202611302108';
-import { aLink, md, bpop } from '../parts.js?v=202611302108';
-import { search } from '../uistate.js?v=202611302108';
+import { html, join, none, img, hasPic } from '../html.js?v=202611302122';
+import { note, B, L, enc } from '../note.js?v=202611302122';
+import { R, books, authorInfo, authorNames, uniq, by, lc, r1, avg, parse, fmt } from '../rows.js?v=202611302122';
+import { aLink, md, bpop } from '../parts.js?v=202611302122';
+import { search } from '../uistate.js?v=202611302122';
 
 const yearsOf = (x) => x.rgs.flatMap((g) => [g.s, g.e]).filter(Boolean).map((d) => Number(d.slice(0, 4)));
 function authorRows() {

@@ -1,6 +1,6 @@
 // Everything your Dataview queries used to work out, done straight from the library.
-import { lib } from './store.js?v=202611302108';
-import { daysBetween, yearOf, avg, sum, uniq, parse, todayISO, iso } from './util.js?v=202611302108';
+import { lib } from './store.js?v=202611302122';
+import { daysBetween, yearOf, avg, sum, uniq, parse, todayISO, iso } from './util.js?v=202611302122';
 
 export const STATUSES = [
   ['reading', 'Reading', '☾'], ['finished', 'Finished', '✓'], ['paused', 'Paused', '‖'],

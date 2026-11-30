@@ -7,8 +7,8 @@
 // Every save first keeps the previous version (up to 30 of them) in the same
 // hidden folder, so nothing is ever lost and any earlier version can be restored.
 
-import { CLIENT_ID } from './config.js?v=202611302108';
-import { uid, todayISO } from './util.js?v=202611302108';
+import { CLIENT_ID } from './config.js?v=202611302122';
+import { uid, todayISO } from './util.js?v=202611302122';
 
 const SCOPE_APP = 'https://www.googleapis.com/auth/drive.appdata';
 const SCOPE_FILE = 'https://www.googleapis.com/auth/drive.file';   // only files this app makes: the visible copy in a "Grimoire" folder

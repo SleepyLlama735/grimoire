@@ -1,12 +1,12 @@
 // The Quote Vault (qd-vault) and its two dashboards: the Night Sky (qd-page qd-sky)
 // and Sealed Lines (qd-page qd-seals), built like your quote notes.
-import { md } from '../parts.js?v=202611302108';
-import { html, join, none } from '../html.js?v=202611302108';
-import { note, B, L } from '../note.js?v=202611302108';
-import { lib } from '../store.js?v=202611302108';
-import { lc } from '../rows.js?v=202611302108';
-import { search } from '../uistate.js?v=202611302108';
-import { TAGS } from './book.js?v=202611302108';
+import { md } from '../parts.js?v=202611302122';
+import { html, join, none } from '../html.js?v=202611302122';
+import { note, B, L } from '../note.js?v=202611302122';
+import { lib } from '../store.js?v=202611302122';
+import { lc } from '../rows.js?v=202611302122';
+import { search } from '../uistate.js?v=202611302122';
+import { TAGS } from './book.js?v=202611302122';
 
 const ORDER = ['badass', 'cute', 'faves', 'heartbreaking', 'holy-shit', 'lol', 'relateable', 'book-boyfriend', 'yearning', 'devoted', 'possessive', 'tension', 'ominous', 'foreshadowing', 'profound'];
 const bookOf = (q) => (q.bookId ? lib().books.find((b) => b.id === q.bookId) : null);
@@ -41,33 +41,4 @@ export function quoteDash(kind = 'sky') {
   return note({ cls: `qd-page qd-${kind === 'sky' ? 'sky' : 'seals'}`, actions: ACTS, blocks: [B.callout('qd-dash', { content })] });
 }
 
-// comments float above the page rather than inside the card: inside the columns they used to
-// get cut off, land at the top of the next column, or nudge the cards about
-let bubble = null, owner = null;
-const hideBubble = () => { bubble?.remove(); bubble = null; owner = null; };
-function showBubble(li) {
-  if (owner === li) return;
-  hideBubble(); owner = li;
-  bubble = document.createElement('div');
-  bubble.className = 'qd-float';
-  bubble.innerHTML = li.innerHTML;
-  bubble.querySelector('.list-bullet')?.remove();
-  document.body.append(bubble);
-  const r = li.getBoundingClientRect();
-  const pillTop = r.bottom + 14, mid = r.left + r.width / 2;
-  const w = bubble.offsetWidth, hgt = bubble.offsetHeight;
-  const left = Math.max(10, Math.min(innerWidth - w - 10, mid - w / 2));
-  const above = pillTop - hgt - 12;
-  bubble.style.setProperty('left', left + 'px');
-  bubble.style.setProperty('top', (above > 8 ? above : pillTop + 46) + 'px');
-  bubble.style.setProperty('--ax', (mid - left) + 'px');
-  bubble.classList.toggle('below', above <= 8);
-}
-if (!window.__qdFloat) {
-  window.__qdFloat = true;
-  document.addEventListener('pointerover', (e) => { const li = e.target.closest?.('li.qd-cmt'); if (li) showBubble(li); else if (owner && !e.target.closest?.('.qd-float')) hideBubble(); });
-  document.addEventListener('focusin', (e) => { const li = e.target.closest?.('li.qd-cmt'); if (li) showBubble(li); });
-  document.addEventListener('click', (e) => { const li = e.target.closest?.('li.qd-cmt'); if (li) { e.stopPropagation(); showBubble(li); } }, true);
-  addEventListener('scroll', hideBubble, true);
-  addEventListener('hashchange', hideBubble);
-}
+import '../float.js?v=202611302122';   // quote comments float above the page

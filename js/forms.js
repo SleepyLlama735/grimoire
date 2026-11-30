@@ -1,11 +1,11 @@
 // The pop-up forms: add / edit a book, log a reading session, a quote, a manhwa,
 // an author's details, a series. No HTML or code for anyone to type.
-import { h, uid, todayISO, toast, uniq } from './util.js?v=202611302108';
-import { lib, commit, saveCover, deleteCover, book as getBook } from './store.js?v=202611302108';
-import { plain } from './parts.js?v=202611302108';
-import { moodList, DNF_WHY } from './extras.js?v=202611302108';
-import { STATUSES, allTags, allFormats, allAuthors } from './stats.js?v=202611302108';
-import { modal, field, textIn, area, chips, starPick, tagInput, coverPick, confirmBox, suggest } from './ui.js?v=202611302108';
+import { h, uid, todayISO, toast, uniq } from './util.js?v=202611302122';
+import { lib, commit, saveCover, deleteCover, book as getBook } from './store.js?v=202611302122';
+import { plain } from './parts.js?v=202611302122';
+import { moodList, DNF_WHY } from './extras.js?v=202611302122';
+import { STATUSES, allTags, allFormats, allAuthors } from './stats.js?v=202611302122';
+import { modal, field, textIn, area, chips, starPick, tagInput, coverPick, confirmBox, suggest } from './ui.js?v=202611302122';
 
 export const BDK = [['plot', 'Plot'], ['characters', 'Characters'], ['writing', 'Writing'], ['world', 'World'], ['ending', 'Ending']];
 const STATUS_OPTS = STATUSES.map(([k, l, g]) => [k, `${g} ${l}`]);
