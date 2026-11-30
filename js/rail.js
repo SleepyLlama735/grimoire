@@ -1,8 +1,8 @@
 // The side rail: a thin column of moons down the left edge. Names show on hover;
 // Pages, Edit and Add open little menus beside it.
-import { h } from './util.js?v=202611301635';
-import { railState, CONTENTS_LIST } from './note.js?v=202611301635';
-import { act } from './actions.js?v=202611301635';
+import { h } from './util.js?v=202611301713';
+import { railState, CONTENTS_LIST } from './note.js?v=202611301713';
+import { act } from './actions.js?v=202611301713';
 
 const ADD = [['A book', 'add-book'], ['A reading session', 'add-log'], ['A quote', 'add-quote'], ['A book boyfriend or girlfriend', 'add-heart'], ['A manhwa', 'add-manhwa']];
 const here = () => location.hash.replace(/^#\/?/, '').split('/')[0];

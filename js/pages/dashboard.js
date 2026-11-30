@@ -1,9 +1,9 @@
 // The dashboard (cssclasses: witch-dash): the same eight queries as your Dashboard note.
-import { html, join, none, img, hasPic } from '../html.js?v=202611301635';
-import { note, B, L } from '../note.js?v=202611301635';
-import { lib } from '../store.js?v=202611301635';
-import { R, books, allLogs, todayISO, iso, parse, dayMs, fmt, MONTHS, MON, WD, wdIdx, dayOfYear, daysInYear, hmShort, uniq, sum, lc, roman, by } from '../rows.js?v=202611301635';
-import { ribs, bpop, stars, flames, aLink, authorFave, md, auLinks as auL } from '../parts.js?v=202611301635';
+import { html, join, none, img, hasPic } from '../html.js?v=202611301713';
+import { note, B, L } from '../note.js?v=202611301713';
+import { lib } from '../store.js?v=202611301713';
+import { R, books, allLogs, todayISO, iso, parse, dayMs, fmt, MONTHS, MON, WD, wdIdx, dayOfYear, daysInYear, hmShort, uniq, sum, lc, roman, by } from '../rows.js?v=202611301713';
+import { ribs, bpop, stars, flames, aLink, authorFave, md, auLinks as auL } from '../parts.js?v=202611301713';
 
 export const INDEX = [
   ['Bookshelf', '#/shelf'], ['Bindings', '#/bindings'], ['Manhwa', '#/manhwa'], ['Upcoming', '#/upcoming'],
@@ -102,7 +102,7 @@ function oracle(now) {
     const parts = String(q.text).split(/\n\s*\n|\/\//).map((s) => s.trim()).filter(Boolean);
     return html`<details class="wd-dq" name="wd-oracle"${n === 0 ? html` open` : none}><summary class="wd-refresh">↻ Draw another card</summary><div class="wd-qtext">${parts.map((p) => html`<span class="wd-qp">${md(p)}</span>`)}</div><div class="wd-qmeta">— ${who ? auL([who]) : none}${bookName ? html` · ${b ? html`<a class="wd-qlink internal-link" href="${L.book(b)}">${bookName}</a>` : bookName}` : none}</div></details>`;
   });
-  return B.list([html`<div class="wd-oracle-js wd-deck"><div class="wd-ct">The oracle speaks</div>${cards.length ? cards : html`<div class="wd-qtext"><span class="wd-qp">Add quotes to Homepage Quotes ✦</span></div>`}</div>`]);
+  return B.list([html`<div class="wd-oracle-js wd-deck"><div class="wd-aur" aria-hidden="true"><i></i><i></i><i></i></div><div class="wd-ct">The oracle speaks</div>${cards.length ? cards : html`<div class="wd-qtext"><span class="wd-qp">Add quotes to Homepage Quotes ✦</span></div>`}</div>`]);
 }
 
 // ---------------------------------------------------------------- shared: the year's reading days

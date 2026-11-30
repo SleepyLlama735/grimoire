@@ -1,11 +1,11 @@
 // The Series Dash (bs-page) and each series' page (nightshade), as your notes write them.
-import { html, join, none, img, hasPic } from '../html.js?v=202611301635';
-import { note, B, L, enc } from '../note.js?v=202611301635';
-import { lib } from '../store.js?v=202611301635';
-import { R, books, uniq, by, lc, r1, avg, roman, seriesInfo } from '../rows.js?v=202611301635';
-import { stars, flames, aLink, md, pl, plain, auLinks } from '../parts.js?v=202611301635';
-import { search } from '../uistate.js?v=202611301635';
-import { searchCallout } from './shelf.js?v=202611301635';
+import { html, join, none, img, hasPic } from '../html.js?v=202611301713';
+import { note, B, L, enc } from '../note.js?v=202611301713';
+import { lib } from '../store.js?v=202611301713';
+import { R, books, uniq, by, lc, r1, avg, roman, seriesInfo } from '../rows.js?v=202611301713';
+import { stars, flames, aLink, md, pl, plain, auLinks } from '../parts.js?v=202611301713';
+import { search } from '../uistate.js?v=202611301713';
+import { searchCallout } from './shelf.js?v=202611301713';
 
 const brs = (s) => join(String(s || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => md(p)), html`<br><br>`);
 const cnt = (sn) => { const m = /^\s*(\d+)\s*[-–]\s*(\d+)\s*$/.exec(sn || ''); return m ? Number(m[2]) - Number(m[1]) + 1 : 1; };
@@ -51,7 +51,7 @@ export function seriesDash() {
   };
   const card = (r) => {
     const chipC = r.tyL === 'Standalones' && r.st !== 'reading' ? 'complete' : r.st;
-    return html`<div class="gt-ser st-${r.st}${r.hit ? '' : ' nm'}">${r.tyL ? html`<span class="gt-tab t-${lc(r.tyL)}">${r.tyL}</span>` : none}<span class="gt-stack">${r.rs.slice(0, 3).map((x) => (hasPic(x.cover) ? img(x.cover, `class="gt-scv${x.st === 'finished' ? '' : x.st === 'reading' ? ' rd' : ' u'}" alt=""`) : html`<span class="gt-scv bs-nocover${x.st === 'finished' ? '' : x.st === 'reading' ? ' rd' : ' u'}">✦</span>`))}</span><span class="gt-si"><span class="gt-sh">${r.hasPage ? aLink(L.series(r.name), r.name, 'gt-sn') : html`<span class="gt-sn gt-nopage">${r.name}</span>`}${r.label ? html`<span class="gt-chip ${chipC}" data-tip="${r.tip}">${r.label}</span>` : none}</span><span class="gt-sa">${join(r.au.map((a) => aLink(L.author(a), a, 'gt-al')), html` &amp; `)}</span><span class="gt-sr">${r.avg > 0 ? stars(Math.round(r.avg * 2) / 2) : html`<span class="gt-nr">Not rated yet</span>`}${r.spa > 0 ? flames(Math.round(r.spa)) : none}</span><span class="gt-sp"><span class="bs-prog"><i data-s="width:${Math.round(Math.min(100, (r.done / Math.max(r.total, 1)) * 100))}%"></i></span><b>${r.done}/${r.total}</b></span></span>${r.hasPage ? none : html`<details class="gt-pop" name="gt-pop"><summary aria-hidden="true"></summary><div class="gt-popc"><div class="gt-ph">${r.name}</div><div class="gt-ps"><span class="gt-psl">${auLinks(r.au)}</span><span class="gt-psl">${r.done} of ${r.total} read${r.tyL ? ` · ${r.tyL}` : ''}${r.label ? html`<span class="gt-chip ${chipC}">${r.label}</span>` : none}</span></div><div class="gt-books${r.rs.length > 5 ? ' gt-many' : ''}">${r.rs.map((x) => ph(r, x))}</div><div class="gt-pfoot">tap outside to close</div></div></details>`}</div>`;
+    return html`<div class="gt-ser st-${r.st}${r.hit ? '' : ' nm'}">${r.tyL ? html`<span class="gt-tab t-${lc(r.tyL)}">${r.tyL}</span>` : none}<span class="gt-stack">${r.rs.slice(0, 3).map((x) => (hasPic(x.cover) ? img(x.cover, `class="gt-scv${x.st === 'finished' ? '' : x.st === 'reading' ? ' rd' : ' u'}" alt=""`) : html`<span class="gt-scv bs-nocover${x.st === 'finished' ? '' : x.st === 'reading' ? ' rd' : ' u'}">✦</span>`))}</span><span class="gt-si"><span class="gt-sh"><span class="gt-sn">${r.name}</span>${r.label ? html`<span class="gt-chip ${chipC}" data-tip="${r.tip}">${r.label}</span>` : none}</span><span class="gt-sa">${join(r.au.map((a) => aLink(L.author(a), a, 'gt-al')), html` &amp; `)}</span><span class="gt-sr">${r.avg > 0 ? stars(Math.round(r.avg * 2) / 2) : html`<span class="gt-nr">Not rated yet</span>`}${r.spa > 0 ? flames(Math.round(r.spa)) : none}</span><span class="gt-sp"><span class="bs-prog"><i data-s="width:${Math.round(Math.min(100, (r.done / Math.max(r.total, 1)) * 100))}%"></i></span><b>${r.done}/${r.total}</b></span></span>${html`<details class="gt-pop" name="gt-pop"><summary aria-hidden="true"></summary><div class="gt-popc"><div class="gt-ph">${r.name}</div><div class="gt-ps"><span class="gt-psl">${auLinks(r.au)}</span><span class="gt-psl">${r.done} of ${r.total} read${r.tyL ? ` · ${r.tyL}` : ''}${r.label ? html`<span class="gt-chip ${chipC}">${r.label}</span>` : none}</span></div><div class="gt-books${r.rs.length > 5 ? ' gt-many' : ''}">${r.rs.map((x) => ph(r, x))}</div><div class="gt-pfoot">tap outside to close</div></div></details>`}</div>`;
   };
   const SR = rows.filter((r) => r.tyL !== 'Standalones'), SA = rows.filter((r) => r.tyL === 'Standalones');
   const avgAll = SR.map((r) => r.avg).filter((v) => v > 0);

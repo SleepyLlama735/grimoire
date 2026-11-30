@@ -1,0 +1,116 @@
+// Kindred tomes: books on your own shelf that share the most with a chosen one.
+// The tarot pop-up (from the book page button or the card seal) and the finder on the bookshelf.
+import { books, R } from './rows.js?v=202611301713';
+import { book as getBook } from './store.js?v=202611301713';
+import { h } from './util.js?v=202611301713';
+import { img, hasPic, toFragment } from './html.js?v=202611301713';
+import { search, rerender } from './uistate.js?v=202611301713';
+
+const SRC = { tbr: (x) => x.st === 'tbr', up: (x) => x.st === 'upcoming', read: (x) => ['finished', 'reading', 'dnf'].includes(x.st) };
+export const SRC_LABEL = { tbr: 'TBR', up: 'Upcoming', read: 'Read' };
+const lc = (s) => String(s || '').toLowerCase();
+
+// every ingredient a book has: genres, tropes, moods, author, and its spice band
+export function ingredients(x) {
+  const out = [
+    ...x.gs.map((g) => ({ k: 'g:' + lc(g), l: g, kind: 'g', w: 2 })),
+    ...x.ts.map((t) => ({ k: 't:' + lc(t), l: t, kind: 't', w: 3 })),
+    ...(x.moods || []).map((m) => ({ k: 'm:' + lc(m), l: m, kind: 'm', w: 1.5 })),
+    ...x.aus.map((a) => ({ k: 'a:' + lc(a), l: a, kind: 'a', w: 2 })),
+  ];
+  if (x.spc > 0) out.push({ k: 's:' + Math.min(5, Math.round(x.spc)), l: `Spice ${Math.min(5, Math.round(x.spc))}`, kind: 's', w: 1 });
+  return out;
+}
+const keysOf = (x) => new Set(ingredients(x).map((i) => i.k));
+const sameSeries = (a, b) => a.se && b.se && lc(a.se) === lc(b.se);
+
+// the closest matches: TBR and upcoming first, read books only to fill the spread
+export function kindred(id, n = 3) {
+  const src = R(getBook(id)); const mine = ingredients(src);
+  const all = books().map(R).filter((x) => x.id !== id && x.st !== 'trash' && !sameSeries(x, src));
+  const score = (x) => { const ks = keysOf(x); const shared = mine.filter((i) => ks.has(i.k)); return { x, shared, s: shared.reduce((t, i) => t + i.w, 0) }; };
+  const scored = all.map(score).filter((r) => r.s >= 3).sort((a, b) => b.s - a.s || b.x.rt - a.x.rt);
+  const fresh = scored.filter((r) => SRC.tbr(r.x) || SRC.up(r.x));
+  const pick = fresh.slice(0, n);
+  if (pick.length < n) pick.push(...scored.filter((r) => SRC.read(r.x)).slice(0, n - pick.length));
+  return { src, pick: pick.sort((a, b) => b.s - a.s) };
+}
+
+const kindName = (x) => (SRC.tbr(x) ? 'TBR' : SRC.up(x) ? 'Upcoming' : 'Read');
+const why = (shared) => {
+  const t = shared.filter((i) => i.kind === 't').length;
+  if (t >= 2) return `${shared.length} shared`;
+  const a = shared.find((i) => i.kind === 'a');
+  return a && shared.length <= 2 ? 'Same author' : `${shared.length} shared`;
+};
+
+// ---------------------------------------------------------------- the tarot pop-up
+export function kindredPop(id) {
+  if (!getBook(id)) return;
+  import('./ui.js?v=202611301713').then(({ modal }) => {
+    const { src, pick } = kindred(id);
+    modal(`The cards for ${src.name}`, (close) => {
+      const go = (hash) => { close(); location.hash = hash; };
+      if (!pick.length) {
+        return h('div', { class: 'kt-body' }, h('p', { class: 'kt-none' }, 'No kindred tomes on your shelf yet. Add a few more genres or tropes to this book and its cards will appear.'));
+      }
+      const cards = pick.map((r, i) => h('button', { type: 'button', class: `kt-card k${i + 1}${pick.length === 1 ? ' solo' : ''}`, onclick: () => go('#/book/' + encodeURIComponent(r.x.id)), title: r.shared.map((s) => s.l).join(' · ') },
+        h('span', { class: 'kt-kind' }, kindName(r.x)),
+        hasPic(r.x.cover) ? h('span', { class: 'kt-cvw' }, toFragment(img(r.x.cover, 'class="kt-cv" alt=""'))) : h('span', { class: 'kt-cv kt-nocv', 'aria-hidden': 'true' }, '✦'),
+        h('span', { class: 'kt-t' }, r.x.name),
+        h('span', { class: 'kt-a' }, r.x.aus.join(' & ')),
+        h('span', { class: 'kt-why' }, why(r.shared))));
+      const shared = new Map();
+      pick.forEach((r) => r.shared.forEach((s) => { if (s.kind !== 'a' && s.kind !== 's') shared.set(s.k, s); }));
+      const pills = [...shared.values()].sort((a, b) => (a.kind === 'g' ? 0 : 1) - (b.kind === 'g' ? 0 : 1)).slice(0, 6)
+        .map((s) => h('span', { class: 'kt-pill ' + s.kind }, s.l));
+      return h('div', { class: 'kt-body' },
+        h('div', { class: 'kt-spread' }, cards),
+        pills.length ? h('div', { class: 'kt-pills' }, pills) : null,
+        h('button', { type: 'button', class: 'kt-brew', onclick: () => { startFinder(id); go('#/shelf'); } }, '☾ Brew more like this on the shelf ✦'));
+    }, { wide: true, icon: '✦' });
+  });
+}
+
+// ---------------------------------------------------------------- the finder on the bookshelf
+// search.kin = { from, keep: [keys], src: [tbr, up, read], open }
+export function startFinder(id) {
+  const x = R(getBook(id));
+  const ing = ingredients(x);
+  // start with the genre and trope the closest cards share most, so the shelf isn't empty
+  const { pick } = kindred(id, 6); const tally = new Map();
+  pick.forEach((r) => r.shared.forEach((i) => tally.set(i.k, (tally.get(i.k) || 0) + 1)));
+  const best = (kind) => ing.filter((i) => i.kind === kind).sort((a, b) => (tally.get(b.k) || 0) - (tally.get(a.k) || 0))[0];
+  const keep = [best('g'), best('t')].filter(Boolean).map((i) => i.k);
+  search.kin = { from: id, keep, src: ['tbr', 'up'], open: true };
+  // nothing new to read that fits? bring read books in too
+  const t = finderState().test;
+  if (!books().map(R).some((y) => t(y) !== 'out')) search.kin.src.push('read');
+}
+export function kinAct(a) {
+  const k = search.kin || (search.kin = { from: null, keep: [], src: ['tbr', 'up'], open: true });
+  const [what, val] = a;
+  if (what === 'fold') k.open = !k.open;
+  else if (what === 'clear') search.kin = { from: null, keep: [], src: ['tbr', 'up'], open: true };
+  else if (what === 'src') k.src = k.src.includes(val) ? k.src.filter((s) => s !== val) : [...k.src, val];
+  else if (what === 'keep') k.keep = k.keep.includes(val) ? k.keep.filter((s) => s !== val) : [...k.keep, val];
+  else if (what === 'from') {
+    return import('./forms.js?v=202611301713').then(({ pickBook }) => pickBook('Start from which book?', (id) => { startFinder(id); rerender(); }));
+  }
+  rerender();
+}
+// how a shelf card sits in the finder: 'hit' (has everything kept), 'near' (all but one) or 'out'
+export function finderState() {
+  const k = search.kin;
+  if (!k || !k.from || !getBook(k.from)) return null;
+  const src = R(getBook(k.from));
+  const keep = k.keep;
+  const okSrc = (x) => k.src.some((s) => SRC[s](x));
+  const test = (x) => {
+    if (x.id === k.from || !okSrc(x)) return 'out';
+    if (!keep.length) return 'hit';
+    const ks = keysOf(x); const have = keep.filter((q) => ks.has(q)).length;
+    return have === keep.length ? 'hit' : have === keep.length - 1 && keep.length > 1 ? 'near' : 'out';
+  };
+  return { k, src, ing: ingredients(src), test };
+}

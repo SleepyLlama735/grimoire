@@ -1,7 +1,7 @@
 // Pieces several pages share, written the same way your queries write them.
-import { html, join, none, img, hasPic } from './html.js?v=202611301635';
-import { L } from './note.js?v=202611301635';
-import { R, fmt, lc, authorInfo, inlineMd, hm, todayISO } from './rows.js?v=202611301635';
+import { html, join, none, img, hasPic } from './html.js?v=202611301713';
+import { L } from './note.js?v=202611301713';
+import { R, fmt, lc, authorInfo, inlineMd, hm, todayISO } from './rows.js?v=202611301713';
 
 export const stars = (rt, cls = 'bs-stars') => html`<span class="${cls}" data-s="--r:${rt * 20}%"></span>`;
 export const flames = (sp, cls = 'bs-flames') => html`<span class="${cls}" data-s="--s:${sp * 20}%"></span>`;
@@ -78,7 +78,7 @@ export function shelfCard(x, { ty, fmtClass = '', search = null, withPop = true 
   const pg = x.tp > 0 ? html`<span class="bs-pg"><b>Pages</b>${x.tp}</span>` : none;
   const tags = html`<span class="bs-tags">${x.gs[0] ? html`<a class="internal-link bs-tag g" href="${L.genre(x.gs[0])}">${x.gs[0]}</a>` : none}${x.ts.slice(0, 2).map((t) => html`<a class="internal-link bs-tag" href="${L.trope(t)}">${t}</a>`)}</span>`;
   const mt = search == null ? true : search(x);
-  return html`<div class="bs-card st-${x.st}${x.fv ? ' fv' : ''}${x.rr ? ' rr' : ''} ${oCls}${mt ? '' : ' nm'} rb${rb} ${fmtClass}">${ribs(x)}<div class="bs-flip"><div class="bs-face bs-front">${cov}</div><div class="bs-face bs-back"><span class="bs-bt">${tl}</span>${byline}<span class="bs-rule"></span>${rate}${badge}${when}${pg}${tags}${withPop ? bpop(x) : none}<a class="internal-link bs-open" href="${L.book(x.b)}">Open ✦</a></div></div><span class="bs-plaque">${tl}</span></div>`;
+  return html`<div class="bs-card st-${x.st}${x.fv ? ' fv' : ''}${x.rr ? ' rr' : ''} ${oCls}${mt ? '' : ' nm'} rb${rb} ${fmtClass}">${ribs(x)}<div class="bs-flip"><div class="bs-face bs-front">${cov}</div><div class="bs-face bs-back"><span class="bs-kin" data-act="kin:${x.id}" role="button" tabindex="0" data-tip="Kindred tomes" aria-label="Kindred tomes">⁂</span><span class="bs-bt">${tl}</span>${byline}<span class="bs-rule"></span>${rate}${badge}${when}${pg}${tags}${withPop ? bpop(x) : none}<a class="internal-link bs-open" href="${L.book(x.b)}">Open ✦</a></div></div><span class="bs-plaque">${tl}</span></div>`;
 }
 
 // words that match: every word typed has to appear in title, authors, series, genres or tropes

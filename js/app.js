@@ -1,16 +1,16 @@
-import { h, toast } from './util.js?v=202611301635';
-import { state, onChange, signIn, startDemo, hasUnsaved, isDemo, lib, commit, remembered, resume } from './store.js?v=202611301635';
-import { CLIENT_ID } from './config.js?v=202611301635';
-import { mount } from './html.js?v=202611301635';
-import { clearMemo } from './rows.js?v=202611301635';
-import { route } from './routes.js?v=202611301635';
-import { THEMES, PALETTES } from './themes.js?v=202611301635';
-import { act } from './actions.js?v=202611301635';
-import { drawRail } from './rail.js?v=202611301635';
-import { initZoom } from './zoom.js?v=202611301635';
-import { railState } from './note.js?v=202611301635';
-import { shutBell } from './pages/dashboard.js?v=202611301635';
-import { search, setRender } from './uistate.js?v=202611301635';
+import { h, toast } from './util.js?v=202611301713';
+import { state, onChange, signIn, startDemo, hasUnsaved, isDemo, lib, commit, remembered, resume } from './store.js?v=202611301713';
+import { CLIENT_ID } from './config.js?v=202611301713';
+import { mount } from './html.js?v=202611301713';
+import { clearMemo } from './rows.js?v=202611301713';
+import { route } from './routes.js?v=202611301713';
+import { THEMES, PALETTES } from './themes.js?v=202611301713';
+import { act } from './actions.js?v=202611301713';
+import { drawRail } from './rail.js?v=202611301713';
+import { initZoom } from './zoom.js?v=202611301713';
+import { railState } from './note.js?v=202611301713';
+import { shutBell } from './pages/dashboard.js?v=202611301713';
+import { search, setRender } from './uistate.js?v=202611301713';
 
 const view = document.getElementById('view');
 const saveNote = document.getElementById('v-save');
@@ -138,11 +138,13 @@ onChange((kind) => {
   if (kind === 'lib') render();
   else if (kind === 'status') { if (state.status === 'loading') view.replaceChildren(h('div', { class: 'v-gate' }, h('div', { class: 'v-loading' }, '☾ opening your grimoire…'))); else showSave(); }
 });
+// every fresh load (or refresh) opens on the homepage
+if (location.hash && location.hash !== '#/') history.replaceState(null, '', location.pathname + location.search + '#/');
 window.addEventListener('hashchange', () => { lastHash = null; render(); });
 window.addEventListener('beforeunload', (e) => { if (hasUnsaved()) { e.preventDefault(); e.returnValue = ''; } });
 
 if (new URLSearchParams(location.search).has('demo')) {
-  import('./demo.js?v=202611301635').then((m) => { startDemo(m.demoLibrary()); toast('This is the demo: have a look around. Nothing is kept.'); });
+  import('./demo.js?v=202611301713').then((m) => { startDemo(m.demoLibrary()); toast('This is the demo: have a look around. Nothing is kept.'); });
 } else if (remembered()) {
   // this device remembers you: open straight away if the sign-in pass is still good
   resume().then((ok) => { if (!ok) gate(); });
