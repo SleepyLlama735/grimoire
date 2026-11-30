@@ -672,3 +672,14 @@ html body.vault-enchanted .bs-tag.g:hover, html body.vault-enchanted .bs-tag.g.i
   color: #6e1233 !important; background: color-mix(in srgb, var(--vault-paccent, #c2185b) 26%, white) !important; }
 html body.vault-enchanted .bs-tag:not(.g):hover, html body.vault-enchanted .bs-tag.internal-link:not(.g):hover, html body.vault-enchanted .wd-fb .wd-ftags a:not(.g):hover {
   color: #4b1d72 !important; background: #e3d2f5 !important; }
+
+/* buttons take the theme's own colours (no fixed wine-to-violet) */
+.v-go { background: linear-gradient(135deg, color-mix(in srgb, var(--acc) 55%, #000), color-mix(in srgb, var(--acc) 70%, rgb(var(--lav)))) !important;
+  box-shadow: 0 6px 20px -6px color-mix(in srgb, var(--acc) 70%, transparent), inset 0 1px 0 rgba(255,255,255,.22) !important; color: #fff !important; }
+.v-go:hover { border-color: var(--acc) !important; }
+.v-fmtb, .v-chip { font-family: var(--f-serif, Georgia, serif); }
+
+/* The Rhythm has nine tiles: VII to IX pick up colours 1 to 3 again (they had none, so no icon or glow showed) */
+.wd-stat:nth-child(7) { --a: var(--wd-s1); --b: var(--wd-s2); }
+.wd-stat:nth-child(8) { --a: var(--wd-s2); --b: var(--wd-s3); }
+.wd-stat:nth-child(9) { --a: var(--wd-s3); --b: var(--wd-s4); }

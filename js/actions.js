@@ -1,19 +1,19 @@
 // What the app's own buttons do (add, edit, log, settings…).
-import { lib, commit, book as getBook } from './store.js';
-import { toast } from './util.js';
-import { bookForm, logForm, editLogForm, quoteForm, manhwaForm, chapterForm, arcForm, goalForm, authorForm, seriesForm, pictureForm, pickBook, pickQuote } from './forms.js';
-import { recapForm, charForm, loreForm, denForm, seriesQuoteForm, editionForm, subsForm, toggleSkip, heartForm } from './forms2.js';
-import { search } from './uistate.js';
-import { monthBooks } from './pages/crowning.js';
-import { shutBell } from './pages/dashboard.js';
-import { rerender } from './uistate.js';
+import { lib, commit, book as getBook } from './store.js?v=202611301635';
+import { toast } from './util.js?v=202611301635';
+import { bookForm, logForm, editLogForm, quoteForm, manhwaForm, chapterForm, arcForm, goalForm, authorForm, seriesForm, pictureForm, pickBook, pickQuote } from './forms.js?v=202611301635';
+import { recapForm, charForm, loreForm, denForm, seriesQuoteForm, editionForm, subsForm, toggleSkip, heartForm } from './forms2.js?v=202611301635';
+import { search } from './uistate.js?v=202611301635';
+import { monthBooks } from './pages/crowning.js?v=202611301635';
+import { shutBell } from './pages/dashboard.js?v=202611301635';
+import { rerender } from './uistate.js?v=202611301635';
 
 const idx = (v) => (v === '' || v == null ? null : Number(v));
 function pickManhwa(then) {
   const m = lib().manhwa;
   if (!m.length) return toast('Add a manhwa first ✦');
   if (m.length === 1) return then(m[0]);
-  import('./ui.js').then(({ modal, field }) => import('./util.js').then(({ h }) => modal('Which series?', (close) => {
+  import('./ui.js?v=202611301635').then(({ modal, field }) => import('./util.js?v=202611301635').then(({ h }) => modal('Which series?', (close) => {
     const sel = h('select', { class: 'v-in' }, m.slice().sort((a, b) => (a.title || '').localeCompare(b.title || '')).map((x) => h('option', { value: x.id }, x.title)));
     const form = h('form', { class: 'v-form', novalidate: true }, field('Series', sel), h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Next ☾')));
     form.addEventListener('submit', (e) => { e.preventDefault(); close(); then(m.find((x) => x.id === sel.value)); });

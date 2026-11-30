@@ -1,5 +1,5 @@
 // Moods and DNF reasons: the lists you pick from (moods can be changed in Settings)
-import { lib } from './store.js';
+import { lib } from './store.js?v=202611301635';
 
 export const DEFAULT_MOODS = ['Feral', 'Gutted', 'Cosy', 'Swoony', 'Unhinged', 'Hopeful', 'Angry', 'Comforted', 'Obsessed', 'Haunted', 'Giddy', 'Healed'];
 export const DNF_WHY = ['Too slow', 'The ick', 'The writing', 'Wrong time', 'Not for me', 'Too dark', 'Bored', 'Lost the thread'];

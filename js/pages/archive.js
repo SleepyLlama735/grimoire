@@ -1,14 +1,14 @@
 // The Archive: the list of years (archive hub) and each year's grimoire (witch-archive),
 // worked out from your books the way your yearly archive notes show them.
-import { html, join, none, img, hasPic } from '../html.js';
-import { note, B, L } from '../note.js';
-import { lib } from '../store.js';
-import { R, books, allLogs, todayISO, parse, iso, dayMs, MONTHS, MON, WD, WDL, wdIdx, daysInYear, uniq, by, sum, avg, r1, num, lc, authorInfo, fmt } from '../rows.js';
-import { aLink, auLinks } from '../parts.js';
-import { heatCells } from './dashboard.js';
-import { moodColour, DNF_WHY } from '../extras.js';
-import { book as getBook } from '../store.js';
-import { seriesBooks, seriesState } from './series.js';
+import { html, join, none, img, hasPic } from '../html.js?v=202611301635';
+import { note, B, L } from '../note.js?v=202611301635';
+import { lib } from '../store.js?v=202611301635';
+import { R, books, allLogs, todayISO, parse, iso, dayMs, MONTHS, MON, WD, WDL, wdIdx, daysInYear, uniq, by, sum, avg, r1, num, lc, authorInfo, fmt } from '../rows.js?v=202611301635';
+import { aLink, auLinks } from '../parts.js?v=202611301635';
+import { heatCells } from './dashboard.js?v=202611301635';
+import { moodColour, DNF_WHY } from '../extras.js?v=202611301635';
+import { book as getBook } from '../store.js?v=202611301635';
+import { seriesBooks, seriesState } from './series.js?v=202611301635';
 
 const hmS = (m) => { m = Math.round(m || 0); return `${Math.floor(m / 60)}h ${m % 60}m`; };
 export function archiveYears() {

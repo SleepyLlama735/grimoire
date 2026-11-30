@@ -1,7 +1,7 @@
 // Pieces shared by every page: covers, ribbons, flip cards, pop-ups, form fields.
-import { h, s, stars, flames, safeImg, nice, clamp, uniq, toast } from './util.js';
-import { coverURL } from './store.js';
-import { isReread, lastRead, progress } from './stats.js';
+import { h, s, stars, flames, safeImg, nice, clamp, uniq, toast } from './util.js?v=202611301635';
+import { coverURL } from './store.js?v=202611301635';
+import { isReread, lastRead, progress } from './stats.js?v=202611301635';
 
 // ---------------------------------------------------------------- covers
 export function cover(c, cls = 'bs-cover', glyph = '✦') {

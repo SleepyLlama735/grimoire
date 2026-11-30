@@ -1,12 +1,12 @@
 // Settings: your Style Settings choices (vault theme, light theme + palette, backdrop,
 // classic plum), the dashboard name, goals, the sale bell, versions and leaving.
-import { h, toast } from '../util.js';
-import { html } from '../html.js';
-import { note, B } from '../note.js';
-import { lib, commit, isDemo, listVersions, restoreVersion, signOut, wipeAll, remembered, setKeep } from '../store.js';
-import { field, textIn, btn, confirmBox, chips } from '../ui.js';
-import { THEMES, PALETTES } from '../themes.js';
-import { subsForm } from '../forms2.js';
+import { h, toast } from '../util.js?v=202611301635';
+import { html } from '../html.js?v=202611301635';
+import { note, B } from '../note.js?v=202611301635';
+import { lib, commit, isDemo, listVersions, restoreVersion, signOut, wipeAll, remembered, setKeep } from '../store.js?v=202611301635';
+import { field, textIn, btn, confirmBox, chips } from '../ui.js?v=202611301635';
+import { THEMES, PALETTES } from '../themes.js?v=202611301635';
+import { subsForm } from '../forms2.js?v=202611301635';
 
 const box = (title, ...kids) => h('section', { class: 'v-set' }, h('div', { class: 'v-ct' }, title), ...kids);
 
