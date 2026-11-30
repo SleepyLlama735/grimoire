@@ -3,7 +3,7 @@
 import { html, none, img, hasPic } from '../html.js';
 import { note, B, L } from '../note.js';
 import { lib, book as getBook } from '../store.js';
-import { md } from '../parts.js';
+import { md, auLinks } from '../parts.js';
 import { search } from '../uistate.js';
 
 export const SCORES = [['red', '⚑', 'Red flag score', 10], ['obs', '♥', 'Obsession level', 10], ['vil', '†', 'Villain rating', 10], ['spice', '🔥', 'Spice level', 5]];
@@ -12,7 +12,7 @@ export const hearts = () => (lib().hearts ||= []);
 
 function card(p, rank, throne = false) {
   const b = p.bookId ? getBook(p.bookId) : null;
-  const bookName = b ? b.title : p.book || '', author = b ? (b.authors || []).join(' & ') : p.author || '';
+  const bookName = b ? b.title : p.book || '', authors = b ? (b.authors || []) : p.author ? [p.author] : [];
   const pics = (p.pics || []).filter(hasPic);
   const quote = String(p.quote || '').split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
   const long = String(p.quote || '').length > 230;
@@ -21,7 +21,7 @@ function card(p, rank, throne = false) {
     <div class="hh-pic">${pics.length ? pics.map((c, i) => img(c, `class="hh-img${i === 0 ? ' on' : ''}" alt="${p.name}"`)) : html`<span class="hh-none">✦</span>`}
       <span class="hh-seal">${rank}</span><a href="#" class="hh-edit" data-act="edit-heart:${p.id}">✎ edit</a>
       ${pics.length > 1 ? html`<button type="button" class="hh-nav l" data-hhnav="-1" aria-label="Previous picture">‹</button><button type="button" class="hh-nav r" data-hhnav="1" aria-label="Next picture">›</button><div class="hh-dots">${pics.map((_, i) => html`<i class="${i === 0 ? 'on' : ''}"></i>`)}</div>` : none}</div>
-    <div class="hh-body"><div><div class="hh-name">${p.name}</div>${bookName ? (b ? html`<a class="internal-link hh-bk" href="${L.book(b.id)}">${bookName}</a>` : html`<div class="hh-bk">${bookName}</div>`) : none}${author ? html`<div class="hh-au">${author}</div>` : none}</div>
+    <div class="hh-body"><div><div class="hh-name">${p.name}</div>${bookName ? (b ? html`<a class="internal-link hh-bk" href="${L.book(b.id)}">${bookName}</a>` : html`<div class="hh-bk">${bookName}</div>`) : none}${authors.length ? html`<div class="hh-au">${auLinks(authors)}</div>` : none}</div>
       ${p.desc ? html`<div class="hh-p">${md(p.desc)}</div>` : none}
       <div class="hh-scores">${SCORES.map(([k, g, l, mx]) => { const v = Number(p.scores?.[k]) || 0; return html`<div class="hh-sc"><div><em>${g}</em>${l}</div><b>${v}/${mx}</b><span><i data-s="width:${Math.round((v / mx) * 100)}%"></i></span></div>`; })}</div>
       ${(p.tags || []).length ? html`<div class="hh-tags">${p.tags.map((t) => html`<span>${t}</span>`)}</div>` : none}

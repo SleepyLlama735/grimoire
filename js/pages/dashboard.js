@@ -3,7 +3,7 @@ import { html, join, none, img, hasPic } from '../html.js';
 import { note, B, L } from '../note.js';
 import { lib } from '../store.js';
 import { R, books, allLogs, todayISO, iso, parse, dayMs, fmt, MONTHS, MON, WD, wdIdx, dayOfYear, daysInYear, hmShort, uniq, sum, lc, roman, by } from '../rows.js';
-import { ribs, bpop, stars, flames, aLink, authorFave, md } from '../parts.js';
+import { ribs, bpop, stars, flames, aLink, authorFave, md, auLinks as auL } from '../parts.js';
 
 export const INDEX = [
   ['Bookshelf', '#/shelf'], ['Bindings', '#/bindings'], ['Manhwa', '#/manhwa'], ['Upcoming', '#/upcoming'],
@@ -51,7 +51,7 @@ function bell(tdy) {
     const fav = x.aus.some(authorFave);
     const cv = e.cover || x.cover;
     const ty = lc(e.type);
-    return html`<div class="wd-bell-bk"><a class="internal-link wd-bell-cv" href="${L.book(x.b)}">${hasPic(cv) ? img(cv) : html`<i class="wd-bell-nocv">✦</i>`}${fav ? html`<span class="wd-seal">♡</span>` : none}</a><div class="wd-bell-in"><a class="internal-link wd-bell-t" href="${L.book(x.b)}">${x.name}</a><div class="wd-bell-au">${x.aus.join(' & ')}${fav ? html` <i>♡</i>` : none}</div><span class="wd-bell-chip ${sc}">${e.shop || 'Fairyloot'}${ty.includes('sequel') ? ' · Sub sequel' : ty.includes('general') ? ' · General sale' : ''}</span></div><div class="wd-bell-cd"><b>${dd <= 0 ? '✦' : dd}</b><small>${dd <= 0 ? 'today' : dd === 1 ? 'day' : 'days'}</small><span>${fmt.cccdLLL(k).replace(/^(\w+) (\d+) (\w+)$/, '$1 $2 $3')}${hm ? ` · ${hm}` : ''}</span></div></div>`;
+    return html`<div class="wd-bell-bk"><a class="internal-link wd-bell-cv" href="${L.book(x.b)}">${hasPic(cv) ? img(cv) : html`<i class="wd-bell-nocv">✦</i>`}${fav ? html`<span class="wd-seal">♡</span>` : none}</a><div class="wd-bell-in"><a class="internal-link wd-bell-t" href="${L.book(x.b)}">${x.name}</a><div class="wd-bell-au">${auL(x.aus)}${fav ? html` <i>♡</i>` : none}</div><span class="wd-bell-chip ${sc}">${e.shop || 'Fairyloot'}${ty.includes('sequel') ? ' · Sub sequel' : ty.includes('general') ? ' · General sale' : ''}</span></div><div class="wd-bell-cd"><b>${dd <= 0 ? '✦' : dd}</b><small>${dd <= 0 ? 'today' : dd === 1 ? 'day' : 'days'}</small><span>${fmt.cccdLLL(k).replace(/^(\w+) (\d+) (\w+)$/, '$1 $2 $3')}${hm ? ` · ${hm}` : ''}</span></div></div>`;
   });
   const h = html`<div class="wd-bellw">${n === 0 ? none : html`<div class="wd-bell"><details class="wd-bell-x"><summary></summary></details><div class="wd-bell-card"><div class="wd-bell-ico">☾</div><div class="wd-ct">The sale bell tolls</div><div class="wd-bell-sub">${n}${n === 1 ? ' sale opens' : ' sales open'} in the next ${win} days</div><div class="wd-bell-list">${items}</div><span class="wd-refresh wd-bell-ok" data-act="bell-ok" role="button" tabindex="0">I'm ready ☾</span></div></div>`}</div>`;
   return B.list([h]);
@@ -100,7 +100,7 @@ function oracle(now) {
     const bookName = b ? b.title : q.book || '';
     const who = q.author || (b ? (b.authors || [])[0] : '') || '';
     const parts = String(q.text).split(/\n\s*\n|\/\//).map((s) => s.trim()).filter(Boolean);
-    return html`<details class="wd-dq" name="wd-oracle"${n === 0 ? html` open` : none}><summary class="wd-refresh">↻ Draw another card</summary><div class="wd-qtext">${parts.map((p) => html`<span class="wd-qp">${md(p)}</span>`)}</div><div class="wd-qmeta">— ${who}${bookName ? html` · ${b ? html`<a class="wd-qlink internal-link" href="${L.book(b)}">${bookName}</a>` : bookName}` : none}</div></details>`;
+    return html`<details class="wd-dq" name="wd-oracle"${n === 0 ? html` open` : none}><summary class="wd-refresh">↻ Draw another card</summary><div class="wd-qtext">${parts.map((p) => html`<span class="wd-qp">${md(p)}</span>`)}</div><div class="wd-qmeta">— ${who ? auL([who]) : none}${bookName ? html` · ${b ? html`<a class="wd-qlink internal-link" href="${L.book(b)}">${bookName}</a>` : bookName}` : none}</div></details>`;
   });
   return B.list([html`<div class="wd-oracle-js wd-deck"><div class="wd-ct">The oracle speaks</div>${cards.length ? cards : html`<div class="wd-qtext"><span class="wd-qp">Add quotes to Homepage Quotes ✦</span></div>`}</div>`]);
 }
@@ -173,7 +173,8 @@ export function heatCells(yr, tdy, { cell = 'wd-h', blank = 'wd-h wd-hb', fut = 
     const r = byDay.get(k);
     const mins = r ? r.dm : 0;
     const lvl = r ? 1 + Math.min(4, Math.floor(mins / 60)) : 0;
-    const bk = r ? uniq(r.es.map(bookOf)).map((n) => { const es = r.es.filter((e) => bookOf(e) === n); const m = sum(es.map((e) => e.mins)); return `${lab} ✦ ${m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`} ✦ ${sum(es.map((e) => e.pages))} pages\n${n}`; }).join('\n\n') : `${lab} ✦ nothing read`;
+    // Sun 8th November / 55 pages ✦ 1h 8m / the book (a blank line between books)
+    const bk = r ? `${lab}\n` + uniq(r.es.map(bookOf)).map((n) => { const es = r.es.filter((e) => bookOf(e) === n); const m = sum(es.map((e) => e.mins)); const pg = sum(es.map((e) => e.pages)); return `${pg} ${pg === 1 ? 'page' : 'pages'}${m ? ` ✦ ${m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`}` : ''}\n${n}`; }).join('\n\n') : `${lab}\nnothing read`;
     cells.push({ k, lvl, tip: bk, fut: k > tdy });
   }
   return { lead, weeks, months, cells, days: byDay.size };

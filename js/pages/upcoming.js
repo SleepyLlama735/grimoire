@@ -4,7 +4,7 @@ import { html, join, none, img, hasPic } from '../html.js';
 import { note, B, L, enc } from '../note.js';
 import { lib } from '../store.js';
 import { R, books, todayISO, parse, dayMs, MONTHS, MON, wdIdx, uniq, by, lc, authorInfo, fmt } from '../rows.js';
-import { aLink } from '../parts.js';
+import { aLink, auLinks } from '../parts.js';
 
 const MS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12, spring: 3, summer: 6, autumn: 9, fall: 9, winter: 12, early: 1, mid: 5, late: 9 };
 const ME = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12, spring: 5, summer: 8, autumn: 11, fall: 11, winter: 2, early: 4, mid: 8, late: 12 };
@@ -31,7 +31,7 @@ function bookEntry(x) {
   const ln = aLink(L.book(x.b), x.name);
   return {
     x, p: x.id, n: x.name, a: x.aus, an, age: x.age, c: x.cover, rk: x.rel, up: x.st === 'upcoming' && !!x.rel, ln,
-    ph: html`<a class="internal-link up-ptt" href="${L.book(x.b)}">${x.name}</a><span class="up-pau">${an} · ${ser}</span>`,
+    ph: html`<a class="internal-link up-ptt" href="${L.book(x.b)}">${x.name}</a><span class="up-pau">${auLinks(x.aus)} · ${ser}</span>`,
     pt: x.tag ? html`<span class="up-ptl">“${x.tag.replace(/\*\*|__/g, '')}”</span>` : none,
     pbot: html`<span class="up-pills">${x.gs.map((g) => html`<a class="internal-link up-pill g" href="${L.genre(g)}">${g}</a>`)}${x.ts.map((t) => html`<a class="internal-link up-pill" href="${L.trope(t)}">${t}</a>`)}</span><span class="up-pf">${x.age ? html`<b>Age</b><span>${x.age}</span>` : none}${x.pov ? html`<b>POV</b><span>${x.pov}</span>` : none}${x.tp > 0 ? html`<b>Pages</b><span>${x.tp}</span>` : none}</span><a class="internal-link up-open" href="${L.book(x.b)}">Open book</a>`,
     spp: html`${x.gs.slice(0, 1).map((g) => html`<span class="up-pill g">${g}</span>`)}${x.ts.slice(0, 2).map((t) => html`<span class="up-pill">${t}</span>`)}`,

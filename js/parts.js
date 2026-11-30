@@ -25,6 +25,8 @@ export const plain = (s) => String(s ?? '').replace(/(\*\*|__|~~|\+\+)(.+?)\1/g,
 export const pl = (s) => html`\n${join(String(s || '').split(/\n\s*\n|\/\//).map((p) => p.trim()).filter(Boolean).map((p) => md(p)), '\n\n')}`;
 export const paras = (s) => String(s || '').split(/\n\s*\n|\/\//).map((p) => p.trim()).filter(Boolean);
 export const aLink = (href, text, cls = '') => html`<a class="internal-link${cls ? ' ' + cls : ''}" href="${href}">${text}</a>`;
+/** author names, each one a link to their page */
+export const auLinks = (names, cls = 'au-link') => join((names || []).filter(Boolean).map((a) => aLink(L.author(a), a, cls)), ' & ');
 export const authorFave = (n) => !!authorInfo(n).fave;
 
 // the ribbons hanging from a card

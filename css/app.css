@@ -612,3 +612,63 @@ a.cr-ch:hover { color: var(--ink) !important; background: color-mix(in srgb, var
   .cr-col:nth-child(6) { order: 5; } .cr-col:nth-child(7) { order: 6; } .cr-col:nth-child(1) { order: 0; } .cr-col:nth-child(2) { order: 1; }
 }
 html body a.wa-cgo, html body a.wa-cgo.internal-link { background: color-mix(in srgb, var(--acc) 80%, #000) !important; padding: 5px 16px !important; border-radius: 999px !important; }
+
+/* ───────── cursor: an arrow unless it's something you can click (then a hand) or type in ───────── */
+body, .app-container, .markdown-preview-view { cursor: default; }
+a[href], button, summary, [data-act], [data-seek], [role="button"], .v-chip, select, label:has(> input[type="checkbox"]), input[type="checkbox"], input[type="range"], input[type="file"], .bc-tipw, .hh-sort a, .v-sugi { cursor: pointer; }
+input:not([type="checkbox"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]), textarea, [contenteditable="true"] { cursor: text; }
+.hh-pic .hh-img, .nightshade :is(.wd-pol, .ns-char, .ns-wiki, .ns-den, .bc-cover, td) img { cursor: zoom-in; }
+
+/* author names are links: they keep the colour around them */
+a.au-link, a.au-link.internal-link { color: inherit !important; text-decoration: none !important; border-bottom: 1px dotted color-mix(in srgb, currentColor 45%, transparent); }
+a.au-link:hover { border-bottom-style: solid; border-bottom-color: currentColor; }
+
+/* ───────── suggestions as you type ───────── */
+.v-field, .v-tagw, .v-row { position: relative; }
+.v-sug { position: absolute; z-index: 40; max-height: 280px; overflow-y: auto; padding: 5px; box-sizing: border-box; border-radius: 12px; text-align: left;
+  background: var(--vp-9, #1c1150); border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent); box-shadow: 0 16px 32px -14px rgba(0,0,0,.75); animation: v-fade .12s ease-out both; }
+.v-sug[hidden] { display: none; }
+body.vault-enchanted .v-sug { background: #fffafc; box-shadow: 0 16px 32px -16px rgba(92,17,82,.4); }
+.v-sugi { padding: 7px 11px; border-radius: 8px; font: 15px var(--f-serif, Georgia, serif); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v-sugi b { font-weight: 700; color: var(--acc-hi); }
+.v-sugi:hover, .v-sugi.on { background: color-mix(in srgb, var(--acc) 18%, transparent); }
+
+/* Hall of Hearts form: pictures sit side by side as small tiles */
+.v-hhpics { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-items: start; }
+.v-hhpics > .v-link { grid-column: 1 / -1; justify-self: start; }
+.v-hhpic { display: grid; gap: 6px; padding: 8px; }
+.v-hhpic .v-cvprev { max-width: none; width: 100%; aspect-ratio: 3 / 4; }
+.v-hhpic .v-cvside .v-btn { padding: 5px 10px; font-size: 11px; }
+.v-hhpic .v-cvside .v-link:last-child { display: none; }
+.v-hhpic > .v-row { gap: 10px; flex-wrap: wrap; }
+/* ───────── dark themes: the Index as two columns of pills, like the light theme's castle wings ───────── */
+body:not(.vault-enchanted) .witch-dash .wd-nav { display: grid !important; grid-template-columns: 1fr 1fr; align-content: start; gap: 6px; counter-reset: none !important; }
+body:not(.vault-enchanted) .witch-dash .wd-nav .wd-ct { grid-column: 1 / -1; margin-bottom: 6px; }
+body:not(.vault-enchanted) .witch-dash .wd-nav a, body:not(.vault-enchanted) .witch-dash .wd-nav a.internal-link {
+  display: flex !important; align-items: center; justify-content: center; flex: none; padding: 5px 8px !important; text-align: center; font-size: 14px !important; letter-spacing: .02em;
+  color: var(--vault-ptext, #f1edfb) !important; text-decoration: none !important; text-shadow: none !important;
+  background: linear-gradient(180deg, color-mix(in srgb, rgb(var(--vp-1, 201,184,245)) 14%, transparent), color-mix(in srgb, rgb(var(--vp-1, 201,184,245)) 6%, transparent)) !important;
+  border: 0 !important; border-radius: 99px !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, rgb(var(--vp-1, 201,184,245)) 30%, transparent) !important;
+  transition: background .2s, box-shadow .2s, transform .2s, color .2s; }
+body:not(.vault-enchanted) .witch-dash .wd-nav a:last-of-type { grid-column: 1 / -1; }
+body:not(.vault-enchanted) .witch-dash .wd-nav a::before, body:not(.vault-enchanted) .witch-dash .wd-nav a::after { display: none !important; content: none !important; }
+body:not(.vault-enchanted) .witch-dash .wd-nav a:hover { transform: translateY(-1px); color: #fff !important;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--vault-paccent, #e873b5) 70%, #000), var(--vault-paccent, #e873b5)) !important;
+  box-shadow: 0 6px 16px -8px var(--vault-paccent, #e873b5) !important; }
+/* the Index fills its card (both themes): the pills share out the height so there's no gap at the bottom */
+.witch-dash .wd-nav { align-content: stretch !important; grid-auto-rows: minmax(30px, 1fr); }
+.witch-dash .wd-nav .wd-ct { align-self: start; }
+.witch-dash .wd-nav a, .witch-dash .wd-nav a.internal-link { display: flex !important; align-items: center; justify-content: center; }
+.witch-dash .wd-nav::after { display: none !important; }
+/* manhwa "next up": the polaroid (and its tape) sits clear of the heading */
+html body .manhwa .callout[data-callout="mh-next"] .block-language-dataview:has(.mh-cd) td:nth-child(1) { margin: 18px 0 18px 8px !important; }
+
+/* pill hovers keep their own colour: genres go a deeper rose, tropes a deeper lilac (every shelf card, both themes) */
+html body .bs-tag.g:hover, html body .bs-tag.g.internal-link:hover, html body .wd-fb .wd-ftags a.g:hover {
+  color: #fff !important; background: color-mix(in srgb, var(--vault-paccent, #e873b5) 55%, transparent) !important; box-shadow: none !important; }
+html body .bs-tag:not(.g):hover, html body .bs-tag.internal-link:not(.g):hover, html body .wd-fb .wd-ftags a:not(.g):hover {
+  color: #fff !important; background: color-mix(in srgb, rgb(var(--vp-1, 201,184,245)) 38%, transparent) !important; box-shadow: none !important; }
+html body.vault-enchanted .bs-tag.g:hover, html body.vault-enchanted .bs-tag.g.internal-link:hover, html body.vault-enchanted .wd-fb .wd-ftags a.g:hover {
+  color: #6e1233 !important; background: color-mix(in srgb, var(--vault-paccent, #c2185b) 26%, white) !important; }
+html body.vault-enchanted .bs-tag:not(.g):hover, html body.vault-enchanted .bs-tag.internal-link:not(.g):hover, html body.vault-enchanted .wd-fb .wd-ftags a:not(.g):hover {
+  color: #4b1d72 !important; background: #e3d2f5 !important; }

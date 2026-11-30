@@ -113,6 +113,13 @@ export function modal(title, build, { wide = false, icon = '☾' } = {}) {
   const wrap = h('div', { class: 'v-back', onclick: (e) => { if (e.target === wrap) close(); } }, card);
   card.appendChild(build(close));
   card.querySelectorAll('textarea').forEach(fmtBar);
+  // any box with a browser suggestion list gets the themed one instead
+  card.querySelectorAll('input[list]').forEach((inp) => {
+    const dl = card.querySelector(`datalist#${CSS.escape(inp.getAttribute('list'))}`);
+    const items = dl ? [...dl.options].map((o) => o.value).filter(Boolean) : [];
+    inp.removeAttribute('list'); inp.setAttribute('autocomplete', 'off'); dl?.remove();
+    suggest(inp, () => items);
+  });
   card.querySelectorAll('input[type="date"]').forEach(datePicker);
   document.body.appendChild(wrap);
   document.addEventListener('keydown', key);
@@ -230,6 +237,46 @@ export function datePicker(input) {
   });
 }
 
+// ---------------------------------------------------------------- suggestions while you type
+// Shows up to 8 matches under the box once you've typed something; ↑ ↓ to move, Enter or tap to pick, Esc to close.
+export function suggest(inp, getItems) {
+  const box = h('div', { class: 'v-sug', role: 'listbox', hidden: true });
+  let items = [], at = -1;
+  const place = () => {
+    const host = inp.offsetParent || inp.parentElement;
+    if (box.parentElement !== host) host.appendChild(box);
+    box.style.setProperty('top', `${inp.offsetTop + inp.offsetHeight + 4}px`);
+    box.style.setProperty('left', `${inp.offsetLeft}px`);
+    box.style.setProperty('width', `${inp.offsetWidth}px`);
+  };
+  const close = () => { box.hidden = true; at = -1; };
+  const pick = (v) => { inp.value = v; close(); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); inp.focus(); };
+  const draw = () => {
+    const t = inp.value.trim().toLowerCase();
+    if (!t) return close();
+    const all = [...new Set(getItems())];
+    items = [...all.filter((x) => x.toLowerCase().startsWith(t)), ...all.filter((x) => !x.toLowerCase().startsWith(t) && x.toLowerCase().includes(t))]
+      .filter((x) => x.toLowerCase() !== t).slice(0, 8);
+    if (!items.length) return close();
+    at = Math.min(at, items.length - 1);
+    box.replaceChildren(...items.map((x, i) => {
+      const i0 = x.toLowerCase().indexOf(t);
+      const o = h('div', { class: 'v-sugi' + (i === at ? ' on' : ''), role: 'option' }, x.slice(0, i0), h('b', null, x.slice(i0, i0 + t.length)), x.slice(i0 + t.length));
+      o.addEventListener('pointerdown', (e) => { e.preventDefault(); pick(x); });
+      return o;
+    }));
+    place(); box.hidden = false;
+  };
+  inp.addEventListener('input', (e) => { if (e.isTrusted) { at = -1; draw(); } });
+  inp.addEventListener('blur', () => setTimeout(close, 120));
+  inp.addEventListener('keydown', (e) => {
+    if (box.hidden) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; draw(); }
+    else if (e.key === 'Enter' && at >= 0) { e.preventDefault(); e.stopImmediatePropagation(); pick(items[at]); }
+    else if (e.key === 'Escape') { e.stopPropagation(); close(); }
+  }, true);
+}
+
 export function confirmBox(text, yes = 'Yes, delete it') {
   return new Promise((res) => modal('Are you sure?', (close) => h('div', null,
     h('p', { class: 'v-p' }, text),
@@ -275,8 +322,8 @@ export function starPick(value, kind = 'stars') {
 export function tagInput(current, suggestions = [], ph = 'Type and press Enter', cls = '') {
   let val = uniq(current || []);
   const list = 'dl' + Math.random().toString(36).slice(2);
-  const inp = h('input', { class: 'v-in v-tagin', placeholder: ph, list });
-  const dl = h('datalist', { id: list }, suggestions.map((x) => h('option', { value: x })));
+  const inp = h('input', { class: 'v-in v-tagin', placeholder: ph, autocomplete: 'off' });
+  void list; suggest(inp, () => suggestions.filter((x) => !val.includes(x)));
   const box = h('div', { class: 'bs-tags v-tagbox' });
   const draw = () => box.replaceChildren(...val.map((t) => h('span', { class: 'bs-tag ' + cls }, t, h('button', { type: 'button', class: 'v-tagx', 'aria-label': 'Remove ' + t, onclick: () => { val = val.filter((x) => x !== t); draw(); } }, '×'))));
   const addNow = () => { const parts = inp.value.split(',').map((x) => x.trim()).filter(Boolean); if (parts.length) { val = uniq([...val, ...parts]); inp.value = ''; draw(); } };
@@ -284,7 +331,7 @@ export function tagInput(current, suggestions = [], ph = 'Type and press Enter',
   inp.addEventListener('change', addNow);
   inp.addEventListener('blur', addNow);
   draw();
-  const wrap = h('div', { class: 'v-tagw' }, box, inp, dl);
+  const wrap = h('div', { class: 'v-tagw' }, box, inp);
   wrap.get = () => { addNow(); return val; };
   return wrap;
 }

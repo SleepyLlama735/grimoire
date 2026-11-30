@@ -43,9 +43,9 @@ export const B = {
 };
 
 const CONTENTS = [
-  ['#/shelf', 'The Bookshelf'], ['#/tbr', 'The TBR pile'], ['#/faves', 'The favourites'], ['#/bindings', 'The bindings'], ['#/series', 'Series & sagas'],
-  ['#/authors', 'The authors'], ['#/genres', 'Genres & tropes'], ['#/upcoming', 'The horizon'], ['#/archive', 'The archive'], ['#/crowning', 'The Crowning'], ['#/hearts', 'Hall of Hearts'],
-  ['#/quotes', 'The quotes'], ['#/manhwa', 'Manhwa diary'], ['#/settings', 'Settings'],
+  ['#/shelf', 'The Bookshelf'], ['#/tbr', 'The TBR Pile'], ['#/faves', 'The Faves'], ['#/bindings', 'The Bindings'], ['#/series', 'Series & Sagas'],
+  ['#/authors', 'The Authors'], ['#/genres', 'Genres & Tropes'], ['#/upcoming', 'The Horizon'], ['#/archive', 'The Archive'], ['#/crowning', 'The Crowning'], ['#/hearts', 'Hall of Hearts'],
+  ['#/quotes', 'The Quotes'], ['#/manhwa', 'Manhwa Diary'], ['#/settings', 'Settings'],
 ];
 
 // The side rail (drawn outside the note by rail.js): each page just says what it can edit
