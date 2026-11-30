@@ -1,9 +1,9 @@
 // The dashboard (cssclasses: witch-dash): the same eight queries as your Dashboard note.
-import { html, join, none, img, hasPic } from '../html.js?v=202611301713';
-import { note, B, L } from '../note.js?v=202611301713';
-import { lib } from '../store.js?v=202611301713';
-import { R, books, allLogs, todayISO, iso, parse, dayMs, fmt, MONTHS, MON, WD, wdIdx, dayOfYear, daysInYear, hmShort, uniq, sum, lc, roman, by } from '../rows.js?v=202611301713';
-import { ribs, bpop, stars, flames, aLink, authorFave, md, auLinks as auL } from '../parts.js?v=202611301713';
+import { html, join, none, img, hasPic } from '../html.js?v=202611301729';
+import { note, B, L } from '../note.js?v=202611301729';
+import { lib } from '../store.js?v=202611301729';
+import { R, books, allLogs, todayISO, iso, parse, dayMs, fmt, MONTHS, MON, WD, wdIdx, dayOfYear, daysInYear, hmShort, uniq, sum, lc, roman, by } from '../rows.js?v=202611301729';
+import { ribs, bpop, stars, flames, aLink, authorFave, md, auLinks as auL } from '../parts.js?v=202611301729';
 
 export const INDEX = [
   ['Bookshelf', '#/shelf'], ['Bindings', '#/bindings'], ['Manhwa', '#/manhwa'], ['Upcoming', '#/upcoming'],

@@ -825,3 +825,29 @@ body.vault-enchanted :is(.kf-n b) { color: color-mix(in srgb, var(--acc) 80%, #0
 body.vault-enchanted .kf-sm:hover { background: var(--acc); }
 /* while the kindred finder is on, upcoming books (normally kept behind their own pill) show too */
 .bs:has(.kf .kf-row) .bs-card.st-upcoming:not(.nm):not(#_) { display: block; }
+
+/* light themes: the page around the frame takes the chosen light colours, not a fixed pink */
+html body.vault-enchanted {
+  --background-primary: color-mix(in srgb, var(--acc) 8%, #fff);
+  --background-secondary: color-mix(in srgb, var(--acc) 12%, #fff);
+  background: radial-gradient(1200px 800px at 15% 0%, color-mix(in srgb, var(--acc) 3%, #fff), transparent 70%),
+              radial-gradient(1000px 700px at 100% 100%, color-mix(in srgb, var(--acc) 15%, #fff), transparent 70%),
+              color-mix(in srgb, var(--acc) 8%, #fff);
+}
+html body.vault-enchanted .v-rail { background: color-mix(in srgb, var(--acc) 5%, #fff); }
+
+/* bookshelf card back: room at the top for the ⁂ seal so it never sits on the title */
+.bs-card .bs-back { padding-top: 34px !important; }
+.bs-back > .bs-kin { left: 10px; top: 8px; }
+
+/* the "which book?" list in pick boxes, themed instead of the browser's grey */
+.v-modal select.v-in, .v-modal select.v-in :is(option, optgroup) { background-color: var(--panel-2, #120a2a); color: var(--ink); }
+.v-modal select.v-in optgroup { color: var(--acc-hi); font-style: normal; }
+body.vault-enchanted .v-modal select.v-in, body.vault-enchanted .v-modal select.v-in :is(option, optgroup) { background-color: #fff; color: #3a2230; }
+body.vault-enchanted .v-modal select.v-in optgroup { color: color-mix(in srgb, var(--acc) 75%, #000); }
+/* the finder before a book is chosen: just a small pill */
+.kf.kf-closed { display: flex; justify-content: center; margin: 6px 0 14px; padding: 0; border: 0; background: none; }
+.kf.kf-closed .kf-h { padding: 4px 14px; border-radius: 999px; font: 12.5px var(--f-serif); letter-spacing: .03em; color: var(--soft);
+  border: 1px dashed color-mix(in srgb, var(--acc) 55%, transparent); transition: color .2s, background .2s, border-color .2s; }
+.kf.kf-closed .kf-h:hover, .kf.kf-closed .kf-h:focus-visible { color: #fff; border-style: solid; border-color: var(--acc); background: color-mix(in srgb, var(--acc) 40%, transparent); outline: none; }
+body.vault-enchanted .kf.kf-closed .kf-h:hover { background: var(--acc); }

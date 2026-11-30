@@ -1,10 +1,10 @@
 // Kindred tomes: books on your own shelf that share the most with a chosen one.
 // The tarot pop-up (from the book page button or the card seal) and the finder on the bookshelf.
-import { books, R } from './rows.js?v=202611301713';
-import { book as getBook } from './store.js?v=202611301713';
-import { h } from './util.js?v=202611301713';
-import { img, hasPic, toFragment } from './html.js?v=202611301713';
-import { search, rerender } from './uistate.js?v=202611301713';
+import { books, R } from './rows.js?v=202611301729';
+import { book as getBook } from './store.js?v=202611301729';
+import { h } from './util.js?v=202611301729';
+import { img, hasPic, toFragment } from './html.js?v=202611301729';
+import { search, rerender } from './uistate.js?v=202611301729';
 
 const SRC = { tbr: (x) => x.st === 'tbr', up: (x) => x.st === 'upcoming', read: (x) => ['finished', 'reading', 'dnf'].includes(x.st) };
 export const SRC_LABEL = { tbr: 'TBR', up: 'Upcoming', read: 'Read' };
@@ -47,7 +47,7 @@ const why = (shared) => {
 // ---------------------------------------------------------------- the tarot pop-up
 export function kindredPop(id) {
   if (!getBook(id)) return;
-  import('./ui.js?v=202611301713').then(({ modal }) => {
+  import('./ui.js?v=202611301729').then(({ modal }) => {
     const { src, pick } = kindred(id);
     modal(`The cards for ${src.name}`, (close) => {
       const go = (hash) => { close(); location.hash = hash; };
@@ -95,7 +95,7 @@ export function kinAct(a) {
   else if (what === 'src') k.src = k.src.includes(val) ? k.src.filter((s) => s !== val) : [...k.src, val];
   else if (what === 'keep') k.keep = k.keep.includes(val) ? k.keep.filter((s) => s !== val) : [...k.keep, val];
   else if (what === 'from') {
-    return import('./forms.js?v=202611301713').then(({ pickBook }) => pickBook('Start from which book?', (id) => { startFinder(id); rerender(); }));
+    return pickStart();
   }
   rerender();
 }
@@ -113,4 +113,28 @@ export function finderState() {
     return have === keep.length ? 'hit' : have === keep.length - 1 && keep.length > 1 ? 'near' : 'out';
   };
   return { k, src, ing: ingredients(src), test };
+}
+
+// "which book?": type a few letters of the title or author (a list of 500 books would be no use)
+function pickStart() {
+  import('./ui.js?v=202611301729').then(({ modal, field, textIn, suggest }) => modal('Start from which book?', (close) => {
+    const rows = books().map(R).filter((x) => x.st !== 'trash');
+    const label = (x) => `${x.name}${x.aus.length ? ' · ' + x.aus.join(' & ') : ''}`;
+    const byLabel = new Map(rows.map((x) => [label(x).toLowerCase(), x.id]));
+    const inp = textIn('', 'Type a title or author…', 'text', { autocomplete: 'off' });
+    const err = h('p', { class: 'v-err', hidden: true }, 'No book on your shelf matches that yet.');
+    let done = false;
+    const go = (id) => { if (done) return; done = true; close(); startFinder(id); rerender(); };
+    const find = () => {
+      const t = inp.value.trim().toLowerCase(); if (!t) return null;
+      return byLabel.get(t) || rows.find((x) => x.name.toLowerCase() === t)?.id || rows.find((x) => label(x).toLowerCase().includes(t))?.id || null;
+    };
+    suggest(inp, () => rows.map(label));
+    inp.addEventListener('change', () => { const id = byLabel.get(inp.value.trim().toLowerCase()); if (id) go(id); });
+    inp.addEventListener('input', () => { err.hidden = true; });
+    const form = h('form', { class: 'v-form', novalidate: true }, field('Which book?', inp), err,
+      h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Draw its kin ✦')));
+    form.addEventListener('submit', (e) => { e.preventDefault(); const id = find(); if (id) go(id); else err.hidden = false; });
+    return form;
+  }, { icon: '✦' }));
 }

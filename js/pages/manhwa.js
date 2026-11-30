@@ -1,10 +1,10 @@
 // The manhwa diary (cssclasses: manhwa): dashboard, the collection and each series' page,
 // written the way your manhwa notes write them.
-import { md } from '../parts.js?v=202611301713';
-import { html, join, none, img, hasPic } from '../html.js?v=202611301713';
-import { note, B, L } from '../note.js?v=202611301713';
-import { lib } from '../store.js?v=202611301713';
-import { todayISO, parse, iso, dayMs, fmt, MONTHS, MON, WD, WDL, wdIdx, uniq, by, sum, lc } from '../rows.js?v=202611301713';
+import { md } from '../parts.js?v=202611301729';
+import { html, join, none, img, hasPic } from '../html.js?v=202611301729';
+import { note, B, L } from '../note.js?v=202611301729';
+import { lib } from '../store.js?v=202611301729';
+import { todayISO, parse, iso, dayMs, fmt, MONTHS, MON, WD, WDL, wdIdx, uniq, by, sum, lc } from '../rows.js?v=202611301729';
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 export function M(m) {

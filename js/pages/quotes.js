@@ -1,12 +1,12 @@
 // The Quote Vault (qd-vault) and its two dashboards: the Night Sky (qd-page qd-sky)
 // and Sealed Lines (qd-page qd-seals), built like your quote notes.
-import { md } from '../parts.js?v=202611301713';
-import { html, join, none } from '../html.js?v=202611301713';
-import { note, B, L } from '../note.js?v=202611301713';
-import { lib } from '../store.js?v=202611301713';
-import { lc } from '../rows.js?v=202611301713';
-import { search } from '../uistate.js?v=202611301713';
-import { TAGS } from './book.js?v=202611301713';
+import { md } from '../parts.js?v=202611301729';
+import { html, join, none } from '../html.js?v=202611301729';
+import { note, B, L } from '../note.js?v=202611301729';
+import { lib } from '../store.js?v=202611301729';
+import { lc } from '../rows.js?v=202611301729';
+import { search } from '../uistate.js?v=202611301729';
+import { TAGS } from './book.js?v=202611301729';
 
 const ORDER = ['badass', 'cute', 'faves', 'heartbreaking', 'holy-shit', 'lol', 'relateable', 'book-boyfriend', 'yearning', 'devoted', 'possessive', 'tension', 'ominous', 'foreshadowing', 'profound'];
 const bookOf = (q) => (q.bookId ? lib().books.find((b) => b.id === q.bookId) : null);

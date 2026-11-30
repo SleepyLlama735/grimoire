@@ -1,12 +1,12 @@
 // The Bookshelf (cssclasses: bs-page) and the TBR / Fave / Trash / Audiobook dashes,
 // written the way your Bookshelf note's queries write it.
-import { html, join, none, img, hasPic, trusted } from '../html.js?v=202611301713';
-import { DNF_WHY, slug } from '../extras.js?v=202611301713';
-import { note, B, L } from '../note.js?v=202611301713';
-import { R, books, uniq, by, lc, parse } from '../rows.js?v=202611301713';
-import { shelfCard, matcher, bookBlob, aLink } from '../parts.js?v=202611301713';
-import { search } from '../uistate.js?v=202611301713';
-import { finderState, SRC_LABEL } from '../kindred.js?v=202611301713';
+import { html, join, none, img, hasPic, trusted } from '../html.js?v=202611301729';
+import { DNF_WHY, slug } from '../extras.js?v=202611301729';
+import { note, B, L } from '../note.js?v=202611301729';
+import { R, books, uniq, by, lc, parse } from '../rows.js?v=202611301729';
+import { shelfCard, matcher, bookBlob, aLink } from '../parts.js?v=202611301729';
+import { search } from '../uistate.js?v=202611301729';
+import { finderState, SRC_LABEL } from '../kindred.js?v=202611301729';
 
 // the search callout at the top of the shelf
 export const searchCallout = (title, key, placeholder) => B.callout('bs-search', {
@@ -92,7 +92,7 @@ export function shelfPage(kind = '', fmt = '') {
 
 // the kindred finder: a slim bar above the shelf grid that opens into the recipe
 function kinBar(fs, rows, kinOf) {
-  if (!fs) return html`<div class="kf kf-closed"><span class="kf-h" data-act="kinf:from" role="button" tabindex="0">✦ Find a kindred read <i>· choose a book to start from</i></span></div>`;
+  if (!fs) return html`<div class="kf kf-closed"><span class="kf-h" data-act="kinf:from" role="button" tabindex="0">✦ Find a kindred read</span></div>`;
   const { k, src, ing } = fs;
   const nHit = rows.filter((x) => kinOf(x) === 'hit').length, nNear = rows.filter((x) => kinOf(x) === 'near').length;
   const head = html`<div class="kf-top"><span class="kf-h" data-act="kinf:fold" role="button" tabindex="0">✦ Find a kindred read <i>· drawn from ${src.name}</i></span><span class="kf-ctl"><span class="kf-sm" data-act="kinf:from" role="button" tabindex="0">change book</span><span class="kf-sm" data-act="kinf:clear" role="button" tabindex="0">clear</span><span class="kf-sm" data-act="kinf:fold" role="button" tabindex="0">${k.open ? 'fold ▴' : 'open ▾'}</span></span></div>`;

@@ -1,9 +1,9 @@
 // A book's page (cssclasses: nightshade): the same HTML as your book page template.
-import { html, join, none, img, hasPic, trusted } from '../html.js?v=202611301713';
-import { note, B, L } from '../note.js?v=202611301713';
-import { lib, book as getBook } from '../store.js?v=202611301713';
-import { R, fmt, MONTHS, parse } from '../rows.js?v=202611301713';
-import { md, pl } from '../parts.js?v=202611301713';
+import { html, join, none, img, hasPic, trusted } from '../html.js?v=202611301729';
+import { note, B, L } from '../note.js?v=202611301729';
+import { lib, book as getBook } from '../store.js?v=202611301729';
+import { R, fmt, MONTHS, parse } from '../rows.js?v=202611301729';
+import { md, pl } from '../parts.js?v=202611301729';
 
 const rCls = (n) => String(Math.round((Number(n) || 0) * 2) / 2).replace('.', '');
 const brs = (s) => join(String(s || '').split(/\n\s*\n|\/\//).map((p) => p.trim()).filter(Boolean).map((p) => md(p)), html`<br>\n`);

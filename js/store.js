@@ -7,8 +7,8 @@
 // Every save first keeps the previous version (up to 30 of them) in the same
 // hidden folder, so nothing is ever lost and any earlier version can be restored.
 
-import { CLIENT_ID } from './config.js?v=202611301713';
-import { uid, todayISO } from './util.js?v=202611301713';
+import { CLIENT_ID } from './config.js?v=202611301729';
+import { uid, todayISO } from './util.js?v=202611301729';
 
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const API = 'https://www.googleapis.com/drive/v3';

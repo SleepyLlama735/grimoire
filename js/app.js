@@ -1,16 +1,16 @@
-import { h, toast } from './util.js?v=202611301713';
-import { state, onChange, signIn, startDemo, hasUnsaved, isDemo, lib, commit, remembered, resume } from './store.js?v=202611301713';
-import { CLIENT_ID } from './config.js?v=202611301713';
-import { mount } from './html.js?v=202611301713';
-import { clearMemo } from './rows.js?v=202611301713';
-import { route } from './routes.js?v=202611301713';
-import { THEMES, PALETTES } from './themes.js?v=202611301713';
-import { act } from './actions.js?v=202611301713';
-import { drawRail } from './rail.js?v=202611301713';
-import { initZoom } from './zoom.js?v=202611301713';
-import { railState } from './note.js?v=202611301713';
-import { shutBell } from './pages/dashboard.js?v=202611301713';
-import { search, setRender } from './uistate.js?v=202611301713';
+import { h, toast } from './util.js?v=202611301729';
+import { state, onChange, signIn, startDemo, hasUnsaved, isDemo, lib, commit, remembered, resume } from './store.js?v=202611301729';
+import { CLIENT_ID } from './config.js?v=202611301729';
+import { mount } from './html.js?v=202611301729';
+import { clearMemo } from './rows.js?v=202611301729';
+import { route } from './routes.js?v=202611301729';
+import { THEMES, PALETTES } from './themes.js?v=202611301729';
+import { act } from './actions.js?v=202611301729';
+import { drawRail } from './rail.js?v=202611301729';
+import { initZoom } from './zoom.js?v=202611301729';
+import { railState } from './note.js?v=202611301729';
+import { shutBell } from './pages/dashboard.js?v=202611301729';
+import { search, setRender } from './uistate.js?v=202611301729';
 
 const view = document.getElementById('view');
 const saveNote = document.getElementById('v-save');
@@ -24,8 +24,8 @@ export function applyTheme() {
   cl.add(s.theme || 'vault-indigo');
   cl.toggle('vault-enchanted', !!s.light);
   if (s.light) cl.add(s.palette || 'vault-pal-rose');
-  cl.toggle('vault-no-backdrop', !!s.noBackdrop);
-  cl.toggle('vault-plum-classic', !!s.plumClassic);
+  cl.remove('vault-no-backdrop');
+  cl.remove('vault-plum-classic');
   cl.toggle('theme-dark', !s.light); cl.toggle('theme-light', !!s.light);
 }
 
@@ -144,7 +144,7 @@ window.addEventListener('hashchange', () => { lastHash = null; render(); });
 window.addEventListener('beforeunload', (e) => { if (hasUnsaved()) { e.preventDefault(); e.returnValue = ''; } });
 
 if (new URLSearchParams(location.search).has('demo')) {
-  import('./demo.js?v=202611301713').then((m) => { startDemo(m.demoLibrary()); toast('This is the demo: have a look around. Nothing is kept.'); });
+  import('./demo.js?v=202611301729').then((m) => { startDemo(m.demoLibrary()); toast('This is the demo: have a look around. Nothing is kept.'); });
 } else if (remembered()) {
   // this device remembers you: open straight away if the sign-in pass is still good
   resume().then((ok) => { if (!ok) gate(); });

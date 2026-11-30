@@ -1,10 +1,10 @@
 // The horizon (cssclasses: up-page): releases, Fairyloot + Waterstones sales, the
 // calendar, the purse and subscriptions, written as your Upcoming note writes them.
-import { html, join, none, img, hasPic } from '../html.js?v=202611301713';
-import { note, B, L, enc } from '../note.js?v=202611301713';
-import { lib } from '../store.js?v=202611301713';
-import { R, books, todayISO, parse, dayMs, MONTHS, MON, wdIdx, uniq, by, lc, authorInfo, fmt } from '../rows.js?v=202611301713';
-import { aLink, auLinks } from '../parts.js?v=202611301713';
+import { html, join, none, img, hasPic } from '../html.js?v=202611301729';
+import { note, B, L, enc } from '../note.js?v=202611301729';
+import { lib } from '../store.js?v=202611301729';
+import { R, books, todayISO, parse, dayMs, MONTHS, MON, wdIdx, uniq, by, lc, authorInfo, fmt } from '../rows.js?v=202611301729';
+import { aLink, auLinks } from '../parts.js?v=202611301729';
 
 const MS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12, spring: 3, summer: 6, autumn: 9, fall: 9, winter: 12, early: 1, mid: 5, late: 9 };
 const ME = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12, spring: 5, summer: 8, autumn: 11, fall: 11, winter: 2, early: 4, mid: 8, late: 12 };
