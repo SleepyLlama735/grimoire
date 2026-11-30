@@ -1,16 +1,16 @@
-import { h, toast } from './util.js?v=202611301729';
-import { state, onChange, signIn, startDemo, hasUnsaved, isDemo, lib, commit, remembered, resume } from './store.js?v=202611301729';
-import { CLIENT_ID } from './config.js?v=202611301729';
-import { mount } from './html.js?v=202611301729';
-import { clearMemo } from './rows.js?v=202611301729';
-import { route } from './routes.js?v=202611301729';
-import { THEMES, PALETTES } from './themes.js?v=202611301729';
-import { act } from './actions.js?v=202611301729';
-import { drawRail } from './rail.js?v=202611301729';
-import { initZoom } from './zoom.js?v=202611301729';
-import { railState } from './note.js?v=202611301729';
-import { shutBell } from './pages/dashboard.js?v=202611301729';
-import { search, setRender } from './uistate.js?v=202611301729';
+import { h, toast } from './util.js?v=202611301749';
+import { state, onChange, signIn, startDemo, hasUnsaved, isDemo, lib, commit, remembered, resume } from './store.js?v=202611301749';
+import { CLIENT_ID } from './config.js?v=202611301749';
+import { mount } from './html.js?v=202611301749';
+import { clearMemo } from './rows.js?v=202611301749';
+import { route } from './routes.js?v=202611301749';
+import { THEMES, PALETTES } from './themes.js?v=202611301749';
+import { act } from './actions.js?v=202611301749';
+import { drawRail } from './rail.js?v=202611301749';
+import { initZoom } from './zoom.js?v=202611301749';
+import { railState } from './note.js?v=202611301749';
+import { shutBell } from './pages/dashboard.js?v=202611301749';
+import { search, setRender } from './uistate.js?v=202611301749';
 
 const view = document.getElementById('view');
 const saveNote = document.getElementById('v-save');
@@ -144,7 +144,7 @@ window.addEventListener('hashchange', () => { lastHash = null; render(); });
 window.addEventListener('beforeunload', (e) => { if (hasUnsaved()) { e.preventDefault(); e.returnValue = ''; } });
 
 if (new URLSearchParams(location.search).has('demo')) {
-  import('./demo.js?v=202611301729').then((m) => { startDemo(m.demoLibrary()); toast('This is the demo: have a look around. Nothing is kept.'); });
+  import('./demo.js?v=202611301749').then((m) => { startDemo(m.demoLibrary()); toast('This is the demo: have a look around. Nothing is kept.'); });
 } else if (remembered()) {
   // this device remembers you: open straight away if the sign-in pass is still good
   resume().then((ok) => { if (!ok) gate(); });

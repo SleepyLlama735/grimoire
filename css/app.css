@@ -851,3 +851,24 @@ body.vault-enchanted .v-modal select.v-in optgroup { color: color-mix(in srgb, v
   border: 1px dashed color-mix(in srgb, var(--acc) 55%, transparent); transition: color .2s, background .2s, border-color .2s; }
 .kf.kf-closed .kf-h:hover, .kf.kf-closed .kf-h:focus-visible { color: #fff; border-style: solid; border-color: var(--acc); background: color-mix(in srgb, var(--acc) 40%, transparent); outline: none; }
 body.vault-enchanted .kf.kf-closed .kf-h:hover { background: var(--acc); }
+/* manhwa "next up": a proper polaroid, with the thick paper strip at the bottom */
+html body .manhwa .callout[data-callout="mh-next"] .block-language-dataview:has(.mh-cd) td:nth-child(1) { height: 240px !important; padding: 10px 10px 36px !important; }
+html body .manhwa .callout[data-callout="mh-next"] .block-language-dataview:has(.mh-cd) td:nth-child(1) > img,
+html body .manhwa .callout[data-callout="mh-next"] .block-language-dataview:has(.mh-cd) td:nth-child(1) :is(span, p, .internal-embed, .image-embed) { height: 194px !important; }
+html body .manhwa .callout[data-callout="mh-next"] .block-language-dataview:has(.mh-cd) td:nth-child(1) > img { width: 100% !important; object-fit: cover; border-radius: 2px; }
+html body .manhwa .callout[data-callout="mh-next"] .block-language-dataview:has(.mh-cd) tr::after { top: 166px; }
+/* "which book?": one-tap picks for the likely ones */
+.v-qpick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.v-qp { all: unset; cursor: pointer; padding: 6px 14px; border-radius: 999px; font: 14px var(--f-serif); color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent); background: color-mix(in srgb, var(--acc) 12%, transparent); transition: all .2s; }
+.v-qp:hover, .v-qp:focus-visible { color: #fff; border-color: var(--acc); background: color-mix(in srgb, var(--acc) 55%, #000); box-shadow: 0 0 14px -4px var(--acc); }
+body.vault-enchanted .v-qp { color: color-mix(in srgb, var(--acc) 60%, #000); background: color-mix(in srgb, var(--acc) 8%, #fff); }
+body.vault-enchanted .v-qp:hover { color: #fff; background: var(--acc); }
+/* time read: hours + minutes */
+.v-time { display: flex; gap: 10px; }
+.v-tbox { position: relative; flex: 1; display: block; }
+.v-tbox > .v-in { width: 100%; padding-right: 46px; box-sizing: border-box; }
+.v-tbox > span { position: absolute; right: 14px; top: 50%; translate: 0 -50%; font: 12.5px var(--f-delius); color: var(--soft); pointer-events: none; }
+body.vault-enchanted .v-tbox > span { color: color-mix(in srgb, var(--acc) 55%, #555); }
+.v-tbox > .v-in::-webkit-inner-spin-button, .v-tbox > .v-in::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.v-tbox > .v-in { -moz-appearance: textfield; appearance: textfield; }

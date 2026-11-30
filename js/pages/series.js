@@ -1,11 +1,11 @@
 // The Series Dash (bs-page) and each series' page (nightshade), as your notes write them.
-import { html, join, none, img, hasPic } from '../html.js?v=202611301729';
-import { note, B, L, enc } from '../note.js?v=202611301729';
-import { lib } from '../store.js?v=202611301729';
-import { R, books, uniq, by, lc, r1, avg, roman, seriesInfo } from '../rows.js?v=202611301729';
-import { stars, flames, aLink, md, pl, plain, auLinks } from '../parts.js?v=202611301729';
-import { search } from '../uistate.js?v=202611301729';
-import { searchCallout } from './shelf.js?v=202611301729';
+import { html, join, none, img, hasPic } from '../html.js?v=202611301749';
+import { note, B, L, enc } from '../note.js?v=202611301749';
+import { lib } from '../store.js?v=202611301749';
+import { R, books, uniq, by, lc, r1, avg, roman, seriesInfo } from '../rows.js?v=202611301749';
+import { stars, flames, aLink, md, pl, plain, auLinks } from '../parts.js?v=202611301749';
+import { search } from '../uistate.js?v=202611301749';
+import { searchCallout } from './shelf.js?v=202611301749';
 
 const brs = (s) => join(String(s || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => md(p)), html`<br><br>`);
 const cnt = (sn) => { const m = /^\s*(\d+)\s*[-–]\s*(\d+)\s*$/.exec(sn || ''); return m ? Number(m[2]) - Number(m[1]) + 1 : 1; };

@@ -1,12 +1,12 @@
 // Kindred tomes: books on your own shelf that share the most with a chosen one.
 // The tarot pop-up (from the book page button or the card seal) and the finder on the bookshelf.
-import { books, R } from './rows.js?v=202611301729';
-import { book as getBook } from './store.js?v=202611301729';
-import { h } from './util.js?v=202611301729';
-import { img, hasPic, toFragment } from './html.js?v=202611301729';
-import { search, rerender } from './uistate.js?v=202611301729';
+import { books, R } from './rows.js?v=202611301749';
+import { book as getBook } from './store.js?v=202611301749';
+import { h } from './util.js?v=202611301749';
+import { img, hasPic, toFragment } from './html.js?v=202611301749';
+import { search, rerender } from './uistate.js?v=202611301749';
 
-const SRC = { tbr: (x) => x.st === 'tbr', up: (x) => x.st === 'upcoming', read: (x) => ['finished', 'reading', 'dnf'].includes(x.st) };
+const SRC = { tbr: (x) => x.st === 'tbr', up: (x) => x.st === 'upcoming', read: (x) => x.st === 'finished' };
 export const SRC_LABEL = { tbr: 'TBR', up: 'Upcoming', read: 'Read' };
 const lc = (s) => String(s || '').toLowerCase();
 
@@ -27,7 +27,7 @@ const sameSeries = (a, b) => a.se && b.se && lc(a.se) === lc(b.se);
 // the closest matches: TBR and upcoming first, read books only to fill the spread
 export function kindred(id, n = 3) {
   const src = R(getBook(id)); const mine = ingredients(src);
-  const all = books().map(R).filter((x) => x.id !== id && x.st !== 'trash' && !sameSeries(x, src));
+  const all = books().map(R).filter((x) => x.id !== id && ['tbr', 'upcoming', 'finished'].includes(x.st) && !sameSeries(x, src));
   const score = (x) => { const ks = keysOf(x); const shared = mine.filter((i) => ks.has(i.k)); return { x, shared, s: shared.reduce((t, i) => t + i.w, 0) }; };
   const scored = all.map(score).filter((r) => r.s >= 3).sort((a, b) => b.s - a.s || b.x.rt - a.x.rt);
   const fresh = scored.filter((r) => SRC.tbr(r.x) || SRC.up(r.x));
@@ -47,7 +47,7 @@ const why = (shared) => {
 // ---------------------------------------------------------------- the tarot pop-up
 export function kindredPop(id) {
   if (!getBook(id)) return;
-  import('./ui.js?v=202611301729').then(({ modal }) => {
+  import('./ui.js?v=202611301749').then(({ modal }) => {
     const { src, pick } = kindred(id);
     modal(`The cards for ${src.name}`, (close) => {
       const go = (hash) => { close(); location.hash = hash; };
@@ -117,7 +117,7 @@ export function finderState() {
 
 // "which book?": type a few letters of the title or author (a list of 500 books would be no use)
 function pickStart() {
-  import('./ui.js?v=202611301729').then(({ modal, field, textIn, suggest }) => modal('Start from which book?', (close) => {
+  import('./ui.js?v=202611301749').then(({ modal, field, textIn, suggest }) => modal('Start from which book?', (close) => {
     const rows = books().map(R).filter((x) => x.st !== 'trash');
     const label = (x) => `${x.name}${x.aus.length ? ' · ' + x.aus.join(' & ') : ''}`;
     const byLabel = new Map(rows.map((x) => [label(x).toLowerCase(), x.id]));

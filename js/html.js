@@ -3,8 +3,8 @@
 // become HTML or code); only markup written in this app's own files is kept as
 // markup. Inline styles are carried as data-s="--r:80%" and applied through the
 // style API after parsing, because the page's security policy blocks style="".
-import { safeImg, safeHref } from './util.js?v=202611301729';
-import { coverURL } from './store.js?v=202611301729';
+import { safeImg, safeHref } from './util.js?v=202611301749';
+import { coverURL } from './store.js?v=202611301749';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);

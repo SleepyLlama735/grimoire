@@ -1,7 +1,7 @@
 // Pieces shared by every page: covers, ribbons, flip cards, pop-ups, form fields.
-import { h, s, stars, flames, safeImg, nice, clamp, uniq, toast } from './util.js?v=202611301729';
-import { coverURL } from './store.js?v=202611301729';
-import { isReread, lastRead, progress } from './stats.js?v=202611301729';
+import { h, s, stars, flames, safeImg, nice, clamp, uniq, toast } from './util.js?v=202611301749';
+import { coverURL } from './store.js?v=202611301749';
+import { isReread, lastRead, progress } from './stats.js?v=202611301749';
 
 // ---------------------------------------------------------------- covers
 export function cover(c, cls = 'bs-cover', glyph = '✦') {
@@ -110,7 +110,10 @@ export function modal(title, build, { wide = false, icon = '☾' } = {}) {
     h('button', { type: 'button', class: 'v-x', 'aria-label': 'Close', onclick: close }, '✕'),
     h('div', { class: 'wd-bell-ico', 'aria-hidden': 'true' }, icon),
     h('div', { class: 'v-ct' }, title));
-  const wrap = h('div', { class: 'v-back', onclick: (e) => { if (e.target === wrap) close(); } }, card);
+  // only a click that starts AND ends on the dim backdrop closes it: dragging to select text
+  // and letting go outside the box, or a stray press inside, leaves the form open
+  let downOnBack = false;
+  const wrap = h('div', { class: 'v-back', onpointerdown: (e) => { downOnBack = e.target === wrap; }, onclick: (e) => { if (e.target === wrap && downOnBack) close(); downOnBack = false; } }, card);
   card.appendChild(build(close));
   card.querySelectorAll('textarea').forEach(fmtBar);
   // any box with a browser suggestion list gets the themed one instead

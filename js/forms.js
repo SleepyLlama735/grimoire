@@ -1,11 +1,11 @@
 // The pop-up forms: add / edit a book, log a reading session, a quote, a manhwa,
 // an author's details, a series. No HTML or code for anyone to type.
-import { h, uid, todayISO, toast, uniq } from './util.js?v=202611301729';
-import { lib, commit, saveCover, deleteCover, book as getBook } from './store.js?v=202611301729';
-import { plain } from './parts.js?v=202611301729';
-import { moodList, DNF_WHY } from './extras.js?v=202611301729';
-import { STATUSES, allTags, allFormats, allAuthors } from './stats.js?v=202611301729';
-import { modal, field, textIn, area, chips, starPick, tagInput, coverPick, confirmBox } from './ui.js?v=202611301729';
+import { h, uid, todayISO, toast, uniq } from './util.js?v=202611301749';
+import { lib, commit, saveCover, deleteCover, book as getBook } from './store.js?v=202611301749';
+import { plain } from './parts.js?v=202611301749';
+import { moodList, DNF_WHY } from './extras.js?v=202611301749';
+import { STATUSES, allTags, allFormats, allAuthors } from './stats.js?v=202611301749';
+import { modal, field, textIn, area, chips, starPick, tagInput, coverPick, confirmBox, suggest } from './ui.js?v=202611301749';
 
 export const BDK = [['plot', 'Plot'], ['characters', 'Characters'], ['writing', 'Writing'], ['world', 'World'], ['ending', 'Ending']];
 const STATUS_OPTS = STATUSES.map(([k, l, g]) => [k, `${g} ${l}`]);
@@ -127,7 +127,8 @@ export function bookForm(existing, preset = {}) {
       if (start && end && end < start) return err(form, 'The finish date is before the start date.');
       const total = f.total.value === '' ? null : Math.max(0, Number(f.total.value));
       let current = f.current.value === '' ? null : Math.max(0, Number(f.current.value));
-      if (st === 'finished' && total) current = total;
+      // finished books sit at the last page, unless you've typed a different page yourself
+      if (st === 'finished' && total && (current == null || (b.status !== 'finished' && current === (Number(b.currentPage) || 0)))) current = total;
       const reads = earlier.filter((r) => r.start || r.end);
       if (st !== 'tbr' && st !== 'upcoming' && (start || end)) reads.push({ start: start || end, end: st === 'finished' || st === 'dnf' ? (end || (st === 'finished' ? todayISO() : '')) : '' });
       Object.assign(b, {
@@ -151,17 +152,43 @@ export function bookForm(existing, preset = {}) {
 
 // ---------------------------------------------------------------- a reading session
 export function pickBook(title, onPick, filter = (b) => b.status === 'reading', groupLabel = 'Reading now') {
-  const list = lib().books.filter(filter).sort((a, b) => a.title.localeCompare(b.title));
-  const rest = lib().books.filter((b) => !filter(b)).sort((a, b) => a.title.localeCompare(b.title));
+  const all = lib().books.filter((b) => b.status !== 'trash');
+  const list = all.filter(filter).sort((a, b) => a.title.localeCompare(b.title));
   modal(title, (close) => {
-    const sel = h('select', { class: 'v-in' }, list.length ? h('optgroup', { label: groupLabel }, list.map((b) => h('option', { value: b.id }, b.title))) : null,
-      rest.length ? h('optgroup', { label: 'Everything else' }, rest.map((b) => h('option', { value: b.id }, b.title))) : null);
-    const form = h('form', { class: 'v-form', novalidate: true }, field('Which book?', sel), h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Next ☾')));
-    form.addEventListener('submit', (e) => { e.preventDefault(); if (!sel.value) return; close(); onPick(sel.value); });
-    if (!lib().books.length) return h('p', { class: 'v-p' }, 'Add a book first.');
+    if (!all.length) return h('p', { class: 'v-p' }, 'Add a book first.');
+    let done = false;
+    const go = (id) => { if (done) return; done = true; close(); onPick(id); };
+    // the few you're most likely after are one tap; anything else, type a few letters
+    const quick = list.length && list.length <= 12 && list.length < all.length
+      ? h('div', { class: 'v-field' }, h('span', { class: 'v-lb' }, groupLabel),
+        h('div', { class: 'v-qpick' }, list.map((b) => h('button', { type: 'button', class: 'v-qp', onclick: () => go(b.id) }, b.title))))
+      : null;
+    const label = (b) => `${b.title}${(b.authors || []).filter(Boolean).length ? ' · ' + b.authors.filter(Boolean).join(' & ') : ''}`;
+    const byLabel = new Map(all.map((b) => [label(b).toLowerCase(), b.id]));
+    const inp = textIn('', 'Type a title or author…', 'text', { autocomplete: 'off' });
+    const err = h('p', { class: 'v-err', hidden: true }, 'No book on your shelf matches that.');
+    suggest(inp, () => all.map(label));
+    inp.addEventListener('change', () => { const id = byLabel.get(inp.value.trim().toLowerCase()); if (id) go(id); });
+    inp.addEventListener('input', () => { err.hidden = true; });
+    const find = () => {
+      const t = inp.value.trim().toLowerCase(); if (!t) return null;
+      return byLabel.get(t) || all.find((b) => b.title.toLowerCase() === t)?.id || all.find((b) => label(b).toLowerCase().includes(t))?.id || null;
+    };
+    const form = h('form', { class: 'v-form', novalidate: true }, quick, field(quick ? 'Or find another book' : 'Which book?', inp), err,
+      h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Next ☾')));
+    form.addEventListener('submit', (e) => { e.preventDefault(); const id = find(); if (id) go(id); else if (!inp.value.trim() && list.length === 1) go(list[0].id); else err.hidden = false; });
     return form;
   });
 }
+// time read: hours and minutes side by side (either, or both: 90 minutes works too)
+function timeIn(total = 0) {
+  total = Math.max(0, Math.round(Number(total) || 0));
+  const hrs = textIn(total >= 60 ? Math.floor(total / 60) : '', '0', 'number', { min: 0, inputmode: 'numeric', 'aria-label': 'Hours' });
+  const mns = textIn(total ? total % 60 || (total >= 60 ? '' : total) : '', '0', 'number', { min: 0, inputmode: 'numeric', 'aria-label': 'Minutes' });
+  const el = h('div', { class: 'v-time' }, h('div', { class: 'v-tbox' }, hrs, h('span', null, 'hrs')), h('div', { class: 'v-tbox' }, mns, h('span', null, 'mins')));
+  return { el, get: () => Math.max(0, Math.round((Number(hrs.value) || 0) * 60 + (Number(mns.value) || 0))) };
+}
+
 export function logForm(id) {
   if (!id) return pickBook('Log a reading session', (bid) => logForm(bid));
   const b = getBook(id); if (!b) return;
@@ -169,24 +196,25 @@ export function logForm(id) {
     const date = textIn(todayISO(), '', 'date');
     const now = textIn('', String(b.currentPage || 0), 'number', { min: 0, inputmode: 'numeric' });
     const pages = textIn('', '0', 'number', { min: 0, inputmode: 'numeric' });
-    const mins = textIn('', '0', 'number', { min: 0, inputmode: 'numeric' });
+    const mins = timeIn(0);
     // An earlier day (adding old sessions) works from what was logged before that day and
     // leaves where you're up to now alone; your newest session works from your current page.
     const logs = () => b.log || [];
     const isLatest = () => { const d = date.value || todayISO(); return !logs().some((l) => (l.date || '') > d); };
     const startOfRead = () => { const r = (b.reads || []).filter((x) => x.start).at(-1); return r ? r.start : ''; };
+    const isToday = () => (date.value || todayISO()) >= todayISO();
     const before = () => {
-      if (isLatest()) return Number(b.currentPage) || 0;
+      if (isLatest() && isToday()) return Number(b.currentPage) || 0;
       const d = date.value, s0 = startOfRead();
       return logs().filter((l) => (l.date || '') <= d && (!s0 || s0 > d || (l.date || '') >= s0)).reduce((t, l) => t + (Number(l.pages) || 0), 0);
     };
     const nowHint = h('small', { class: 'v-hint' });
-    const pastNote = h('p', { class: 'v-hint v-past', hidden: true }, '☾ An earlier day: this goes into your log in date order and won\'t change the page you\'re on now.');
+    const pastNote = h('p', { class: 'v-hint v-past', hidden: true }, '☾ An earlier day: this goes into your log in date order, and only moves your page on if it gets further than the page you\'re on now.');
     const sync = () => {
       const st = before();
       now.placeholder = String(st);
       nowHint.textContent = `you were on page ${st}${b.totalPages ? ` of ${b.totalPages}` : ''}`;
-      pastNote.hidden = isLatest();
+      pastNote.hidden = isToday();
       if (now.value !== '') pages.value = Math.max(0, Number(now.value) - st);
     };
     now.addEventListener('input', sync); date.addEventListener('change', sync); date.addEventListener('input', sync);
@@ -194,19 +222,22 @@ export function logForm(id) {
       h('p', { class: 'v-p' }, b.title),
       field('When', date), pastNote,
       h('div', { class: 'v-grid2' }, h('label', { class: 'v-field' }, h('span', { class: 'v-lb' }, 'Now on page'), now, nowHint), field('Pages read', pages)),
-      field('Minutes read (optional)', mins, 'Used for your pages-an-hour and time read'),
+      field('Time read (optional)', mins.el, 'Hours, minutes or both. Used for your pages-an-hour and time read'),
       h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Write it in the log ☾')));
     sync();
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const p = Number(pages.value) || 0, m = Number(mins.value) || 0;
+      const p = Number(pages.value) || 0, m = mins.get();
       if (!p && !m) return err(form, 'Add the page you\'re on or how many pages you read.');
       const latest = isLatest();
+      const reached = now.value !== '' ? Number(now.value) : before() + p;   // worked out before this session joins the log
       b.log = b.log || [];
       b.log.push({ date: date.value || todayISO(), pages: p, minutes: m });
       b.log.sort((x, y) => (x.date || '').localeCompare(y.date || ''));
       if (!latest) { commit(); close(); toast('Added to the log ☾'); return; }
-      b.currentPage = now.value !== '' ? Number(now.value) : (Number(b.currentPage) || 0) + p;
+      // today moves you on; an earlier day (filling in old sessions) only moves you on if it gets
+      // further than the page you've already said you're on, so back-filling never overshoots
+      b.currentPage = isToday() ? reached : Math.max(Number(b.currentPage) || 0, reached);
       if (b.status === 'tbr' || b.status === 'paused') { b.status = 'reading'; if (!b.reads?.some((r) => !r.end)) (b.reads = b.reads || []).push({ start: date.value || todayISO(), end: '' }); }
       let done = false;
       if (b.totalPages && b.currentPage >= b.totalPages && b.status === 'reading') {
@@ -224,11 +255,11 @@ export function editLogForm(id, i) {
   const log = (b.log || []).slice().sort((x, y) => (x.date < y.date ? -1 : 1));
   const l = log[Number(i)]; if (!l) return;
   modal('A reading session', (close) => {
-    const date = textIn(l.date, '', 'date'); const pages = textIn(l.pages ?? 0, '0', 'number', { min: 0 }); const mins = textIn(l.minutes ?? 0, '0', 'number', { min: 0 });
-    const form = h('form', { class: 'v-form', novalidate: true }, h('p', { class: 'v-p' }, b.title), field('When', date), h('div', { class: 'v-grid2' }, field('Pages read', pages), field('Minutes read', mins)),
+    const date = textIn(l.date, '', 'date'); const pages = textIn(l.pages ?? 0, '0', 'number', { min: 0 }); const mins = timeIn(l.minutes ?? 0);
+    const form = h('form', { class: 'v-form', novalidate: true }, h('p', { class: 'v-p' }, b.title), field('When', date), h('div', { class: 'v-grid2' }, field('Pages read', pages), field('Time read', mins.el)),
       h('div', { class: 'v-actions' }, h('button', { type: 'button', class: 'v-link danger', onclick: async () => { if (await confirmBox('Delete this reading session?')) { b.log = b.log.filter((x) => x !== l); commit(); close(); } } }, 'Delete'),
         h('button', { type: 'submit', class: 'v-go' }, 'Save ☾')));
-    form.addEventListener('submit', (e) => { e.preventDefault(); Object.assign(l, { date: date.value || l.date, pages: Number(pages.value) || 0, minutes: Number(mins.value) || 0 }); commit(); close(); });
+    form.addEventListener('submit', (e) => { e.preventDefault(); Object.assign(l, { date: date.value || l.date, pages: Number(pages.value) || 0, minutes: mins.get() }); commit(); close(); });
     return form;
   });
 }

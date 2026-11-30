@@ -1,7 +1,7 @@
 // Pieces several pages share, written the same way your queries write them.
-import { html, join, none, img, hasPic } from './html.js?v=202611301729';
-import { L } from './note.js?v=202611301729';
-import { R, fmt, lc, authorInfo, inlineMd, hm, todayISO } from './rows.js?v=202611301729';
+import { html, join, none, img, hasPic } from './html.js?v=202611301749';
+import { L } from './note.js?v=202611301749';
+import { R, fmt, lc, authorInfo, inlineMd, hm, todayISO } from './rows.js?v=202611301749';
 
 export const stars = (rt, cls = 'bs-stars') => html`<span class="${cls}" data-s="--r:${rt * 20}%"></span>`;
 export const flames = (sp, cls = 'bs-flames') => html`<span class="${cls}" data-s="--s:${sp * 20}%"></span>`;
