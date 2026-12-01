@@ -925,3 +925,6 @@ body.vault-enchanted .qd-float.below::after { background: #fff; }
 .v-loose { margin-top: 14px; display: grid; gap: 6px; }
 .v-looserow { justify-content: space-between; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; background: color-mix(in srgb, var(--acc) 8%, transparent); font: 13.5px var(--f-serif); }
 .v-looserow > span { flex: 1; }
+
+/* "Google sign-in ran out · tap to reconnect": make the note look and act like a button */
+.v-save.expired { pointer-events: auto; cursor: pointer; color: #f2bccd; text-decoration: underline; text-underline-offset: 3px; }
