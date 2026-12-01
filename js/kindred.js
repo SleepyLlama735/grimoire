@@ -1,10 +1,10 @@
 // Kindred tomes: books on your own shelf that share the most with a chosen one.
 // The tarot pop-up (from the book page button or the card seal) and the finder on the bookshelf.
-import { books, R } from './rows.js?v=202612011030';
-import { book as getBook } from './store.js?v=202612011030';
-import { h } from './util.js?v=202612011030';
-import { img, hasPic, toFragment } from './html.js?v=202612011030';
-import { search, rerender } from './uistate.js?v=202612011030';
+import { books, R } from './rows.js?v=202612011845';
+import { book as getBook } from './store.js?v=202612011845';
+import { h } from './util.js?v=202612011845';
+import { img, hasPic, toFragment } from './html.js?v=202612011845';
+import { search, rerender } from './uistate.js?v=202612011845';
 
 const SRC = { tbr: (x) => x.st === 'tbr', up: (x) => x.st === 'upcoming', read: (x) => x.st === 'finished' };
 export const SRC_LABEL = { tbr: 'TBR', up: 'Upcoming', read: 'Read' };
@@ -47,7 +47,7 @@ const why = (shared) => {
 // ---------------------------------------------------------------- the tarot pop-up
 export function kindredPop(id) {
   if (!getBook(id)) return;
-  import('./ui.js?v=202612011030').then(({ modal }) => {
+  import('./ui.js?v=202612011845').then(({ modal }) => {
     const { src, pick } = kindred(id);
     modal(`The cards for ${src.name}`, (close) => {
       const go = (hash) => { close(); location.hash = hash; };
@@ -117,7 +117,7 @@ export function finderState() {
 
 // "which book?": type a few letters of the title or author (a list of 500 books would be no use)
 function pickStart() {
-  import('./ui.js?v=202612011030').then(({ modal, field, textIn, suggest }) => modal('Start from which book?', (close) => {
+  import('./ui.js?v=202612011845').then(({ modal, field, textIn, suggest }) => modal('Start from which book?', (close) => {
     const rows = books().map(R).filter((x) => x.st !== 'trash');
     const label = (x) => `${x.name}${x.aus.length ? ' · ' + x.aus.join(' & ') : ''}`;
     const byLabel = new Map(rows.map((x) => [label(x).toLowerCase(), x.id]));

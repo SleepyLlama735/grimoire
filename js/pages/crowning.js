@@ -1,10 +1,10 @@
 // The Crowning: a book for each month, then they fight it out.
 // Round I: Jan v Feb, Mar v Apr … · Round II: each half crowns one of its three winners · the final.
-import { html, none, img, hasPic } from '../html.js?v=202612011030';
-import { note, B, L } from '../note.js?v=202612011030';
-import { lib, book as getBook } from '../store.js?v=202612011030';
-import { R, books, MONTHS, MON } from '../rows.js?v=202612011030';
-import { archiveYears } from './archive.js?v=202612011030';
+import { html, none, img, hasPic } from '../html.js?v=202612011845';
+import { note, B, L } from '../note.js?v=202612011845';
+import { lib, book as getBook } from '../store.js?v=202612011845';
+import { R, books, MONTHS, MON } from '../rows.js?v=202612011845';
+import { archiveYears } from './archive.js?v=202612011845';
 
 // books you finished in a month (newest read counts), best rated first
 export function monthBooks(Y, m) {

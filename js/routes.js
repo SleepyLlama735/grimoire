@@ -1,17 +1,17 @@
 // Which page each address shows.
-import { dashboard } from './pages/dashboard.js?v=202612011030';
-import { shelfPage } from './pages/shelf.js?v=202612011030';
-import { bookPage } from './pages/book.js?v=202612011030';
-import { authorsPage, authorPage } from './pages/people.js?v=202612011030';
-import { tagDash, tagPage } from './pages/tags.js?v=202612011030';
-import { seriesDash, seriesPage } from './pages/series.js?v=202612011030';
-import { upcomingPage } from './pages/upcoming.js?v=202612011030';
-import { archiveHub, archivePage } from './pages/archive.js?v=202612011030';
-import { quoteDash, quoteVault } from './pages/quotes.js?v=202612011030';
-import { manhwaDash, manhwaShelf, manhwaPage } from './pages/manhwa.js?v=202612011030';
-import { settingsPage } from './pages/settings.js?v=202612011030';
-import { crowningPage } from './pages/crowning.js?v=202612011030';
-import { heartsPage } from './pages/hearts.js?v=202612011030';
+import { dashboard } from './pages/dashboard.js?v=202612011845';
+import { shelfPage } from './pages/shelf.js?v=202612011845';
+import { bookPage } from './pages/book.js?v=202612011845';
+import { authorsPage, authorPage } from './pages/people.js?v=202612011845';
+import { tagDash, tagPage } from './pages/tags.js?v=202612011845';
+import { seriesDash, seriesPage } from './pages/series.js?v=202612011845';
+import { upcomingPage } from './pages/upcoming.js?v=202612011845';
+import { archiveHub, archivePage } from './pages/archive.js?v=202612011845';
+import { quoteDash, quoteVault } from './pages/quotes.js?v=202612011845';
+import { manhwaDash, manhwaShelf, manhwaPage } from './pages/manhwa.js?v=202612011845';
+import { settingsPage } from './pages/settings.js?v=202612011845';
+import { crowningPage } from './pages/crowning.js?v=202612011845';
+import { heartsPage } from './pages/hearts.js?v=202612011845';
 
 export function route() {
   const [p, a] = location.hash.replace(/^#\/?/, '').split('/').map((x) => { try { return decodeURIComponent(x || ''); } catch { return ''; } });

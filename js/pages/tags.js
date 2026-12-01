@@ -1,10 +1,10 @@
 // The Genre / Trope dashes and each genre or trope's own page (cssclasses: bs-page).
-import { html, join, none, img, hasPic } from '../html.js?v=202612011030';
-import { note, B, L } from '../note.js?v=202612011030';
-import { R, books, uniq, by, lc, r1, avg, parse } from '../rows.js?v=202612011030';
-import { shelfCard, stars, flames, aLink } from '../parts.js?v=202612011030';
-import { search } from '../uistate.js?v=202612011030';
-import { searchCallout } from './shelf.js?v=202612011030';
+import { html, join, none, img, hasPic } from '../html.js?v=202612011845';
+import { note, B, L } from '../note.js?v=202612011845';
+import { R, books, uniq, by, lc, r1, avg, parse } from '../rows.js?v=202612011845';
+import { shelfCard, stars, flames, aLink } from '../parts.js?v=202612011845';
+import { search } from '../uistate.js?v=202612011845';
+import { searchCallout } from './shelf.js?v=202612011845';
 
 const top = (list) => { const c = new Map(); for (const v of list) c.set(v, (c.get(v) || 0) + 1); return [...c.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
 

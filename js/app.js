@@ -4,20 +4,20 @@ if (window.top !== window.self) {
   document.body.textContent = 'The Grimoire only works when opened directly, not inside another site.';
   throw new Error('framed');
 }
-import './float.js?v=202612011030';
-import { h, toast } from './util.js?v=202612011030';
-import { state, onChange, signIn, startDemo, hasUnsaved, isDemo, lib, commit, remembered, resume, renew } from './store.js?v=202612011030';
-import { CLIENT_ID } from './config.js?v=202612011030';
-import { mount } from './html.js?v=202612011030';
-import { clearMemo } from './rows.js?v=202612011030';
-import { route } from './routes.js?v=202612011030';
-import { THEMES, PALETTES } from './themes.js?v=202612011030';
-import { act } from './actions.js?v=202612011030';
-import { drawRail } from './rail.js?v=202612011030';
-import { initZoom } from './zoom.js?v=202612011030';
-import { railState } from './note.js?v=202612011030';
-import { shutBell } from './pages/dashboard.js?v=202612011030';
-import { search, setRender } from './uistate.js?v=202612011030';
+import './float.js?v=202612011845';
+import { h, toast } from './util.js?v=202612011845';
+import { state, onChange, signIn, startDemo, hasUnsaved, isDemo, lib, commit, remembered, resume, renew } from './store.js?v=202612011845';
+import { CLIENT_ID } from './config.js?v=202612011845';
+import { mount } from './html.js?v=202612011845';
+import { clearMemo } from './rows.js?v=202612011845';
+import { route } from './routes.js?v=202612011845';
+import { THEMES, PALETTES } from './themes.js?v=202612011845';
+import { act } from './actions.js?v=202612011845';
+import { drawRail } from './rail.js?v=202612011845';
+import { initZoom } from './zoom.js?v=202612011845';
+import { railState } from './note.js?v=202612011845';
+import { shutBell } from './pages/dashboard.js?v=202612011845';
+import { search, setRender } from './uistate.js?v=202612011845';
 
 const view = document.getElementById('view');
 const saveNote = document.getElementById('v-save');
@@ -26,6 +26,7 @@ const saveNote = document.getElementById('v-save');
 export function applyTheme() {
   const s = lib().settings || {};
   const cl = document.body.classList;
+  document.documentElement.classList.toggle('v-nomotion', s.motion === false);
   for (const [k] of THEMES) cl.remove(k);
   for (const [k] of PALETTES) cl.remove(k);
   cl.add(s.theme || 'vault-indigo');
@@ -114,6 +115,17 @@ function showSave() {
   saveNote.textContent = isDemo() ? 'demo · nothing is kept' : { pending: 'saving soon…', saving: 'saving…', saved: 'saved ✦', error: 'not saved yet: will try again', expired: 'Google sign-in ran out · tap to reconnect ☾', ready: '' }[state.status] || '';
   saveNote.tabIndex = state.status === 'expired' ? 0 : -1;
 }
+// Moving effects pause whenever nobody is looking at them: the window isn't focused (say,
+// you're watching something on another screen), the tab is hidden, or a pop-up or form
+// covers the page. See css/calm.css.
+const stillNow = () => document.documentElement.classList.toggle('v-still',
+  document.hidden || !document.hasFocus() || !!document.querySelector('.bp-pop[open], .gt-pop[open], details.up-ev[open], body > .v-back'));
+addEventListener('focus', stillNow);
+addEventListener('blur', stillNow);
+document.addEventListener('visibilitychange', stillNow);
+document.addEventListener('toggle', stillNow, true);                          // pop-ups opening and closing
+new MutationObserver(stillNow).observe(document.body, { childList: true });   // forms appearing and going
+stillNow();
 // the "tap to reconnect" note (any tap reconnects; this is for keyboards too)
 const reconnect = () => { if (state.status === 'expired') renew().catch((e) => toast(e.message)); };
 saveNote.addEventListener('click', reconnect);
@@ -157,7 +169,7 @@ window.addEventListener('hashchange', () => { lastHash = null; render(); });
 window.addEventListener('beforeunload', (e) => { if (hasUnsaved()) { e.preventDefault(); e.returnValue = ''; } });
 
 if (new URLSearchParams(location.search).has('demo')) {
-  import('./demo.js?v=202612011030').then((m) => { startDemo(m.demoLibrary()); toast('This is the demo: have a look around. Nothing is kept.'); });
+  import('./demo.js?v=202612011845').then((m) => { startDemo(m.demoLibrary()); toast('This is the demo: have a look around. Nothing is kept.'); });
 } else if (remembered()) {
   // this device remembers you: open straight away if the sign-in pass is still good
   resume().then((ok) => { if (!ok) gate(); });

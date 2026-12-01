@@ -1,5 +1,5 @@
 // Made-up books for the demo, so friends can look around before signing in.
-import { iso } from './util.js?v=202612011030';
+import { iso } from './util.js?v=202612011845';
 
 const d = (offset) => iso(new Date(Date.now() + offset * 86400000));
 const y = new Date().getFullYear();

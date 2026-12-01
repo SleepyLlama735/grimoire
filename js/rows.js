@@ -1,6 +1,6 @@
 // What each of your Dataview queries works out from a book's properties,
 // worked out once here so every page reads the same values.
-import { lib } from './store.js?v=202612011030';
+import { lib } from './store.js?v=202612011845';
 
 // ---------------------------------------------------------------- dates
 export const pad = (n, w = 2) => String(n).padStart(w, '0');

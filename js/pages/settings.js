@@ -1,12 +1,12 @@
 // Settings: your Style Settings choices (vault theme, light theme + palette, backdrop,
 // classic plum), the dashboard name, goals, the sale bell, versions and leaving.
-import { h, toast } from '../util.js?v=202612011030';
-import { html } from '../html.js?v=202612011030';
-import { note, B } from '../note.js?v=202612011030';
-import { lib, commit, isDemo, listVersions, restoreVersion, signOut, wipeAll, remembered, setKeep, mirrorToDrive, mirrorInfo, allowMirror, driveStorage } from '../store.js?v=202612011030';
-import { field, textIn, btn, confirmBox, chips } from '../ui.js?v=202612011030';
-import { THEMES, PALETTES } from '../themes.js?v=202612011030';
-import { subsForm } from '../forms2.js?v=202612011030';
+import { h, toast } from '../util.js?v=202612011845';
+import { html } from '../html.js?v=202612011845';
+import { note, B } from '../note.js?v=202612011845';
+import { lib, commit, isDemo, listVersions, restoreVersion, signOut, wipeAll, remembered, setKeep, mirrorToDrive, mirrorInfo, allowMirror, driveStorage } from '../store.js?v=202612011845';
+import { field, textIn, btn, confirmBox, chips } from '../ui.js?v=202612011845';
+import { THEMES, PALETTES } from '../themes.js?v=202612011845';
+import { subsForm } from '../forms2.js?v=202612011845';
 
 const box = (title, ...kids) => h('section', { class: 'v-set' }, h('div', { class: 'v-ct' }, title), ...kids);
 
@@ -24,6 +24,7 @@ function build() {
   const theme = chips(THEMES, S.theme || 'vault-indigo'); theme.addEventListener('change', () => set('theme', theme.get()));
   const light = chips([['yes', '☀ Light theme']], S.light ? ['yes'] : [], true); light.addEventListener('change', () => set('light', light.get().length > 0));
   const pal = chips(PALETTES, S.palette || 'vault-pal-rose'); pal.addEventListener('change', () => set('palette', pal.get()));
+  const motion = chips([['yes', '✦ Moving effects']], S.motion === false ? [] : ['yes'], true); motion.addEventListener('change', () => set('motion', motion.get().length > 0));
 
   const title = textIn(S.title, 'The reading grimoire');
   title.addEventListener('change', () => { set('title', title.value.trim()); toast('Saved ✦'); });
@@ -43,6 +44,7 @@ function build() {
   return h('div', { class: 'v-settings' },
     box('Vault theme', h('p', { class: 'v-p small' }, 'Colours for every page.'), theme),
     box('Light theme', light, h('p', { class: 'v-p small' }, 'Sits over the dark theme above; switch it off to go straight back.'), field('Light theme colours', pal)),
+    box('Moving effects', motion, h('p', { class: 'v-p small' }, 'The twinkling, shimmering and drifting. They already pause when the Grimoire isn\'t the window you\'re using, or a pop-up is open; switch them off if your computer still feels slow.')),
     box('Your grimoire', field('Name on the dashboard', title), field(`Books to read in ${y}`, goal), field('Ring the sale bell this many days before a sale', bell), btn('Subscription boxes ✦', () => subsForm(), 'v-btn ghost')),
     box('Where your books live',
       h('p', { class: 'v-p' }, isDemo() ? 'This is the demo: nothing you change here is kept anywhere.'
