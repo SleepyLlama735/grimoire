@@ -1,17 +1,23 @@
-import './float.js?v=202611302144';
-import { h, toast } from './util.js?v=202611302144';
-import { state, onChange, signIn, startDemo, hasUnsaved, isDemo, lib, commit, remembered, resume } from './store.js?v=202611302144';
-import { CLIENT_ID } from './config.js?v=202611302144';
-import { mount } from './html.js?v=202611302144';
-import { clearMemo } from './rows.js?v=202611302144';
-import { route } from './routes.js?v=202611302144';
-import { THEMES, PALETTES } from './themes.js?v=202611302144';
-import { act } from './actions.js?v=202611302144';
-import { drawRail } from './rail.js?v=202611302144';
-import { initZoom } from './zoom.js?v=202611302144';
-import { railState } from './note.js?v=202611302144';
-import { shutBell } from './pages/dashboard.js?v=202611302144';
-import { search, setRender } from './uistate.js?v=202611302144';
+// Never run inside another website's frame (stops "clickjacking": a page hiding the app under
+// its own buttons). GitHub Pages can't send the header that does this, so it's done here.
+if (window.top !== window.self) {
+  document.body.textContent = 'The Grimoire only works when opened directly, not inside another site.';
+  throw new Error('framed');
+}
+import './float.js?v=202612011030';
+import { h, toast } from './util.js?v=202612011030';
+import { state, onChange, signIn, startDemo, hasUnsaved, isDemo, lib, commit, remembered, resume, renew } from './store.js?v=202612011030';
+import { CLIENT_ID } from './config.js?v=202612011030';
+import { mount } from './html.js?v=202612011030';
+import { clearMemo } from './rows.js?v=202612011030';
+import { route } from './routes.js?v=202612011030';
+import { THEMES, PALETTES } from './themes.js?v=202612011030';
+import { act } from './actions.js?v=202612011030';
+import { drawRail } from './rail.js?v=202612011030';
+import { initZoom } from './zoom.js?v=202612011030';
+import { railState } from './note.js?v=202612011030';
+import { shutBell } from './pages/dashboard.js?v=202612011030';
+import { search, setRender } from './uistate.js?v=202612011030';
 
 const view = document.getElementById('view');
 const saveNote = document.getElementById('v-save');
@@ -105,8 +111,13 @@ document.addEventListener('click', (e) => { for (const m of document.querySelect
 
 function showSave() {
   saveNote.className = 'v-save ' + state.status;
-  saveNote.textContent = isDemo() ? 'demo · nothing is kept' : { pending: 'saving soon…', saving: 'saving…', saved: 'saved ✦', error: 'not saved yet: will try again', ready: '' }[state.status] || '';
+  saveNote.textContent = isDemo() ? 'demo · nothing is kept' : { pending: 'saving soon…', saving: 'saving…', saved: 'saved ✦', error: 'not saved yet: will try again', expired: 'Google sign-in ran out · tap to reconnect ☾', ready: '' }[state.status] || '';
+  saveNote.tabIndex = state.status === 'expired' ? 0 : -1;
 }
+// the "tap to reconnect" note (any tap reconnects; this is for keyboards too)
+const reconnect = () => { if (state.status === 'expired') renew().catch((e) => toast(e.message)); };
+saveNote.addEventListener('click', reconnect);
+saveNote.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); reconnect(); } });
 
 // ---------------------------------------------------------------- sign in
 function gate(msg) {
@@ -115,7 +126,7 @@ function gate(msg) {
   const label = back?.email ? `Continue as ${back.email} ☾` : 'Open my grimoire ☾';
   const go = h('button', { type: 'button', class: 'v-go big' }, label);
   const keep = h('input', { type: 'checkbox', checked: true });
-  const keepRow = h('label', { class: 'v-keep' }, keep, h('span', {}, 'Keep me signed in on this device'));
+  const keepRow = h('label', { class: 'v-keep' }, keep, h('span', {}, 'Remember my Google account on this device'));
   const err = h('p', { class: 'v-err', role: 'alert', hidden: !msg }, msg || '');
   go.addEventListener('click', async () => {
     if (notSet) { err.hidden = false; err.textContent = 'This copy of the app isn\'t set up with Google yet. See the setup guide (step 2).'; return; }
@@ -131,12 +142,13 @@ function gate(msg) {
       go, keepRow, err,
       h('p', { class: 'v-p small' }, back
         ? 'This device remembers which Google account to use. Your library itself is only ever in your Drive.'
-        : 'You\'ll be asked to let the app keep its own private file in your Drive. It can\'t see any of your other files. "Keep me signed in" only remembers your sign-in on this device, never your library.'),
+        : 'You\'ll be asked to let the app keep its own private file in your Drive. It can\'t see any of your other files. "Remember my Google account" only remembers which account you use, never your library or your sign-in pass.'),
       back ? null : h('a', { class: 'v-link', href: '?demo' }, 'Just looking? Try the demo')].filter(Boolean))));
 }
 
 onChange((kind) => {
   if (kind === 'lib') render();
+  else if (kind === 'conflict') toast('Your library was also changed on another device. That version is kept in Settings › Earlier versions.');
   else if (kind === 'status') { if (state.status === 'loading') view.replaceChildren(h('div', { class: 'v-gate' }, h('div', { class: 'v-loading' }, '☾ opening your grimoire…'))); else showSave(); }
 });
 // every fresh load (or refresh) opens on the homepage
@@ -145,7 +157,7 @@ window.addEventListener('hashchange', () => { lastHash = null; render(); });
 window.addEventListener('beforeunload', (e) => { if (hasUnsaved()) { e.preventDefault(); e.returnValue = ''; } });
 
 if (new URLSearchParams(location.search).has('demo')) {
-  import('./demo.js?v=202611302144').then((m) => { startDemo(m.demoLibrary()); toast('This is the demo: have a look around. Nothing is kept.'); });
+  import('./demo.js?v=202612011030').then((m) => { startDemo(m.demoLibrary()); toast('This is the demo: have a look around. Nothing is kept.'); });
 } else if (remembered()) {
   // this device remembers you: open straight away if the sign-in pass is still good
   resume().then((ok) => { if (!ok) gate(); });

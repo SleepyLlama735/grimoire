@@ -1,12 +1,12 @@
 // The pop-up forms: add / edit a book, log a reading session, a quote, a manhwa,
 // an author's details, a series. No HTML or code for anyone to type.
-import { h, uid, todayISO, toast, uniq } from './util.js?v=202611302144';
-import { lib, commit, saveCover, deleteCover, book as getBook } from './store.js?v=202611302144';
-import { plain } from './parts.js?v=202611302144';
-import { fmt, LOOSE_ID } from './rows.js?v=202611302144';
-import { moodList, DNF_WHY } from './extras.js?v=202611302144';
-import { STATUSES, allTags, allFormats, allAuthors } from './stats.js?v=202611302144';
-import { modal, field, textIn, area, chips, starPick, tagInput, coverPick, confirmBox, suggest } from './ui.js?v=202611302144';
+import { h, uid, todayISO, toast, uniq, safeHref } from './util.js?v=202612011030';
+import { lib, commit, saveCover, deleteCover, book as getBook } from './store.js?v=202612011030';
+import { plain } from './parts.js?v=202612011030';
+import { fmt, LOOSE_ID } from './rows.js?v=202612011030';
+import { moodList, DNF_WHY } from './extras.js?v=202612011030';
+import { STATUSES, allTags, allFormats, allAuthors } from './stats.js?v=202612011030';
+import { modal, field, textIn, area, chips, starPick, tagInput, coverPick, confirmBox, suggest } from './ui.js?v=202612011030';
 
 export const BDK = [['plot', 'Plot'], ['characters', 'Characters'], ['writing', 'Writing'], ['world', 'World'], ['ending', 'Ending']];
 const STATUS_OPTS = STATUSES.map(([k, l, g]) => [k, `${g} ${l}`]);
@@ -328,7 +328,7 @@ export function authorForm(name) {
       h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Save ✦')));
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      lib().authors[name] = { ...a, image: image.get(), genres: genres.get(), bio: bio.value, goodreads: link.value.trim(), fave: flags.get().includes('fave'), readBefore: flags.get().includes('rb'),
+      lib().authors[name] = { ...a, image: image.get(), genres: genres.get(), bio: bio.value, goodreads: safeHref(link.value.trim()) === '#' ? '' : safeHref(link.value.trim()), fave: flags.get().includes('fave'), readBefore: flags.get().includes('rb'),
         quotes: quotes.value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const i = l.lastIndexOf(' | '); return i > 0 ? { text: l.slice(0, i).trim(), from: l.slice(i + 3).trim() } : { text: l }; }) };
       commit(); close(); toast('Saved ✦');
     });

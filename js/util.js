@@ -40,7 +40,7 @@ export function safeImg(v) {
   const s = String(v || '').trim();
   if (!s) return '';
   if (s.startsWith('blob:') || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(s)) return s;
-  try { const u = new URL(s); if (u.protocol === 'https:' || u.protocol === 'http:') return u.href; } catch {}
+  try { const u = new URL(s); if (u.protocol === 'https:') return u.href; } catch {}
   return '';
 }
 

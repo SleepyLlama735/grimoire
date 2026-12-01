@@ -1,12 +1,12 @@
 // Settings: your Style Settings choices (vault theme, light theme + palette, backdrop,
 // classic plum), the dashboard name, goals, the sale bell, versions and leaving.
-import { h, toast } from '../util.js?v=202611302144';
-import { html } from '../html.js?v=202611302144';
-import { note, B } from '../note.js?v=202611302144';
-import { lib, commit, isDemo, listVersions, restoreVersion, signOut, wipeAll, remembered, setKeep, mirrorToDrive, mirrorInfo, allowMirror, driveStorage } from '../store.js?v=202611302144';
-import { field, textIn, btn, confirmBox, chips } from '../ui.js?v=202611302144';
-import { THEMES, PALETTES } from '../themes.js?v=202611302144';
-import { subsForm } from '../forms2.js?v=202611302144';
+import { h, toast } from '../util.js?v=202612011030';
+import { html } from '../html.js?v=202612011030';
+import { note, B } from '../note.js?v=202612011030';
+import { lib, commit, isDemo, listVersions, restoreVersion, signOut, wipeAll, remembered, setKeep, mirrorToDrive, mirrorInfo, allowMirror, driveStorage } from '../store.js?v=202612011030';
+import { field, textIn, btn, confirmBox, chips } from '../ui.js?v=202612011030';
+import { THEMES, PALETTES } from '../themes.js?v=202612011030';
+import { subsForm } from '../forms2.js?v=202612011030';
 
 const box = (title, ...kids) => h('section', { class: 'v-set' }, h('div', { class: 'v-ct' }, title), ...kids);
 
@@ -50,8 +50,8 @@ function build() {
       h('p', { class: 'v-p small' }, `${L.books.length} books · ${L.quotes.length} quotes · ${L.manhwa.length} manhwa`),
       ...(isDemo() ? [] : [(() => {
         const cb = h('input', { type: 'checkbox', checked: !!remembered() });
-        cb.addEventListener('change', () => { setKeep(cb.checked); toast(cb.checked ? 'This device will keep you signed in ✦' : 'This device has forgotten your sign-in'); });
-        return h('label', { class: 'v-keep' }, cb, h('span', {}, 'Keep me signed in on this device (remembers only your sign-in, never your library)'));
+        cb.addEventListener('change', () => { setKeep(cb.checked); toast(cb.checked ? 'This device will remember your account ✦' : 'This device has forgotten your account'); });
+        return h('label', { class: 'v-keep' }, cb, h('span', {}, 'Remember my Google account on this device (only which account, never your library)'));
       })()])),
     box('Where your library lives',
       h('p', { class: 'v-p small' }, 'The app works from a private, hidden app folder in your Google Drive. A copy you can see is also kept in My Drive › Grimoire › “Grimoire library.json”, updated every few minutes while you make changes.'),
@@ -82,7 +82,7 @@ function build() {
       h('div', { class: 'v-row v-center' },
         isDemo() ? null : btn('Sign out', () => signOut(), 'v-btn ghost'),
         btn('Delete everything', async () => {
-          if (await confirmBox('This deletes your whole library, every cover and every earlier version from your Google Drive. It can\'t be undone.', 'Delete everything') &&
-              await confirmBox('Really? Every book, quote and manhwa will be gone for good.', 'Yes, delete it all')) { await wipeAll(); }
+          if (await confirmBox('This deletes your whole library, every cover, every earlier version and the copy in My Drive › Grimoire from your Google Drive. It can\'t be undone.', 'Delete everything') &&
+              await confirmBox('Really? Every book, quote and manhwa will be gone for good.', 'Yes, delete it all')) { try { await wipeAll(); } catch (e) { toast(`Not everything was deleted: ${e.message} Try again.`); } }
         }, 'v-btn danger'))));
 }

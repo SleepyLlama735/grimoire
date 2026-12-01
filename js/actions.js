@@ -1,19 +1,19 @@
 // What the app's own buttons do (add, edit, log, settings…).
-import { lib, commit, book as getBook } from './store.js?v=202611302144';
-import { toast } from './util.js?v=202611302144';
-import { bookForm, logForm, editLogForm, quoteForm, manhwaForm, chapterForm, arcForm, goalForm, authorForm, seriesForm, pictureForm, pickBook, pickQuote } from './forms.js?v=202611302144';
-import { recapForm, charForm, loreForm, denForm, seriesQuoteForm, editionForm, subsForm, toggleSkip, heartForm } from './forms2.js?v=202611302144';
-import { search } from './uistate.js?v=202611302144';
-import { monthBooks } from './pages/crowning.js?v=202611302144';
-import { shutBell } from './pages/dashboard.js?v=202611302144';
-import { rerender } from './uistate.js?v=202611302144';
+import { lib, commit, book as getBook } from './store.js?v=202612011030';
+import { toast } from './util.js?v=202612011030';
+import { bookForm, logForm, editLogForm, quoteForm, manhwaForm, chapterForm, arcForm, goalForm, authorForm, seriesForm, pictureForm, pickBook, pickQuote } from './forms.js?v=202612011030';
+import { recapForm, charForm, loreForm, denForm, seriesQuoteForm, editionForm, subsForm, toggleSkip, heartForm } from './forms2.js?v=202612011030';
+import { search } from './uistate.js?v=202612011030';
+import { monthBooks } from './pages/crowning.js?v=202612011030';
+import { shutBell } from './pages/dashboard.js?v=202612011030';
+import { rerender } from './uistate.js?v=202612011030';
 
 const idx = (v) => (v === '' || v == null ? null : Number(v));
 function pickManhwa(then) {
   const m = lib().manhwa;
   if (!m.length) return toast('Add a manhwa first ✦');
   if (m.length === 1) return then(m[0]);
-  import('./ui.js?v=202611302144').then(({ modal, field }) => import('./util.js?v=202611302144').then(({ h }) => modal('Which series?', (close) => {
+  import('./ui.js?v=202612011030').then(({ modal, field }) => import('./util.js?v=202612011030').then(({ h }) => modal('Which series?', (close) => {
     const sel = h('select', { class: 'v-in' }, m.slice().sort((a, b) => (a.title || '').localeCompare(b.title || '')).map((x) => h('option', { value: x.id }, x.title)));
     const form = h('form', { class: 'v-form', novalidate: true }, field('Series', sel), h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Next ☾')));
     form.addEventListener('submit', (e) => { e.preventDefault(); close(); then(m.find((x) => x.id === sel.value)); });
@@ -23,12 +23,12 @@ function pickManhwa(then) {
 
 export function act(key) {
   const [k, ...rest] = String(key).split(':');
-  const a = rest.map((x) => decodeURIComponent(x));
+  const a = rest.map((x) => { try { return decodeURIComponent(x); } catch { return ''; } });
   switch (k) {
     case 'back': history.length > 1 ? history.back() : (location.hash = '#/'); break;
     case 'go': location.hash = a.join(':'); break;
-    case 'kin': import('./kindred.js?v=202611302144').then((m) => m.kindredPop(a[0])); break;
-    case 'kinf': import('./kindred.js?v=202611302144').then((m) => m.kinAct(a)); break;
+    case 'kin': import('./kindred.js?v=202612011030').then((m) => m.kindredPop(a[0])); break;
+    case 'kinf': import('./kindred.js?v=202612011030').then((m) => m.kinAct(a)); break;
     case 'goal': goalForm(String(new Date().getFullYear())); break;
     case 'bell-ok': shutBell(); rerender(); break;
     case 'add-book': bookForm(null); break;

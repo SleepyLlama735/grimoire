@@ -2,13 +2,14 @@
 // Signed in: one file (library.json) in the person's OWN Google Drive, in the
 // hidden app folder only this app can see. Nothing is kept on the device
 // or on any server of yours: the library is held in memory while the app is open.
-// If you choose "keep me signed in", this device remembers only your Google sign-in pass
-// (it runs out after about an hour) and which account to use: never any of your library.
+// If you choose "keep me signed in", this device remembers only which Google account to use.
+// The sign-in pass itself (Google makes it run out after an hour) is kept only for this tab,
+// so a refresh doesn't ask again, but it is never left in the browser's long-term storage.
 // Every save first keeps the previous version (up to 30 of them) in the same
 // hidden folder, so nothing is ever lost and any earlier version can be restored.
 
-import { CLIENT_ID } from './config.js?v=202611302144';
-import { uid, todayISO } from './util.js?v=202611302144';
+import { CLIENT_ID } from './config.js?v=202612011030';
+import { uid, todayISO } from './util.js?v=202612011030';
 
 const SCOPE_APP = 'https://www.googleapis.com/auth/drive.appdata';
 const SCOPE_FILE = 'https://www.googleapis.com/auth/drive.file';   // only files this app makes: the visible copy in a "Grimoire" folder
@@ -26,25 +27,33 @@ export const blank = () => ({
 
 let token = null, tokenExp = 0, tokenClient = null;
 
-// ---- "keep me signed in on this device": the sign-in pass + which account, nothing else
-const KEY = 'grimoire.signin';
+// ---- "keep me signed in on this device": which account to use, nothing else
+const KEY = 'grimoire.signin', PASS = 'grimoire.pass';
 const store = {
   get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
-  set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* private window: just don't remember */ } },
-  clear() { try { localStorage.removeItem(KEY); } catch { /* nothing to clear */ } },
+  set(v) { try { localStorage.setItem(KEY, JSON.stringify({ keep: !!v.keep, email: v.email || '' })); } catch { /* private window: just don't remember */ } },
+  clear() { try { localStorage.removeItem(KEY); } catch { /* nothing to clear */ } passStore.clear(); },
 };
+// the pass lives only as long as this tab (sessionStorage), never in long-term storage
+const passStore = {
+  get() { try { return JSON.parse(sessionStorage.getItem(PASS) || 'null'); } catch { return null; } },
+  set(v) { try { sessionStorage.setItem(PASS, JSON.stringify(v)); } catch { /* fine: just ask again */ } },
+  clear() { try { sessionStorage.removeItem(PASS); } catch { /* nothing to clear */ } },
+};
+// older versions kept the pass in long-term storage: take it out
+{ const old = store.get(); if (old && ('t' in old || 'exp' in old)) { if (old.keep) store.set(old); else store.clear(); } }
 export const remembered = () => { const s = store.get(); return s?.keep ? s : null; };
 function rememberPass() {
-  const s = store.get();
-  if (s?.keep) store.set({ ...s, t: token, exp: tokenExp });
+  if (remembered()) passStore.set({ t: token, exp: tokenExp });
 }
 export function setKeep(on) {
   if (!on) { store.clear(); return; }
-  store.set({ keep: true, email: state.email || '', t: token, exp: tokenExp });
+  store.set({ keep: true, email: state.email || '' });
+  rememberPass();
 }
 let mainId = null, mainModified = null;
 let canMirror = true, lastMirror = 0;
-let demo = false;
+let demo = false, wiping = false;
 let saveTimer = null, saving = false, dirty = false;
 const listeners = new Set();
 const coverCache = new Map();
@@ -65,7 +74,7 @@ export function loadGoogle() {
     document.head.appendChild(sc);
   });
 }
-async function requestToken(prompt, hint = remembered()?.email || '') {
+async function requestToken(prompt, hint = state.email || remembered()?.email || '') {
   await loadGoogle();   // a remembered sign-in opens without Google's script, so fetch it when a new pass is needed
   return new Promise((res, rej) => {
     tokenClient = window.google.accounts.oauth2.initTokenClient({
@@ -75,9 +84,11 @@ async function requestToken(prompt, hint = remembered()?.email || '') {
         if (r.error) return rej(new Error(r.error_description || r.error));
         canMirror = window.google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE_FILE);
         if (!window.google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE_APP)) return rej(new Error('The app needs permission to keep your library in your Google Drive.'));
-        token = r.access_token; tokenExp = Date.now() + (Number(r.expires_in) - 120) * 1000; rememberPass(); res();
+        token = r.access_token; tokenExp = Date.now() + (Number(r.expires_in) - 120) * 1000; rememberPass();
+        if (state.status === 'expired') { setStatus(dirty ? 'pending' : 'saved'); if (dirty) { clearTimeout(saveTimer); saveTimer = setTimeout(save, 300); } }
+        res();
       },
-      error_callback: (e) => rej(new Error(e?.type === 'popup_closed' ? 'The Google window was closed before signing in.' : 'Google sign-in did not finish.')),
+      error_callback: (e) => rej(new Error(e?.type === 'popup_closed' ? 'The Google window was closed before signing in.' : e?.type === 'popup_failed_to_open' ? 'Your browser blocked the Google window. Tap again, or allow pop-ups for this site.' : 'Google sign-in did not finish.')),
     });
     tokenClient.requestAccessToken(hint ? { prompt, login_hint: hint } : { prompt });
   });
@@ -85,16 +96,16 @@ async function requestToken(prompt, hint = remembered()?.email || '') {
 export async function signIn(keep = false) {
   await loadGoogle();
   await requestToken('');
-  if (keep) store.set({ keep: true, email: '', t: token, exp: tokenExp });
+  if (keep) { store.set({ keep: true, email: '' }); rememberPass(); }
   else store.clear();
   await whoAmI();
   await openLibrary();
 }
-// Opening again on a device that remembers you: use the pass if it hasn't run out yet.
+// A refresh in the same tab: use this tab's pass if it hasn't run out yet.
 export async function resume() {
-  const s = remembered();
-  if (!s?.t || !(s.exp > Date.now() + 60000)) return false;
-  token = s.t; tokenExp = s.exp; state.email = s.email || '';
+  const s = remembered(), p = passStore.get();
+  if (!s || !p?.t || !(p.exp > Date.now() + 60000)) return false;
+  token = p.t; tokenExp = p.exp; state.email = s.email || '';
   try { await openLibrary(); loadGoogle().catch(() => {}); return true; } catch { token = null; tokenExp = 0; return false; }
 }
 async function whoAmI() {
@@ -104,13 +115,18 @@ async function whoAmI() {
     const s = store.get(); if (s?.keep) store.set({ ...s, email: state.email });
   } catch { /* the account name is only a nicety */ }
 }
-// The pass runs out after about an hour. Google only lets the app ask for a new one when you
-// tap something, so a tap in the last 10 minutes quietly renews it (no account picker).
+// Google makes the pass run out after an hour, and only lets the app ask for a new one when you
+// tap something. So any tap in the last 15 minutes (or after it has run out) renews it. Google's
+// window opens and closes by itself, because the app tells it which account you use.
 let renewing = false;
-document.addEventListener('pointerdown', () => {
-  if (demo || !token || renewing || Date.now() < tokenExp - 10 * 60000 || !window.google?.accounts?.oauth2) return;
+export function renew() {
+  if (demo || renewing) return Promise.resolve();
   renewing = true;
-  requestToken('').catch(() => {}).finally(() => { renewing = false; });
+  return requestToken('').finally(() => { renewing = false; });
+}
+document.addEventListener('pointerdown', () => {
+  if (demo || !state.email && !token || renewing || Date.now() < tokenExp - 15 * 60000 || !window.google?.accounts?.oauth2) return;
+  renew().catch(() => {});
 }, true);
 export function signOut() {
   if (token && window.google?.accounts?.oauth2) window.google.accounts.oauth2.revoke(token, () => {});
@@ -123,6 +139,11 @@ export function signOut() {
 async function ensureToken() {
   if (demo) return;
   if (token && Date.now() < tokenExp) return;
+  // Without a tap the browser blocks Google's window, so don't try: say so and wait for a tap.
+  if (navigator.userActivation && !navigator.userActivation.isActive) {
+    setStatus('expired');
+    throw new Error('Tap to reconnect to Google.');
+  }
   await requestToken('');
 }
 
@@ -185,11 +206,12 @@ function migrate(d) {
 // every change goes through here: the screen updates at once, the save follows
 export function commit() {
   emit('lib');
-  if (demo) return;
+  if (demo || wiping) return;
   dirty = true; setStatus('pending');
   clearTimeout(saveTimer); saveTimer = setTimeout(save, 1200);
 }
 async function save() {
+  if (wiping) return;
   if (saving) { saveTimer = setTimeout(save, 800); return; }
   saving = true; dirty = false; setStatus('saving');
   try {
@@ -197,15 +219,18 @@ async function save() {
     const meta = await (await api(`${API}/files/${mainId}?fields=modifiedTime`)).json();
     const prev = await (await download(mainId)).text();
     await upload(`version-${new Date().toISOString().replace(/[:.]/g, '-')}.json`, prev, 'application/json');
-    if (meta.modifiedTime !== mainModified) console.info('Library changed on another device since it was opened; that version was kept in Versions.');
+    if (meta.modifiedTime !== mainModified) emit('conflict');   // the other device's version was just kept in Versions
     const r = await upload(MAIN, JSON.stringify(state.lib), 'application/json', mainId);
     mainModified = r.modifiedTime;
     pruneVersions().catch(() => {});
     if (Date.now() - lastMirror > 5 * 60e3) mirrorToDrive().catch(() => {});
     setStatus(dirty ? 'pending' : 'saved');
   } catch (e) {
-    dirty = true; setStatus('error');
-    clearTimeout(saveTimer); saveTimer = setTimeout(save, 15000);   // keeps trying
+    dirty = true;
+    if (state.status !== 'expired') {   // when the pass has run out, the save happens after the reconnect tap
+      setStatus('error');
+      clearTimeout(saveTimer); saveTimer = setTimeout(save, 15000);   // keeps trying
+    }
   } finally { saving = false; }
 }
 async function pruneVersions() {
@@ -268,8 +293,21 @@ function shrink(file, max) {
 // ---------------------------------------------------------------- delete everything
 export async function wipeAll() {
   if (demo) { state.lib = blank(); emit('lib'); return; }
-  const all = await list(`'appDataFolder' in parents`);
-  for (const f of all) await remove(f.id);
+  // stop saving first, and wait for a save that's already on its way, so nothing is written back afterwards
+  wiping = true; clearTimeout(saveTimer); dirty = false;
+  while (saving) await new Promise((r) => setTimeout(r, 200));
+  try {
+    const all = await list(`'appDataFolder' in parents`);
+    for (const f of all) await remove(f.id);
+  } catch (e) { wiping = false; throw e; }   // it didn't finish: saving works again, and you can retry
+  // the copy you can see in My Drive › Grimoire goes too (the app can only touch files it made)
+  try {
+    for (const folder of await driveFind(`name = '${MIRROR_FOLDER}' and mimeType = 'application/vnd.google-apps.folder' and 'root' in parents`)) {
+      // only the library copy is deleted; the (then empty) folder is left, because deleting a
+      // folder in Drive would also delete anything you had put in it yourself
+      for (const f of await driveFind(`name = '${MIRROR_FILE}' and '${folder.id}' in parents`)) await remove(f.id);
+    }
+  } catch { /* the app was never allowed to make the visible copy */ }
   signOut();
 }
 
@@ -287,7 +325,7 @@ async function driveFind(q) {
   return (await (await api(`${API}/files?${p}`)).json()).files || [];
 }
 export async function mirrorToDrive(force = false) {
-  if (demo || !token || (!canMirror && !force)) return null;
+  if (demo || wiping || !token || (!canMirror && !force)) return null;
   try {
     let folder = (await driveFind(`name = '${MIRROR_FOLDER}' and mimeType = 'application/vnd.google-apps.folder' and 'root' in parents`))[0];
     if (!folder) folder = await (await api(`${API}/files?fields=id,webViewLink`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: MIRROR_FOLDER, mimeType: 'application/vnd.google-apps.folder' }) })).json();
