@@ -18,7 +18,7 @@ function card(p, rank, throne = false) {
   const long = String(p.quote || '').length > 230;
   const qhtml = quote.map((q) => html`<p>${md(q)}</p>`);
   return html`<div class="hh${rank === 1 ? ' top' : ''}${throne ? ' throne' : ''}" data-hh="${p.id}">
-    <div class="hh-pic">${pics.length ? pics.map((c, i) => img(c, `class="hh-img${i === 0 ? ' on' : ''}" alt="${p.name}"`)) : html`<span class="hh-none">✦</span>`}
+    <div class="hh-pic">${pics.length ? pics.map((c, i) => img(c, html`class="hh-img${i === 0 ? ' on' : ''}" alt="${p.name}"`)) : html`<span class="hh-none">✦</span>`}
       <span class="hh-seal">${rank}</span><a href="#" class="hh-edit" data-act="edit-heart:${p.id}">✎ edit</a>
       ${pics.length > 1 ? html`<button type="button" class="hh-nav l" data-hhnav="-1" aria-label="Previous picture">‹</button><button type="button" class="hh-nav r" data-hhnav="1" aria-label="Next picture">›</button><div class="hh-dots">${pics.map((_, i) => html`<i class="${i === 0 ? 'on' : ''}"></i>`)}</div>` : none}</div>
     <div class="hh-body"><div><div class="hh-name">${p.name}</div>${bookName ? (b ? html`<a class="internal-link hh-bk" href="${L.book(b.id)}">${bookName}</a>` : html`<div class="hh-bk">${bookName}</div>`) : none}${authors.length ? html`<div class="hh-au">${auLinks(authors)}</div>` : none}</div>

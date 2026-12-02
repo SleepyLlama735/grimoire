@@ -100,6 +100,7 @@ export function bookForm(existing, preset = {}) {
       ['story', 'The story', [field('Tagline', f.tagline), h('div', { class: 'v-grid2' }, field('Age', f.age), field('POV', f.pov))]],
       ['words', 'In your words', [field('Summary', f.summary), field('Your review', f.review)]],
       ['bd', 'Breakdown', [h('div', { class: 'v-grid2 v-center' }, BDK.map(([, l], i) => field(l, f.bd[i])))]],
+      ['moods', 'Moods', [field('Left me feeling', f.moods, 'Pick up to 3')]],
       ['eds', 'Editions', [edBox]],
     ];
     const panes = TABS.map(([k, , kids], n) => h('div', { class: 'v-tabpane', role: 'tabpanel', id: 'v-tab-' + k, hidden: n !== 0 }, ...kids));
@@ -128,7 +129,7 @@ export function bookForm(existing, preset = {}) {
       datesRow, h('div', { class: 'v-reads-near' }, readsBox), relRow, dnfRow, pagesRow,
       h('div', { class: 'v-grid2 v-center' }, field('Stars', f.rating), field('Spice', f.spice)),
       field('', f.fave),
-      field('Genres', f.genres), field('Tropes', f.tropes), field('Moods (up to 3)', f.moods, 'How the book made you feel'),
+      field('Genres', f.genres), field('Tropes', f.tropes),
       tabs,
       h('div', { class: 'v-actions' },
         existing ? h('button', { type: 'button', class: 'v-link danger', onclick: async () => {

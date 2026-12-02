@@ -3,7 +3,7 @@
 import { books, R } from './rows.js?v=202612011845';
 import { book as getBook } from './store.js?v=202612011845';
 import { h } from './util.js?v=202612011845';
-import { img, hasPic, toFragment } from './html.js?v=202612011845';
+import { html, img, hasPic, toFragment } from './html.js?v=202612011845';
 import { search, rerender } from './uistate.js?v=202612011845';
 
 const SRC = { tbr: (x) => x.st === 'tbr', up: (x) => x.st === 'upcoming', read: (x) => x.st === 'finished' };
@@ -56,7 +56,7 @@ export function kindredPop(id) {
       }
       const cards = pick.map((r, i) => h('button', { type: 'button', class: `kt-card k${i + 1}${pick.length === 1 ? ' solo' : ''}`, onclick: () => go('#/book/' + encodeURIComponent(r.x.id)), title: r.shared.map((s) => s.l).join(' · ') },
         h('span', { class: 'kt-kind' }, kindName(r.x)),
-        hasPic(r.x.cover) ? h('span', { class: 'kt-cvw' }, toFragment(img(r.x.cover, 'class="kt-cv" alt=""'))) : h('span', { class: 'kt-cv kt-nocv', 'aria-hidden': 'true' }, '✦'),
+        hasPic(r.x.cover) ? h('span', { class: 'kt-cvw' }, toFragment(img(r.x.cover, html`class="kt-cv" alt=""`))) : h('span', { class: 'kt-cv kt-nocv', 'aria-hidden': 'true' }, '✦'),
         h('span', { class: 'kt-t' }, r.x.name),
         h('span', { class: 'kt-a' }, r.x.aus.join(' & ')),
         h('span', { class: 'kt-why' }, why(r.shared))));

@@ -204,7 +204,7 @@ function constellation(pct) {
 const auLinks = (x) => join(x.aus.map((a) => aLink(L.author(a), a, 'wd-bauth')), ', ');
 const ftags = (x) => html`${x.gs.map((g) => aLink(L.genre(g), g, 'g'))}${x.ts.slice(0, 4).map((t) => aLink(L.trope(t), t))}`;
 function flipFront(x, name, extra) {
-  return html`<div class="wd-ff2"><details class="wd-ftog" name="${name}"><summary></summary></details><div class="wd-frame">${hasPic(x.cover) ? img(x.cover, 'class="wd-cover"') : html`<div class="wd-cover wd-nocover">✦</div>`}</div><a class="internal-link wd-btitle" href="${L.book(x.b)}">${x.name}</a><div class="wd-auths">${auLinks(x)}</div>${extra}</div>`;
+  return html`<div class="wd-ff2"><details class="wd-ftog" name="${name}"><summary></summary></details><div class="wd-frame">${hasPic(x.cover) ? img(x.cover, html`class="wd-cover"`) : html`<div class="wd-cover wd-nocover">✦</div>`}</div><a class="internal-link wd-btitle" href="${L.book(x.b)}">${x.name}</a><div class="wd-auths">${auLinks(x)}</div>${extra}</div>`;
 }
 function flipBack(x, name, inner) {
   return html`<div class="wd-fb"><details class="wd-fback" name="${name}"><summary></summary></details><span class="wd-fbt"><a class="internal-link" href="${L.book(x.b)}">${x.name}</a></span><span class="wd-fby">${auLinks(x)}</span>${x.se ? html`<span class="wd-fser"><a class="internal-link" href="${L.series(x.se)}">${x.se}${x.sn ? ' #' + x.sn : ''}</a></span>` : none}<span class="wd-frule"></span>${inner}<span class="wd-ftags">${ftags(x)}</span>${bpop(x)}<a class="internal-link wd-fopen" href="${L.book(x.b)}">Open ✦</a></div>`;

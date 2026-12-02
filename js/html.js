@@ -25,8 +25,12 @@ export function html(strings, ...vals) {
 }
 export const join = (arr, sep = '') => new Safe((arr || []).map(val).join(val(sep)));
 export const none = new Safe('');
-// for this app's own constant markup only (never for anything a person typed)
-export const trusted = (s) => new Safe(String(s));
+// for this app's own fixed markup only. It must be written as trusted`<svg …>` with nothing filled
+// in, so no value (and nothing a person typed) can ever get through it unescaped.
+export function trusted(strings, ...vals) {
+  if (!Array.isArray(strings) || !Array.isArray(strings.raw) || vals.length) throw new Error('trusted`` only takes fixed markup');
+  return new Safe(strings.join(''));
+}
 
 // a link target (#/route or https)
 export const href = (v) => safeHref(v);
@@ -41,10 +45,13 @@ export function imgSrc(c) {
 export const driveId = (c) => (c && typeof c === 'object' && c.driveId ? c.driveId : '');
 export const hasPic = (c) => !!(imgSrc(c) || driveId(c));
 // <img> for a cover: Drive pictures are filled in after the page is drawn
-export function img(c, attrs = '') {
+export function img(c, attrs = none) {
   const s = imgSrc(c), d = driveId(c);
-  if (s) return html`<img ${trusted(attrs)} src="${s}">`;
-  if (d) return html`<img ${trusted(attrs)} data-cv="${d}" alt="">`;
+  // extra attributes must come from html`` (values escaped) or trusted`` (fixed markup); plain text is ignored
+  const at = isSafe(attrs) ? attrs : none;
+  if (!isSafe(attrs) && attrs) console.warn('img(): attributes must be built with html``');
+  if (s) return html`<img ${at} src="${s}">`;
+  if (d) return html`<img ${at} data-cv="${d}" alt="">`;
   return none;
 }
 

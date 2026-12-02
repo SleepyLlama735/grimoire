@@ -990,3 +990,5 @@ body.vault-enchanted .witch-archive :is(.wa-vow-pct, .wa-vow-line) { color: colo
 body.vault-enchanted .witch-archive :is(.wa-vow-of, .wa-vow-sub) { color: color-mix(in srgb, var(--acc) 45%, #555); }
 body.vault-enchanted .witch-archive .wa-vow-h { font: italic 16px var(--f-serif); letter-spacing: .02em; text-transform: none; color: color-mix(in srgb, var(--acc) 60%, #2a0a1a); }
 body.vault-enchanted .witch-archive :is(.wa-vow-edit, .wa-vow-stack .gn, .wa-vow-stack .spark) { color: color-mix(in srgb, var(--acc) 75%, #000); fill: color-mix(in srgb, var(--acc) 75%, #000); }
+
+

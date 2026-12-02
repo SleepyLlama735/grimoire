@@ -3,7 +3,8 @@
 // or pushed the other cards about. Works for The Night Sky (li.qd-cmt) and book pages (details.q-comment).
 let bubble = null, owner = null;
 export const hideBubble = () => { bubble?.remove(); bubble = null; owner = null; };
-const textOf = (el) => (el.matches('details') ? el.querySelector('.q-comment-content')?.innerHTML : el.innerHTML) || '';
+// copies the comment's own elements (already built safely); nothing is ever re-read as HTML
+const copyOf = (el) => { const src = el.matches('details') ? el.querySelector('.q-comment-content') : el; return src ? [...src.childNodes].map((n) => n.cloneNode(true)) : []; };
 function anchorRect(el) {
   if (el.matches('details')) return el.querySelector('summary').getBoundingClientRect();
   const r = el.getBoundingClientRect();   // the Night Sky pill sits just under the (hidden) comment box
@@ -14,7 +15,7 @@ export function showBubble(el) {
   hideBubble(); owner = el;
   bubble = document.createElement('div');
   bubble.className = 'qd-float';
-  bubble.innerHTML = textOf(el);
+  bubble.append(...copyOf(el));
   bubble.querySelector('.list-bullet')?.remove();
   document.body.append(bubble);
   const a = anchorRect(el), mid = a.left + a.width / 2;
