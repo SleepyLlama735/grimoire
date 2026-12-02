@@ -29,7 +29,9 @@ export function kindred(id, n = 3) {
   const src = R(getBook(id)); const mine = ingredients(src);
   const all = books().map(R).filter((x) => x.id !== id && ['tbr', 'upcoming', 'finished'].includes(x.st) && !sameSeries(x, src));
   const score = (x) => { const ks = keysOf(x); const shared = mine.filter((i) => ks.has(i.k)); return { x, shared, s: shared.reduce((t, i) => t + i.w, 0) }; };
-  const scored = all.map(score).filter((r) => r.s >= 3).sort((a, b) => b.s - a.s || b.x.rt - a.x.rt);
+  // a kindred tome always shares at least one genre (Adult / Young Adult don't count), so a dark romance never pulls in a romantasy
+  const myGenre = mine.some((i) => i.kind === 'g');
+  const scored = all.map(score).filter((r) => r.s >= 3 && (!myGenre || r.shared.some((i) => i.kind === 'g'))).sort((a, b) => b.s - a.s || b.x.rt - a.x.rt);
   const fresh = scored.filter((r) => SRC.tbr(r.x) || SRC.up(r.x));
   const pick = fresh.slice(0, n);
   if (pick.length < n) pick.push(...scored.filter((r) => SRC.read(r.x)).slice(0, n - pick.length));
@@ -52,7 +54,7 @@ export function kindredPop(id) {
     modal(`The cards for ${src.name}`, (close) => {
       const go = (hash) => { close(); location.hash = hash; };
       if (!pick.length) {
-        return h('div', { class: 'kt-body' }, h('p', { class: 'kt-none' }, 'No kindred tomes on your shelf yet. Add a few more genres or tropes to this book and its cards will appear.'));
+        return h('div', { class: 'kt-body' }, h('p', { class: 'kt-none' }, 'No kindred tomes on your shelf yet. Cards only show for books that share a genre with this one, so they\'ll appear as your shelf grows.'));
       }
       const cards = pick.map((r, i) => h('button', { type: 'button', class: `kt-card k${i + 1}${pick.length === 1 ? ' solo' : ''}`, onclick: () => go('#/book/' + encodeURIComponent(r.x.id)), title: r.shared.map((s) => s.l).join(' · ') },
         h('span', { class: 'kt-kind' }, kindName(r.x)),
