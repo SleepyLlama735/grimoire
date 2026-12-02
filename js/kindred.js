@@ -46,6 +46,30 @@ const why = (shared) => {
   return a && shared.length <= 2 ? 'Same author' : `${shared.length} shared`;
 };
 
+// the little scroll that says what a card shares with your book, grouped by kind (all plain text)
+const TIP_KINDS = [['g', 'Genre', 'Genres'], ['t', 'Trope', 'Tropes'], ['m', 'Mood', 'Moods'], ['a', 'Author', 'Author'], ['s', 'Spice', 'Spice']];
+function sharedTip(shared) {
+  const rows = TIP_KINDS.map(([k, one, many]) => [shared.filter((i) => i.kind === k), one, many]).filter(([l]) => l.length)
+    .map(([l, one, many]) => h('span', { class: 'kt-tip-row' }, h('span', { class: 'kt-tip-k' }, l.length === 1 ? one : many), h('span', { class: 'kt-tip-v' }, l.slice(0, 3).map((i) => (i.kind === 's' ? i.l.replace('Spice ', '') + ' flames' : i.l)).join(', ') + (l.length > 3 ? ` +${l.length - 3} more` : ''))));
+  return h('span', { class: 'kt-tip', role: 'tooltip' }, h('span', { class: 'kt-tip-h' }, '✦ Shared ✦'), rows);
+}
+// on a phone: press and hold a card to read its scroll (a quick tap still opens the book)
+function holdToPeek(spread) {
+  let t = null;
+  const clear = () => { clearTimeout(t); t = null; };
+  spread.addEventListener('pointerdown', (e) => {
+    const card = e.target.closest('.kt-card'); if (!card || e.pointerType === 'mouse') return;
+    clear(); t = setTimeout(() => { spread.querySelectorAll('.kt-card.peek').forEach((c) => c.classList.remove('peek')); card.classList.add('peek'); card.dataset.held = '1'; }, 450);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => spread.addEventListener(ev, clear));
+  spread.addEventListener('contextmenu', (e) => { if (e.target.closest('.kt-card')) e.preventDefault(); });
+  const away = (e) => {
+    if (!spread.isConnected) return document.removeEventListener('pointerdown', away, true);   // the pop-up has closed
+    if (!e.target.closest?.('.kt-card')) spread.querySelectorAll('.kt-card.peek').forEach((c) => c.classList.remove('peek'));
+  };
+  document.addEventListener('pointerdown', away, true);
+}
+
 // ---------------------------------------------------------------- the tarot pop-up
 export function kindredPop(id) {
   if (!getBook(id)) return;
@@ -56,7 +80,8 @@ export function kindredPop(id) {
       if (!pick.length) {
         return h('div', { class: 'kt-body' }, h('p', { class: 'kt-none' }, 'No kindred tomes on your shelf yet. Cards only show for books that share a genre with this one, so they\'ll appear as your shelf grows.'));
       }
-      const cards = pick.map((r, i) => h('button', { type: 'button', class: `kt-card k${i + 1}${pick.length === 1 ? ' solo' : ''}`, onclick: () => go('#/book/' + encodeURIComponent(r.x.id)), title: r.shared.map((s) => s.l).join(' · ') },
+      const cards = pick.map((r, i) => h('button', { type: 'button', class: `kt-card k${i + 1}${pick.length === 1 ? ' solo' : ''}`, onclick: (e) => { if (e.currentTarget.dataset.held) { delete e.currentTarget.dataset.held; return; } go('#/book/' + encodeURIComponent(r.x.id)); } },
+        sharedTip(r.shared),
         h('span', { class: 'kt-kind' }, kindName(r.x)),
         hasPic(r.x.cover) ? h('span', { class: 'kt-cvw' }, toFragment(img(r.x.cover, html`class="kt-cv" alt=""`))) : h('span', { class: 'kt-cv kt-nocv', 'aria-hidden': 'true' }, '✦'),
         h('span', { class: 'kt-t' }, r.x.name),
@@ -67,7 +92,7 @@ export function kindredPop(id) {
       const pills = [...shared.values()].sort((a, b) => (a.kind === 'g' ? 0 : 1) - (b.kind === 'g' ? 0 : 1)).slice(0, 6)
         .map((s) => h('span', { class: 'kt-pill ' + s.kind }, s.l));
       return h('div', { class: 'kt-body' },
-        h('div', { class: 'kt-spread' }, cards),
+        (() => { const sp = h('div', { class: 'kt-spread' }, cards); holdToPeek(sp); return sp; })(),
         pills.length ? h('div', { class: 'kt-pills' }, pills) : null,
         h('button', { type: 'button', class: 'kt-brew', onclick: () => { startFinder(id); go('#/shelf'); } }, '☾ Brew more like this on the shelf ✦'));
     }, { wide: true, icon: '✦' });
