@@ -928,3 +928,27 @@ body.vault-enchanted .qd-float.below::after { background: #fff; }
 
 /* "Google sign-in ran out · tap to reconnect": make the note look and act like a button */
 .v-save.expired { pointer-events: auto; cursor: pointer; color: #f2bccd; text-decoration: underline; text-underline-offset: 3px; }
+
+/* genre / trope pages: the header that stays at the top while you scroll now sits right against the
+   top edge, with a strip of page colour above it, so the books no longer show above the header */
+.bs.gt-solo .gt-head { top: -32px; }
+.bs.gt-solo .gt-head::before { content: ""; position: absolute; left: -2px; right: -2px; top: -32px; height: 32px; background: var(--background-primary); pointer-events: none; }
+body.vault-enchanted .bs.gt-solo .gt-head::before { background: color-mix(in srgb, var(--acc) 8%, #fff); }
+body.vault-borealis .bs.gt-solo .gt-head::before { background: #08171a; }
+.bs.gt-solo .gt-side { top: calc(var(--gt-head-h) - 32px); }
+
+/* book form: the extra details in tabs */
+.v-tabs { margin-top: 6px; }
+.v-tabbar { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid color-mix(in srgb, var(--acc) 35%, transparent); }
+.v-tab { all: unset; cursor: pointer; padding: 7px 14px; border-radius: 10px 10px 0 0; font: 13px var(--f-serif); color: var(--soft); border: 1px solid transparent; border-bottom: 0; margin-bottom: -1px; transition: color .2s, background .2s; }
+.v-tab:hover { color: var(--ink-hi); }
+.v-tab:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.v-tab.on { color: var(--ink-hi); background: color-mix(in srgb, var(--acc) 10%, transparent); border-color: color-mix(in srgb, var(--acc) 35%, transparent); }
+.v-tabbody { padding: 12px 14px 6px; border: 1px solid color-mix(in srgb, var(--acc) 35%, transparent); border-top: 0; border-radius: 0 0 12px 12px; background: color-mix(in srgb, var(--acc) 6%, transparent); }
+body.vault-enchanted .v-tab.on { color: color-mix(in srgb, var(--acc) 70%, #000); }
+.v-reads-near { margin: -4px 0 6px; text-align: center; }
+.v-reads-near .v-readrow { text-align: left; }
+
+/* book page: the tagline sits at the bottom of the card, level with the bottom of the cover */
+.bc-card .bc-right { display: flex; flex-direction: column; }
+.bc-card .bc-right > .bc-footer { margin-top: auto; padding-top: 16px; }

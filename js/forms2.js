@@ -47,7 +47,7 @@ export function charForm(name, i) {
     const desc = area(c.desc, 'A short description for the card', 3);
     const love = textIn(c.love, 'Love interest'), bonded = textIn(c.bonded, 'Bonded to');
     const bio = area(c.bio, 'Background (for the pop-up). A blank line starts a new paragraph.', 6);
-    const gallery = area((c.gallery || []).map((g) => g.url || '').filter(Boolean).join('\n'), 'More picture links for the pop-up, one per line', 2);
+    const gallery = area((c.gallery || []).map((g) => g.url || '').filter(Boolean).join('\n'), 'Paste picture links, one per line', 3);
     const facts = area((c.facts || []).map(([k, v]) => `${k}: ${String(v).replace(/\n/g, ' / ')}`).join('\n'), 'One per line, like  Age: 20 (Fourth Wing) / 21 (Onyx Storm)', 4);
     const compLabel = textIn(c.comp?.label || 'Dragons', 'Dragons');
     const comp = area((c.comp?.items || []).map((d) => [d.name, d.sub, d.pic?.url, d.color].filter((x) => x != null).join(' | ')).join('\n'), 'Name | small text | picture link | colour (#1b1b22), one per line', 3);
@@ -56,7 +56,8 @@ export function charForm(name, i) {
     const form = h('form', { class: 'v-form', novalidate: true },
       h('div', { class: 'v-top' }, pic, h('div', { class: 'v-topside' }, field('Name', nm), field('Role', role), field('', flags))),
       field('Powers', powers), field('Card text', desc), h('div', { class: 'v-grid2' }, field('Love interest', love), field('Bonded', bonded)),
-      h('details', { class: 'v-more' }, h('summary', null, 'Relationships & bio pop-up'), field('Background', bio), field('Gallery', gallery), field('Quick facts', facts),
+      field('Extra pictures for the pop-up', gallery, 'They join the main photo in the pop-up, with ‹ › arrows and dots to flick through them'),
+      h('details', { class: 'v-more' }, h('summary', null, 'Relationships & bio pop-up'), field('Background', bio), field('Quick facts', facts),
         h('div', { class: 'v-grid2' }, field('Companions title', compLabel)), field('Companions', comp),
         ...REL.map(([k, l]) => field(l, rels[k])), field('Name of “Other”', otherLabel)),
       actions(i == null ? null : del(list, i, close, `“${c.name}”`), 'Save ✦'));

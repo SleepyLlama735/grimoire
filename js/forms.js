@@ -23,6 +23,8 @@ export function bookForm(existing, preset = {}) {
       authors: tagInput(b.authors, allAuthors().map((a) => a.name), 'Author (Enter to add another)', 'au'),
       series: textIn(b.series, 'Series (optional)', 'text', { list: 'v-series-dl' }),
       seriesNo: textIn(b.seriesNo, '#', 'text', { inputmode: 'decimal', class: 'v-in v-num' }),
+      seriesOf: textIn(lib().series[b.series]?.booksInSeries ?? '', '?', 'number', { min: 1, inputmode: 'numeric', class: 'v-in v-num' }),
+      seriesKind: chips([['standalones', 'Standalones'], ['duology', 'Duology'], ['trilogy', 'Trilogy'], ['series', 'Series']], lib().series[b.series]?.type || ''),
       status: chips(STATUS_OPTS, b.status),
       start: textIn(b.reads.at(-1)?.start || (existing ? '' : todayISO()), '', 'date'),
       end: textIn(b.reads.at(-1)?.end || '', '', 'date'),
@@ -82,6 +84,28 @@ export function bookForm(existing, preset = {}) {
     drawEds();
 
     const datesRow = h('div', { class: 'v-grid2' }, field('Started', f.start), field('Finished', f.end, 'Leave empty while you\'re reading'));
+    // the series: what kind it is and how many books, saved to the series so every book in it shares them
+    const seriesKindRow = field('What kind of series', f.seriesKind, 'Saved to the series, so every book in it shares it');
+    const syncSeries = () => {
+      const sn = f.series.value.trim();
+      seriesKindRow.hidden = !sn; f.seriesOf.closest('.v-field').hidden = !sn;
+      const info = lib().series[sn];
+      if (info && !f.seriesOf.dataset.touched) { f.seriesOf.value = info.booksInSeries ?? ''; f.seriesKind.set?.(info.type || ''); }
+    };
+    f.seriesOf.addEventListener('input', () => { f.seriesOf.dataset.touched = '1'; });
+    f.series.addEventListener('input', syncSeries); f.series.addEventListener('change', syncSeries);
+    // the extra details live in tabs, one short page at a time
+    const TABS = [
+      ['copy', 'Your copy', [field('Format', f.formats), field('Fairyloot ribbon', f.flType, 'Only matters when a format says Fairyloot'), field('Fairyloot box', f.flBox, 'Which subscription box it came in. Shows on the format pill'), h('datalist', { id: 'v-flbox-dl' }, uniq(['Adult', 'Young Adult', ...lib().books.map((x) => x.flBox)]).map((x) => h('option', { value: x })))]],
+      ['story', 'The story', [field('Tagline', f.tagline), h('div', { class: 'v-grid2' }, field('Age', f.age), field('POV', f.pov))]],
+      ['words', 'In your words', [field('Summary', f.summary), field('Your review', f.review)]],
+      ['bd', 'Breakdown', [h('div', { class: 'v-grid2 v-center' }, BDK.map(([, l], i) => field(l, f.bd[i])))]],
+      ['eds', 'Editions', [edBox]],
+    ];
+    const panes = TABS.map(([k, , kids], n) => h('div', { class: 'v-tabpane', role: 'tabpanel', id: 'v-tab-' + k, hidden: n !== 0 }, ...kids));
+    const tabBtns = TABS.map(([k, l], n) => h('button', { type: 'button', class: 'v-tab' + (n === 0 ? ' on' : ''), role: 'tab', 'aria-selected': String(n === 0), 'aria-controls': 'v-tab-' + k,
+      onclick: () => { tabBtns.forEach((t, m) => { t.classList.toggle('on', m === n); t.setAttribute('aria-selected', String(m === n)); panes[m].hidden = m !== n; }); } }, l));
+    const tabs = h('div', { class: 'v-tabs' }, h('div', { class: 'v-tabbar', role: 'tablist' }, tabBtns), h('div', { class: 'v-tabbody' }, panes));
     const pagesRow = h('div', { class: 'v-grid2' }, field('On page', f.current), field('Total pages', f.total));
     const relRow = field('Release date', f.release);
     const dnfRow = h('div', { class: 'v-dnfbox' }, field('Why you put it down', f.dnfWhy), field('Stopped on page', f.dnfPage));
@@ -98,19 +122,14 @@ export function bookForm(existing, preset = {}) {
       h('datalist', { id: 'v-series-dl' }, Object.keys(lib().series).concat(uniq(lib().books.map((x) => x.series))).map((x) => h('option', { value: x }))),
       h('div', { class: 'v-top' }, f.cover, h('div', { class: 'v-topside' },
         field('Title', f.title), field('Author', f.authors),
-        h('div', { class: 'v-row' }, h('div', { class: 'v-grow' }, field('Series', f.series)), field('No.', f.seriesNo)))),
+        h('div', { class: 'v-row' }, h('div', { class: 'v-grow' }, field('Series', f.series)), field('No.', f.seriesNo), field('Of', f.seriesOf)))),
+      seriesKindRow,
       field('Where is it', f.status),
-      datesRow, relRow, dnfRow, pagesRow,
+      datesRow, h('div', { class: 'v-reads-near' }, readsBox), relRow, dnfRow, pagesRow,
       h('div', { class: 'v-grid2 v-center' }, field('Stars', f.rating), field('Spice', f.spice)),
       field('', f.fave),
       field('Genres', f.genres), field('Tropes', f.tropes), field('Moods (up to 3)', f.moods, 'How the book made you feel'),
-      h('details', { class: 'v-more' }, h('summary', null, 'More details'),
-        field('Format', f.formats), field('Fairyloot ribbon', f.flType, 'Only matters when a format says Fairyloot'), field('Fairyloot box', f.flBox, 'Which subscription box it came in. Shows on the format pill'), h('datalist', { id: 'v-flbox-dl' }, uniq(['Adult', 'Young Adult', ...lib().books.map((x) => x.flBox)]).map((x) => h('option', { value: x }))), field('Tagline', f.tagline),
-        h('div', { class: 'v-grid2' }, field('Age', f.age), field('POV', f.pov)),
-        field('Summary', f.summary), field('Your review', f.review),
-        field('Earlier reads (re-reads)', readsBox)),
-      h('details', { class: 'v-more' }, h('summary', null, 'Rating breakdown'), h('div', { class: 'v-grid2 v-center' }, BDK.map(([, l], i) => field(l, f.bd[i])))),
-      h('details', { class: 'v-more' }, h('summary', null, 'Special editions + sales'), edBox),
+      tabs,
       h('div', { class: 'v-actions' },
         existing ? h('button', { type: 'button', class: 'v-link danger', onclick: async () => {
           if (await confirmBox(`Delete “${existing.title}”? Its reading log and quotes go too. (You can still get it back from an earlier version in Settings.)`)) {
@@ -120,6 +139,7 @@ export function bookForm(existing, preset = {}) {
         h('button', { type: 'submit', class: 'v-go' }, existing ? 'Save changes ✦' : 'Place on the shelf ✦')));
     showFor();
 
+    syncSeries();
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const title = f.title.value.trim();
@@ -142,6 +162,13 @@ export function bookForm(existing, preset = {}) {
         summary: f.summary.value, review: f.review.value, editions: eds.filter((x) => x.sale || x.delivery), flType: f.flType.get(), flBox: f.flBox.value.trim(), breakdown: Object.fromEntries(BDK.map(([k], i) => [k, f.bd[i].get()])),
         moods: f.moods.get().slice(0, 3), dnfWhy: st === 'dnf' ? f.dnfWhy.get() : (b.dnfWhy || ''), dnfPage: st === 'dnf' && f.dnfPage.value !== '' ? Number(f.dnfPage.value) : (st === 'dnf' ? null : b.dnfPage ?? null),
       });
+      const sn = b.series;
+      if (sn) {
+        const Ls = lib().series; const cur = Ls[sn] || {};
+        const of = f.seriesOf.value === '' ? null : Math.max(1, Math.round(Number(f.seriesOf.value)) || 1);
+        const kind = f.seriesKind.get();
+        if (of !== (cur.booksInSeries ?? null) || kind !== (cur.type || '')) Ls[sn] = { ...cur, booksInSeries: of, type: kind };
+      }
       if (existing && existing.cover?.driveId && existing.cover.driveId !== b.cover?.driveId) deleteCover(existing.cover);
       const L = lib(); const i = L.books.findIndex((x) => x.id === b.id);
       if (i >= 0) L.books[i] = b; else L.books.push(b);

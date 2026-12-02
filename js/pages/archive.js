@@ -124,11 +124,13 @@ export function archivePage(Y) {
 
   // star chart: authors new this year
   const firstSeen = new Map();
-  for (const x of books().map(R)) for (const g of x.rgs) { const y = (g.e || g.s).slice(0, 4); for (const a of x.aus) if (!firstSeen.has(a) || y < firstSeen.get(a)) firstSeen.set(a, y); }
+  // only reads that are over count: a finished book, or one you put down (DNF). A book you're still reading doesn't make a new star yet
+  const doneRead = (x, g) => !!g.e || x.st === 'dnf';
+  for (const x of books().map(R)) for (const g of x.rgs) { if (!doneRead(x, g)) continue; const y = (g.e || g.s).slice(0, 4); for (const a of x.aus) if (!firstSeen.has(a) || y < firstSeen.get(a)) firstSeen.set(a, y); }
   const newAus = [...firstSeen.entries()].filter(([a, y]) => y === Y && !authorInfo(a).readBefore).map(([a]) => a);
   const newP = [...firstSeen.entries()].filter(([, y]) => y === PY).length;
   const dN = newAus.length - newP;
-  blocks.push(panel(html`<div class="card"><div class="ct">The star chart</div><div class="sub">authors new to you this year · hover a star to see what you read</div><div class="map"><div class="mc"><b>${newAus.length}</b><span>new stars</span><i><span data-s="color:${dN >= 0 ? '#C9B8F5' : '#F58AD0'}">${dN >= 0 ? '+' : ''}${dN} vs ${PY}</span></i></div><div class="sky auto">${newAus.map((a) => { const bs = books().map(R).filter((x) => x.aus.includes(a) && x.rgs.some((g) => (g.e || g.s).startsWith(Y))); return html`<a class="star internal-link${authorInfo(a).fave ? ' f' : ''}" href="${L.author(a)}" data-tip="${a}${authorInfo(a).fave ? ' ♡' : ''}\n${bs.map((x) => `• ${x.name}${x.st === 'dnf' ? ' [DNF]' : ''}`).join('\n')}"><i></i></a>`; })}</div></div><div class="key" data-s="margin-top:12px"><span data-s="color:#ffc2e6">● favourite author, lit brighter</span><span data-s="color:#cbbcf5">● first read this year</span></div></div>`));
+  blocks.push(panel(html`<div class="card"><div class="ct">The star chart</div><div class="sub">authors new to you this year · hover a star to see what you read</div><div class="map"><div class="mc"><b>${newAus.length}</b><span>new stars</span><i><span data-s="color:${dN >= 0 ? '#C9B8F5' : '#F58AD0'}">${dN >= 0 ? '+' : ''}${dN} vs ${PY}</span></i></div><div class="sky auto">${newAus.map((a) => { const bs = books().map(R).filter((x) => x.aus.includes(a) && x.rgs.some((g) => doneRead(x, g) && (g.e || g.s).startsWith(Y))); return html`<a class="star internal-link${authorInfo(a).fave ? ' f' : ''}" href="${L.author(a)}" data-tip="${a}${authorInfo(a).fave ? ' ♡' : ''}\n${bs.map((x) => `• ${x.name}${x.st === 'dnf' ? ' [DNF]' : ''}`).join('\n')}"><i></i></a>`; })}</div></div><div class="key" data-s="margin-top:12px"><span data-s="color:#ffc2e6">● favourite author, lit brighter</span><span data-s="color:#cbbcf5">● first read this year</span></div></div>`));
 
   // pies
   const pie = (title, list, prevList, cap, max = 8) => {

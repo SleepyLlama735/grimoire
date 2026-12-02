@@ -76,6 +76,7 @@ export function render() {
   mount(view, r.html || r);
   drawRail(!!view.querySelector('.markdown-reading-view'));
   if (r.after) r.after(view);
+  alignTagline(view);
   if (same) restore(snap);
   document.title = (view.querySelector('.bs-ttl, .up-ttl, .ad-ttl, .ttl, .wd-title span, .bc-band-title, .ns-title, .ag-name, .qd-ttl, .mh-coltitle, .mh-title') || {}).textContent?.trim() || 'The Grimoire';
   lastHash = location.hash;
@@ -181,3 +182,20 @@ export { commit };
 // while the page is scrolling, cards under a still mouse don't lift and drop one after another
 let scrollT = 0;
 addEventListener('scroll', () => { document.body.classList.add('v-scrolling'); clearTimeout(scrollT); scrollT = setTimeout(() => document.body.classList.remove('v-scrolling'), 160); }, { capture: true, passive: true });
+
+// book page: the tagline sits level with the bottom of the cover (when the cover and details are side by side)
+let tagRO = null;
+function alignTagline(root) {
+  tagRO?.disconnect(); tagRO = null;
+  const card = root.querySelector('.bc-card'), cov = card?.querySelector('.bc-cover'), right = card?.querySelector('.bc-right');
+  if (!cov || !right || !right.querySelector(':scope > .bc-footer')) return;
+  const fit = () => {
+    right.style.removeProperty('min-height');
+    const c = cov.getBoundingClientRect(), r = right.getBoundingClientRect();
+    if (r.left < c.right) return;   // stacked on a narrow screen: leave it be
+    const want = Math.round(c.bottom - r.top);
+    if (want > r.height) right.style.setProperty('min-height', want + 'px');
+  };
+  tagRO = new ResizeObserver(fit); tagRO.observe(cov); tagRO.observe(card);
+  fit();
+}

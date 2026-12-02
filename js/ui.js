@@ -314,6 +314,7 @@ export function chips(options, current, multi = false, max = 0) {
   })); };
   draw();
   wrap.get = () => (multi ? [...val] : val);
+  wrap.set = (x) => { val = multi ? new Set(x || []) : x; draw(); };
   return wrap;
 }
 
