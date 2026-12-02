@@ -70,17 +70,27 @@ export function archivePage(Y) {
   const wkAvg = (we) => { const v = [...dayMins].filter(([k]) => [0, 6].includes(parse(k).getDay()) === we).map(([, m]) => m); return v.length ? avg(v) : 0; };
   const hmT = (m) => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; };
   const wkTip = dayMins.size ? `Weekends ${hmT(wkAvg(true))} · weekdays ${hmT(wkAvg(false))}` : null;
-  // the vow: the year's goal as a ring, and how it went
+  // the vow: the year's goal as a little stack of books growing towards a dotted goal line
   const vow = (() => {
     const goal = Number(lib().settings.goals?.[Y]) || 0, n = D.nRead;
     const going = Number(Y) >= new Date().getFullYear();
     const edit = (t) => html`<span class="wa-vow-edit" data-act="goal:${Y}" role="button" tabindex="0">${t}</span>`;
     if (!goal) return html`<div class="wa-vow none"><span class="wa-vow-h">The ${Y} vow</span><span class="wa-vow-sub">No goal for ${Y} yet · ${edit('set one')}</span></div>`;
     const met = n >= goal, pct = Math.round((n / goal) * 100);
-    const C = 2 * Math.PI * 36, arc = Math.min(1, n / goal) * C;
+    const ratio = Math.min(2, n / goal);                       // the stack stops growing at double the goal
+    const base = 126, goalH = met ? 56 : 100, lineY = base - goalH;
+    const height = Math.round(ratio * goalH), BK = 11;         // each little book is 10 tall with a 1px gap
+    const nb = Math.max(n > 0 ? 1 : 0, Math.round(height / BK));
+    const rnd = (k) => { const x = Math.sin((k + 1) * 9301 + Number(Y)) * 10000; return x - Math.floor(x); };
+    const bks = []; for (let k = 0; k < nb; k++) {
+      const y = base - (k + 1) * BK, w = 44 + Math.round(rnd(k) * 22), x = 60 - w / 2 + Math.round((rnd(k + 50) - 0.5) * 10);
+      bks.push(html`<rect class="bk ${y + 10 <= lineY + 1 ? 'over' : 'b' + (k % 6 + 1)}" x="${x}" y="${y}" width="${w}" height="10" rx="2"/><line class="bl" x1="${x + 5}" y1="${y + 5}" x2="${x + w - 5}" y2="${y + 5}"/>`);
+    }
+    const topY = base - nb * BK;
+    const crown = ratio >= 2 ? html`<path class="crown" d="M50 ${topY - 3} L48 ${topY - 13} L54 ${topY - 8} L60 ${topY - 15} L66 ${topY - 8} L72 ${topY - 13} L70 ${topY - 3} Z"/>` : n === goal ? html`<text class="spark" x="60" y="${topY - 4}">✦</text>` : none;
     const line = met ? (n > goal ? `${n - goal} over` : 'Right on target') : going ? `${goal - n} to go, so far` : `${goal - n} short, so close`;
-    const ring = html`<svg class="wa-vow-ring" viewBox="0 0 90 90" role="img" aria-label="${n} of ${goal} books"><defs><linearGradient id="wa-vow-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient></defs><circle class="in" cx="45" cy="45" r="31"/><circle class="track" cx="45" cy="45" r="36"/><circle class="arc" cx="45" cy="45" r="36" stroke-dasharray="${arc.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 45 45)"/><circle class="edge" cx="45" cy="45" r="40.5"/><g class="sprig"><path d="M33 7 Q39 3 45 7 Q51 3 57 7"/><ellipse cx="38" cy="5.5" rx="2.6" ry="1.2" transform="rotate(-20 38 5.5)"/><ellipse cx="52" cy="5.5" rx="2.6" ry="1.2" transform="rotate(20 52 5.5)"/><circle cx="45" cy="7" r="1.4"/></g>${met ? html`<text class="big" x="45" y="48">${n}</text><text class="small" x="45" y="61">of ${goal}</text>` : html`<text class="big pc" x="45" y="48">${pct}%</text><text class="small" x="45" y="61">${n} of ${goal}</text>`}</svg>`;
-    return html`<div class="wa-vow${met ? ' met' : ''}">${ring}<div class="wa-vow-txt"><span class="wa-vow-h">The ${Y} vow</span><span class="wa-vow-line">${line}</span><span class="wa-vow-sub">${edit('change the goal')}</span></div></div>`;
+    const svg = html`<svg class="wa-vow-stack${met ? ' met' : ''}" viewBox="0 0 120 130" role="img" aria-label="${n} of ${goal} books, ${pct}%"><line class="gl" x1="16" y1="${lineY}" x2="104" y2="${lineY}"/><text class="gn" x="107" y="${lineY + 3}">${goal}</text>${bks}${crown}</svg>`;
+    return html`<div class="wa-vow${met ? ' met' : ''}"><div class="wa-vow-fig">${svg}<span class="wa-vow-pct">${pct}%</span><span class="wa-vow-of">${n} of ${goal}</span></div><div class="wa-vow-txt"><span class="wa-vow-h">The ${Y} vow</span><span class="wa-vow-line">${line}</span><span class="wa-vow-sub">${edit('change the goal')}</span></div></div>`;
   })();
 
   blocks.push(panel(html`<div class="ttl">✦ The ${Y} grimoire ✦</div><div class="moons">○ ◐ ● ◑ ○</div>${vow}<div class="card"><div class="ct">The arcana of the year</div><div class="sub">compared with ${PY} · hover a tile for more</div><div class="tiles six">${tile('i-books', '✦', D.nRead, 'Books read', null, dl(D.nRead, P.nRead))}${tile('i-finish', '✔', `${rate(D)}%`, 'Finish rate', `${D.nRead} finished out of ${D.started} started`, dl(rate(D), rate(P), (v) => v, '%'))}${tile('i-dnf', '✘', D.nDnf, 'DNF', null, dl(D.nDnf, P.nDnf))}${tile('i-fave', '♡', D.nFave, 'Favourites', `${D.nRead ? Math.round((D.nFave / D.nRead) * 100) : 0}% of finished books became a favourite`, dl(D.nFave, P.nFave))}${tile('i-reread', '↻', D.nRe, 'Re-reads', null, dl(D.nRe, P.nRe))}${tile('i-oldfave', '❥', D.nOld, 'Old faves revisited', 'favourites from another year, read again', dl(D.nOld, P.nOld))}${tile('i-pages', '❖', num(D.pages), 'Pages', null, dl(D.pages, P.pages, num))}${tile('i-time', '⧖', hmS(D.mins), 'Time logged', null, dl(D.mins, P.mins, hmS))}${tile('i-days', '✧', D.days.length, 'Days read', null, dl(D.days.length, P.days.length))}${tile('i-length', '❦', D.len, 'Avg book length', '', dl(D.len, P.len))}${tile('i-rating', '☾', D.rating || '—', 'Average rating', rateTip, dl(D.rating, P.rating, (v) => r1(v)))}${tile('i-spice', '♨', D.spice || '—', 'Average spice', spiceTip, dl(D.spice, P.spice, (v) => r1(v)))}</div></div>`));
