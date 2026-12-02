@@ -1,7 +1,8 @@
 // Moods and DNF reasons: the lists you pick from (moods can be changed in Settings)
 import { lib } from './store.js?v=202612011845';
 
-export const DEFAULT_MOODS = ['Feral', 'Gutted', 'Cosy', 'Swoony', 'Unhinged', 'Hopeful', 'Angry', 'Comforted', 'Obsessed', 'Haunted', 'Giddy', 'Healed'];
+// your starting moods (change them any time in Settings › Your moods)
+export const DEFAULT_MOODS = ['Butterflies', 'Yearning', 'Soft', 'Obsessed', 'Unhinged', 'Brain-rot', 'Spicy', 'Heartbroken', 'Sobbing', 'Betrayed', 'Haunted', 'Bittersweet', 'Rage-reading', 'Angry', 'Unsettled', 'Morally grey brain', 'Comfort read', 'Catfished by the blurb', 'Annoyed', 'Meh', 'Disappointed', 'Bored', 'Confused'];
 export const DNF_WHY = ['Too slow', 'The ick', 'The writing', 'Wrong time', 'Not for me', 'Too dark', 'Bored', 'Lost the thread'];
 export const moodList = () => {
   const s = lib().settings?.moods;

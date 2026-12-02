@@ -453,7 +453,7 @@ export function arcForm(m) {
 export function goalForm(year) {
   modal(`Your ${year} goal`, (close) => {
     const n = textIn(lib().settings.goals?.[year] ?? '', 'How many books', 'number', { min: 1, inputmode: 'numeric' });
-    const form = h('form', { class: 'v-form', novalidate: true }, field('Books to read this year', n), h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Brew it ✦')));
+    const form = h('form', { class: 'v-form', novalidate: true }, field(`Books to read in ${year}`, n, 'Leave empty or 0 for no goal'), h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Brew it ✦')));
     form.addEventListener('submit', (e) => { e.preventDefault(); lib().settings.goals = { ...(lib().settings.goals || {}), [year]: Number(n.value) || 0 }; commit(); close(); });
     return form;
   }, { icon: '⚗' });

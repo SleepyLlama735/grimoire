@@ -161,8 +161,9 @@ function rhythm(yr, now, tdy) {
   const curRun = runs[runs.length - 1];
   const curTip = cur > 0 ? runTip(curRun, curRun.length === 1 ? fmt.cccdLLL(curRun[0]) : `${fmt.dMMM(curRun[0])} to ${fmt.dMMM(curRun[curRun.length - 1])}`) : `Last read ${agoT}\n${dayTip(last)}`;
   const bmDays = DY.filter((r) => Number(r.day.slice(5, 7)) === bm.m + 1);
-  const bmTip = `${MONTHS[bm.m]} ${yr}\n${bm.n} ${bm.n === 1 ? 'day' : 'days'} read`;
-  return B.table([' '], [[html`<div class="wd-card wd-reading"><div class="wd-ct">The rhythm</div><div class="wd-sub"></div><div class="wd-grid wd-g4">${stat('✦', cur, 'Current streak', '')}${stat('✷', agoC, 'Last read', dayTip(last), 1)}${stat('☾', lng, 'Longest streak', lrTip)}${stat('❖', nDays, 'Days read', `Out of ${dayNo} days so far`)}${stat('✧', avgPg, 'Average Pages a day', `${avgT} a day on average · across ${nDays} days read`)}${stat('⧖', avgT, 'Average Time a day', `${avgPg} pages a day on average`)}${stat('☽', MONTHS[bm.m], 'Best month', bmTip)}${stat('✶', hmShort(mxm), 'Marathon day', dayTip(MX))}${stat('✺', mxp, 'Most pages in a day', dayTip(MP))}</div></div>`]]);
+  const bmRows = DY.filter((r) => Number(r.day.slice(5, 7)) === bm.m + 1);
+  const bmTip = tipLines(`${bm.n} ${bm.n === 1 ? 'day' : 'days'} read`, sum(bmRows.map((r) => r.dp)), sum(bmRows.map((r) => r.dm)));
+  return B.table([' '], [[html`<div class="wd-card wd-reading"><div class="wd-ct">The rhythm</div><div class="wd-sub"></div><div class="wd-grid wd-g4">${stat('✦', cur, 'Current streak', '')}${stat('✷', agoC, 'Last read', dayTip(last), 1)}${stat('☾', lng, 'Longest streak', lrTip)}${stat('❖', nDays, 'Days read', `Out of ${dayNo} days so far`)}${stat('✧', avgPg, 'Average Pages a day', '')}${stat('⧖', avgT, 'Average Time a day', '')}${stat('☽', MONTHS[bm.m], 'Best month', bmTip)}${stat('✶', hmShort(mxm), 'Marathon day', dayTip(MX))}${stat('✺', mxp, 'Most pages in a day', MP.day === MX.day ? 'Your marathon day too ✦' : dayTip(MP))}</div></div>`]]);
 }
 
 // ---------------------------------------------------------------- 5. the moon calendar

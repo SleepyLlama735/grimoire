@@ -29,7 +29,7 @@ export function act(key) {
     case 'go': location.hash = a.join(':'); break;
     case 'kin': import('./kindred.js?v=202612011845').then((m) => m.kindredPop(a[0])); break;
     case 'kinf': import('./kindred.js?v=202612011845').then((m) => m.kinAct(a)); break;
-    case 'goal': goalForm(String(new Date().getFullYear())); break;
+    case 'goal': goalForm(/^\d{4}$/.test(a[0] || '') ? a[0] : String(new Date().getFullYear())); break;
     case 'bell-ok': shutBell(); rerender(); break;
     case 'add-book': bookForm(null); break;
     case 'add-heart': heartForm(null, a[0] ? { bookId: a[0] } : {}); break;

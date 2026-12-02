@@ -4,7 +4,8 @@ import { h, toast } from '../util.js?v=202612011845';
 import { html } from '../html.js?v=202612011845';
 import { note, B } from '../note.js?v=202612011845';
 import { lib, commit, isDemo, listVersions, restoreVersion, signOut, wipeAll, remembered, setKeep, mirrorToDrive, mirrorInfo, allowMirror, driveStorage } from '../store.js?v=202612011845';
-import { field, textIn, btn, confirmBox, chips } from '../ui.js?v=202612011845';
+import { field, textIn, btn, confirmBox, chips, tagInput } from '../ui.js?v=202612011845';
+import { moodList, DEFAULT_MOODS } from '../extras.js?v=202612011845';
 import { THEMES, PALETTES } from '../themes.js?v=202612011845';
 import { subsForm } from '../forms2.js?v=202612011845';
 
@@ -45,6 +46,19 @@ function build() {
     box('Vault theme', h('p', { class: 'v-p small' }, 'Colours for every page.'), theme),
     box('Light theme', light, h('p', { class: 'v-p small' }, 'Sits over the dark theme above; switch it off to go straight back.'), field('Light theme colours', pal)),
     box('Moving effects', motion, h('p', { class: 'v-p small' }, 'The twinkling, shimmering and drifting. They already pause when the Grimoire isn\'t the window you\'re using, or a pop-up is open; switch them off if your computer still feels slow.')),
+    (() => {
+      // your moods: the chips you pick from in the book form (books keep moods they already have)
+      const used = lib().books.flatMap((b) => b.moods || []);
+      const moods = tagInput(moodList(), [...new Set([...DEFAULT_MOODS, ...used])], 'Add a mood and press Enter');
+      return box('Your moods', h('p', { class: 'v-p small' }, 'The moods you pick from in the book form, in this order. Books keep any moods they already have.'), moods,
+        h('div', { class: 'v-row v-center' },
+          btn('Save moods ✦', () => {
+            const v = [...new Set(moods.get().map((m) => String(m).trim().slice(0, 30)).filter(Boolean))];
+            if (v.length < 3) return toast('Keep at least 3 moods');
+            lib().settings.moods = v; commit(); toast('Moods saved ✦');
+          }),
+          btn('Back to the starting set', () => { lib().settings.moods = []; commit(); toast('Back to the starting set ✦'); }, 'v-btn ghost')));
+    })(),
     box('Your grimoire', field('Name on the dashboard', title), field(`Books to read in ${y}`, goal), field('Ring the sale bell this many days before a sale', bell), btn('Subscription boxes ✦', () => subsForm(), 'v-btn ghost')),
     box('Where your books live',
       h('p', { class: 'v-p' }, isDemo() ? 'This is the demo: nothing you change here is kept anywhere.'
