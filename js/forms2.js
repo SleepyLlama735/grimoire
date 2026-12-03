@@ -38,26 +38,26 @@ const people = (arr) => (arr || []).map((p) => `${p.dead ? '✝ ' : ''}${p.name}
 const parsePeople = (s) => s.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const dead = /^✝\s*/.test(l); const [n, lab = '', u = ''] = l.replace(/^✝\s*/, '').split('|').map((x) => x.trim()); return { name: n, label: lab, pic: /^https?:/.test(u) ? { url: u } : null, dead }; });
 export function charForm(name, i) {
   const list = (ser(name).chars = ser(name).chars || []);
-  const c = i == null ? { name: '', lead: false, powers: [], rels: {}, facts: [], gallery: [], comp: { label: 'Dragons', items: [] } } : structuredClone(list[i]);
+  const c = i == null ? { name: '', lead: false, powers: [], rels: {}, facts: [], gallery: [], comp: { label: '', items: [] } } : structuredClone(list[i]);
   modal(i == null ? 'A new character' : c.name, (close) => {
     const pic = coverPick(c.pic, null, saveCover);
-    const nm = textIn(c.name, 'Name'), role = textIn(c.role, 'First-Year Rider • Fourth Wing');
+    const nm = textIn(c.name, 'Name'), role = textIn(c.role, 'Their role or title');
     const flags = chips([['lead', '✦ Main character'], ['dead', '✝ Deceased']], [c.lead ? 'lead' : '', c.dead ? 'dead' : ''].filter(Boolean), true);
-    const powers = tagInput(c.powers || [], [], 'Lightning…');
+    const powers = tagInput(c.powers || [], [], 'Add a power or gift');
     const desc = area(c.desc, 'A short description for the card', 3);
-    const love = textIn(c.love, 'Love interest'), bonded = textIn(c.bonded, 'Bonded to');
+    const love = textIn(c.love, 'Love interest'), bonded = textIn(c.bonded, 'Bonded, mated or sworn to');
     const bio = area(c.bio, 'Background (for the pop-up). A blank line starts a new paragraph.', 6);
     const gallery = area((c.gallery || []).map((g) => g.url || '').filter(Boolean).join('\n'), 'Paste picture links, one per line', 3);
-    const facts = area((c.facts || []).map(([k, v]) => `${k}: ${String(v).replace(/\n/g, ' / ')}`).join('\n'), 'One per line, like  Age: 20 (Fourth Wing) / 21 (Onyx Storm)', 4);
-    const compLabel = textIn(c.comp?.label || 'Dragons', 'Dragons');
+    const facts = area((c.facts || []).map(([k, v]) => (k ? `${k}: ${v}` : String(v))).join('\n'), 'Age: 20 (Book one)\n21 (Book two)\nStatus: Alive', 5);
+    const compLabel = textIn(c.comp?.label || '', 'Companions, Dragons, Familiars…');
     const comp = area((c.comp?.items || []).map((d) => [d.name, d.sub, d.pic?.url, d.color].filter((x) => x != null).join(' | ')).join('\n'), 'Name | small text | picture link | colour (#1b1b22), one per line', 3);
     const rels = Object.fromEntries(REL.map(([k, l]) => [k, area(people(c.rels?.[k]), `Name | how they're related | picture link — put ✝ first if they've died`, 3)]));
     const otherLabel = textIn(c.rels?.otherLabel || '', 'Mentors (the name of the “Other” group)');
     const form = h('form', { class: 'v-form', novalidate: true },
       h('div', { class: 'v-top' }, pic, h('div', { class: 'v-topside' }, field('Name', nm), field('Role', role), field('', flags))),
-      field('Powers', powers), field('Card text', desc), h('div', { class: 'v-grid2' }, field('Love interest', love), field('Bonded', bonded)),
+      field('Powers', powers), field('Card text', desc), h('div', { class: 'v-grid2' }, field('Love interest', love), field('Bonded to', bonded)),
       field('Extra pictures for the pop-up', gallery, 'They join the main photo in the pop-up, with ‹ › arrows and dots to flick through them'),
-      h('details', { class: 'v-more' }, h('summary', null, 'Relationships & bio pop-up'), field('Background', bio), field('Quick facts', facts),
+      h('details', { class: 'v-more' }, h('summary', null, 'Relationships & bio pop-up'), field('Background', bio), field('Quick facts', facts, 'Start a line with a label and a colon. A line without one adds to the fact above it.'),
         h('div', { class: 'v-grid2' }, field('Companions title', compLabel)), field('Companions', comp),
         ...REL.map(([k, l]) => field(l, rels[k])), field('Name of “Other”', otherLabel)),
       actions(i == null ? null : del(list, i, close, `“${c.name}”`), 'Save ✦'));
@@ -68,7 +68,7 @@ export function charForm(name, i) {
       relOut.otherLabel = otherLabel.value.trim();
       save(list, i, { name: nm.value.trim(), role: role.value.trim(), pic: pic.get(), lead: flags.get().includes('lead'), dead: flags.get().includes('dead'), powers: powers.get(), desc: desc.value.trim(), love: love.value.trim(), bonded: bonded.value.trim(), bio: bio.value,
         gallery: gallery.value.split('\n').map((u) => u.trim()).filter((u) => /^https?:/.test(u)).map((u) => ({ url: u })),
-        facts: facts.value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const k = l.indexOf(':'); return k > 0 ? [l.slice(0, k).trim(), l.slice(k + 1).trim().replace(/\s*\/\s*/g, '\n')] : [l, '']; }),
+        facts: factsOut(facts.value),
         comp: { label: compLabel.value.trim() || 'Companions', items: comp.value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const [n, sub = '', u = '', col = ''] = l.split('|').map((x) => x.trim()); return { name: n, sub, pic: /^https?:/.test(u) ? { url: u } : null, color: col }; }) },
         rels: relOut });
       close(); toast('Saved ✦');
@@ -97,26 +97,41 @@ export function loreForm(name, i) {
   }, { wide: true });
 }
 
-// ---------------------------------------------------------------- dragons (dens)
+// quick facts: "Label: value" starts a fact; a line with no label adds another line to the fact above
+function factsOut(text) {
+  const out = [];
+  for (const l of String(text).split('\n').map((x) => x.trim()).filter(Boolean)) {
+    const k = l.indexOf(':');
+    if (k > 0 && k < 40) out.push([l.slice(0, k).trim(), l.slice(k + 1).trim()]);
+    else if (out.length) out[out.length - 1][1] += (out[out.length - 1][1] ? '\n' : '') + l;
+    else out.push(['', l]);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- factions (dragon dens, courts, packs, houses…)
+// stored as `dens` so the dragons you already added keep working
 const DENS = ['red', 'orange', 'green', 'blue', 'brown', 'black', 'golden', 'irid'];
 export function denForm(name, i) {
   const list = (ser(name).dens = ser(name).dens || []);
   const d = i == null ? { color: 'red', name: 'Red', traits: '', tails: [], items: [] } : structuredClone(list[i]);
-  modal(i == null ? 'A dragon den' : d.name, (close) => {
-    const color = chips(DENS.map((k) => [k, k]), d.color || 'red');
-    const nm = textIn(d.name, 'Red'), traits = area(d.traits, 'Traits', 3), tails = tagInput(d.tails || [], [], 'swordtail');
+  modal(i == null ? 'A faction' : d.name, (close) => {
+    const sp = ser(name);
+    const title = textIn(sp.densTitle ?? (list.length ? 'Dragons' : ''), 'Factions');
+    const color = chips(DENS.map((k) => [k, k === 'irid' ? 'moonstone' : k]), d.color || 'red');
+    const nm = textIn(d.name, 'Red'), traits = area(d.traits, 'Traits', 3), tails = tagInput(d.tails || [], [], 'Add a mark');
     const box = h('div', { class: 'v-eds' });
     const draw = () => box.replaceChildren(...d.items.map((g, j) => {
-      const n = textIn(g.name, 'Dragon name'); n.oninput = () => (g.name = n.value);
-      const t = textIn(g.tail, 'swordtail'); t.oninput = () => (g.tail = t.value);
-      const r = textIn(g.rider, 'Rider'); r.oninput = () => (g.rider = r.value);
+      const n = textIn(g.name, 'Name'); n.oninput = () => (g.name = n.value);
+      const t = textIn(g.tail, 'Dragon, fae, wolf…'); t.oninput = () => (g.tail = t.value);
+      const r = textIn(g.rider, 'Rider, mate, sworn to…'); r.oninput = () => (g.rider = r.value);
       const u = textIn(g.pic?.url || '', 'Picture link (optional)', 'url'); u.oninput = () => (g.pic = u.value ? { url: u.value } : null);
-      const x = area(g.desc, 'About this dragon', 3); x.oninput = () => (g.desc = x.value);
-      return h('div', { class: 'v-ed' }, h('div', { class: 'v-grid2' }, field('Name', n), field('Tail', t), field('Rider', r)), field('Picture', u), field('About', x), h('button', { type: 'button', class: 'v-link', onclick: () => { d.items.splice(j, 1); draw(); } }, 'Remove'));
-    }), h('button', { type: 'button', class: 'v-link', onclick: () => { d.items.push({ name: '', tail: '', rider: '', desc: '' }); draw(); } }, '+ Add a dragon'));
+      const x = area(g.desc, 'About them', 3); x.oninput = () => (g.desc = x.value);
+      return h('div', { class: 'v-ed' }, h('div', { class: 'v-grid2' }, field('Name', n), field('Kind', t), field('Bonded to', r)), field('Picture', u), field('About', x), h('button', { type: 'button', class: 'v-link', onclick: () => { d.items.splice(j, 1); draw(); } }, 'Remove'));
+    }), h('button', { type: 'button', class: 'v-link', onclick: () => { d.items.push({ name: '', tail: '', rider: '', desc: '' }); draw(); } }, '+ Add a member'));
     draw();
-    const form = h('form', { class: 'v-form', novalidate: true }, field('Colour', color), field('Den name', nm), field('Traits', traits), field('Common tails', tails), box, actions(i == null ? null : del(list, i, close, 'this den'), 'Save ✦'));
-    form.addEventListener('submit', (e) => { e.preventDefault(); save(list, i, { color: color.get(), name: nm.value.trim() || color.get(), traits: traits.value, tails: tails.get(), items: d.items.filter((g) => g.name) }); close(); });
+    const form = h('form', { class: 'v-form', novalidate: true }, field('What this series calls them', title, 'The heading on the series page, like Dragons, The courts or The families'), field('Colour', color), field('Name', nm), field('Traits', traits), field('Common marks', tails), box, actions(i == null ? null : del(list, i, close, 'this faction'), 'Save ✦'));
+    form.addEventListener('submit', (e) => { e.preventDefault(); sp.densTitle = title.value.trim().slice(0, 40) || 'Factions'; save(list, i, { color: color.get(), name: nm.value.trim() || (color.get() === 'irid' ? 'Moonstone' : color.get()), traits: traits.value, tails: tails.get(), items: d.items.filter((g) => g.name) }); close(); });
     return form;
   }, { wide: true });
 }
