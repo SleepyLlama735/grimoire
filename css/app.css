@@ -1125,3 +1125,10 @@ body.vault-enchanted .manhwa .mh-also { background: #fff; box-shadow: 0 16px 32p
 .manhwa .mh-also-c i { font-style: normal; color: #fff; }
 .manhwa .mh-also-t { display: block; font-size: 11.5px; line-height: 1.25; margin-top: 4px; }
 .manhwa .mh-also-none { font-size: 12.5px; color: var(--mh-soft); }
+
+/* homepage: hover "18 of 60 books" for how many were re-reads; the box is wide enough to keep it to two lines */
+.wd-goal.wd-goaltip { position: relative; cursor: pointer; width: max-content; margin-inline: auto; }
+.wd-goal.wd-goaltip:hover .wd-tipbox, .wd-goal.wd-goaltip:focus-within .wd-tipbox { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.wd-tipbox.wd-tipwide { width: max-content; max-width: min(520px, 92vw); white-space: nowrap; }
+.wd-goal .wd-tipbox b { font-weight: 400; color: var(--wd-numc); font-family: var(--wd-num); font-size: 15px; }
+@media (max-width: 560px) { .wd-tipbox.wd-tipwide { white-space: normal; width: 86vw; } }
