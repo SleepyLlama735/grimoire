@@ -1072,3 +1072,8 @@ body.vault-enchanted .nightshade .ns-tropes span:has(> a.internal-link):hover { 
 .nightshade .ns-soon.slim .ns-soon-tx { display: grid; grid-template-columns: 1fr auto; align-items: center; margin: 0; gap: 0 10px; }
 .nightshade .ns-soon.slim .ns-soon-tx > :not(.ns-soon-left) { grid-column: 1; justify-self: start; }
 .nightshade .ns-soon.slim .ns-soon-left { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
+
+/* Coming soon: drop the list indent, the same as the shelf, so the cards line up under the heading */
+.nightshade .block-language-dataview:has(.ns-soon) :is(ul, li) { margin: 0 !important; padding: 0 !important; list-style: none !important; }
+.nightshade .block-language-dataview:has(.ns-soon) li::marker { content: ""; }
+.nightshade .block-language-dataview:has(.ns-soon) li::before, .nightshade .block-language-dataview:has(.ns-soon) .list-bullet { display: none !important; }
