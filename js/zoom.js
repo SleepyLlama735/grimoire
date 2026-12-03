@@ -10,9 +10,17 @@ function zoomable(im) {
   return im && im.closest(ZONE) && !im.closest('a[href]:not([href="#"])') && (im.currentSrc || im.src) && !im.closest('.v-zoom');
 }
 function captionFor(im) {
-  const holder = im.closest('.wd-pol, .ns-char, .ns-wiki, .ns-den, .ns-drg, .ns-lore, .ns-lp, td, .bc-cover');
-  const named = holder?.querySelector('span, .ns-name, .ns-wiki-name, .ns-drg-name, .ns-lore-name, summary');
-  return (im.alt || named?.textContent || '').trim();
+  if (im.alt) return im.alt.trim();
+  // a picture in a relationship or companion chip: the person's name (without the little note after it)
+  const chip = im.closest('.ns-rel > span, .ns-wiki-comp > span');
+  if (chip) return [...chip.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ').trim();
+  const holder = im.closest('.wd-pol, .ns-wiki, .ns-char, .ns-drg, .ns-den, .ns-lore, .ns-lp, td, .bc-cover');
+  if (!holder) return '';
+  // the character's or member's own name comes first; a fold's label ("Relationships & bio") only if there's nothing better
+  for (const sel of ['.ns-wiki-name', '.ns-name', '.ns-drg-name', '.ns-lore-name', 'span', 'summary']) {
+    const t = holder.querySelector(sel)?.textContent?.trim(); if (t) return t;
+  }
+  return '';
 }
 
 let box = null;

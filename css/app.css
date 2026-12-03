@@ -1025,3 +1025,7 @@ body.vault-enchanted .kt-strip b { color: color-mix(in srgb, var(--acc) 55%, #55
 body.vault-enchanted .nightshade .ns-pen { background: color-mix(in srgb, var(--acc) 10%, #fff); color: color-mix(in srgb, var(--acc) 80%, #000); }
 
 .nightshade .ns-den-panel > .ns-pen { top: auto; bottom: 8px; }
+
+/* a name in someone's pop-up that matches a character or faction member: tap to open theirs */
+.nightshade .ns-go { cursor: pointer; transition: box-shadow .15s, transform .15s; }
+.nightshade .ns-go:hover, .nightshade .ns-go:focus-visible { outline: none; transform: translateY(-1px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 70%, transparent), 0 0 12px color-mix(in srgb, var(--acc) 45%, transparent); }
