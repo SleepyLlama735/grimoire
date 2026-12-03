@@ -163,7 +163,7 @@ function rhythm(yr, now, tdy) {
   const bmDays = DY.filter((r) => Number(r.day.slice(5, 7)) === bm.m + 1);
   const bmRows = DY.filter((r) => Number(r.day.slice(5, 7)) === bm.m + 1);
   const bmTip = tipLines(`${bm.n} ${bm.n === 1 ? 'day' : 'days'} read`, sum(bmRows.map((r) => r.dp)), sum(bmRows.map((r) => r.dm)));
-  return B.table([' '], [[html`<div class="wd-card wd-reading"><div class="wd-ct">The rhythm</div><div class="wd-sub"></div><div class="wd-grid wd-g4">${stat('✦', cur, 'Current streak', '')}${stat('✷', agoC, 'Last read', dayTip(last), 1)}${stat('☾', lng, 'Longest streak', lrTip)}${stat('❖', nDays, 'Days read', `Out of ${dayNo} days so far`)}${stat('✧', avgPg, 'Average Pages a day', '')}${stat('⧖', avgT, 'Average Time a day', '')}${stat('☽', MONTHS[bm.m], 'Best month', bmTip)}${stat('✶', hmShort(mxm), 'Marathon day', dayTip(MX))}${stat('✺', mxp, 'Most pages in a day', MP.day === MX.day ? 'Your marathon day too ✦' : dayTip(MP))}</div></div>`]]);
+  return B.table([' '], [[html`<div class="wd-card wd-reading"><div class="wd-ct">The rhythm</div><div class="wd-sub"></div><div class="wd-grid wd-g4">${stat('✦', cur, 'Current streak', '')}${stat('✷', agoC, 'Last read', dayTip(last), 1)}${stat('☾', lng, 'Longest streak', lrTip)}${stat('❖', nDays, 'Days read', `Out of ${dayNo} days so far`)}${stat('✧', avgPg, 'Average Pages a day', '')}${stat('⧖', avgT, 'Average Time a day', '')}${stat('☽', MONTHS[bm.m], 'Best month', bmTip)}${stat('✶', hmShort(mxm), 'Marathon day', dayTip(MX))}${stat('✺', mxp, 'Most pages in a day', dayTip(MP))}</div></div>`]]);
 }
 
 // ---------------------------------------------------------------- 5. the moon calendar
