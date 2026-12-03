@@ -21,11 +21,20 @@ export function seriesState(name, rows = seriesBooks(name)) {
   const ty0 = lc(rows.map((r) => r.b.seriesType).find(Boolean) || sp.type || '');
   const ty = ty0 || (total === 2 ? 'duology' : total === 3 ? 'trilogy' : total > 3 ? 'series' : '');
   const tyL = ty.includes('stand') ? 'Standalones' : ty.includes('duo') ? 'Duology' : ty.includes('tri') ? 'Trilogy' : ty.includes('quart') || ty.includes('tetra') ? 'Quartet' : ty ? 'Series' : '';
-  const done = Number(sp.booksRead) || rows.filter((r) => r.st === 'finished').reduce((a, r) => a + cnt(r.sn), 0);
+  const done0 = Number(sp.booksRead) || rows.filter((r) => r.st === 'finished').reduce((a, r) => a + cnt(r.sn), 0);
   const nowR = rows.filter((r) => r.st === 'reading').map((r) => r.name).join(' & ');
+  // where you've got to: the highest book number you finished, are reading, or DNF'd ("1-2" counts as 2)
+  const upTo = (r) => { const m = /^\s*\d+\s*[-–]\s*(\d+)\s*$/.exec(r.sn || ''); return m ? Number(m[1]) : Number.parseFloat(r.sn) || 0; };
+  const reach = (st) => Math.max(0, ...rows.filter((r) => st.includes(r.st)).map(upTo));
+  const lastDnf = reach(['dnf']);
+  const dropped = tyL !== 'Standalones' && rows.some((r) => r.st === 'dnf') && reach(['finished', 'reading']) <= lastDnf;
+  // finishing the last book of a duology / trilogy / quartet means you read the ones before it too
+  const fixedLen = tyL === 'Duology' || tyL === 'Trilogy' || tyL === 'Quartet';
+  const endRead = fixedLen && total > 0 && reach(['finished']) >= total;
+  const done = endRead ? Math.max(done0, total) : done0;
   const raw = lc(rows.map((r) => r.b.seriesStatus).find(Boolean) || sp.status || '');
   const chosen = raw === 'waiting' || raw === 'bookless void' ? 'waiting' : raw === 'completed' || raw === 'complete' ? 'complete' : raw === 'dnf' || raw === 'dropped' ? 'dnf' : raw;
-  const st = chosen && !(tyL === 'Standalones' && chosen === 'dnf') ? chosen : nowR ? 'reading' : done === 0 ? 'tbr' : done < total ? 'paused' : 'waiting';
+  const st = chosen && !(tyL === 'Standalones' && chosen === 'dnf') ? chosen : dropped ? 'dnf' : nowR ? 'reading' : endRead ? 'complete' : done === 0 ? 'tbr' : done < total ? 'paused' : 'waiting';
   const label = tyL === 'Standalones' ? (st === 'reading' ? 'Reading' : done > 0 ? `${done} read` : '') : { tbr: 'TBR', reading: 'Reading', paused: 'Paused', waiting: 'Waiting', complete: 'Complete', dnf: 'Dropped' }[st] || st;
   const tip = tyL === 'Standalones' && st !== 'reading' ? `${done}${done === 1 ? ' standalone' : ' standalones'} read ✦` : { tbr: 'Not started yet, it is waiting on the shelf', reading: `Currently reading ${nowR || 'this series'}`, paused: 'Go read the rest of the series!', waiting: 'In the bookless void, waiting for the next book…', complete: 'All done, the series is finished ✦', dnf: 'Not finishing this one' }[st] || '';
   return { sp, total, tyL, done, nowR, st, label, tip, hasPage: !!lib().series[name] };
