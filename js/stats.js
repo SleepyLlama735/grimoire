@@ -109,7 +109,8 @@ export function tagCounts(kind) {
   return [...m.entries()].map(([name, bs]) => ({ name, books: bs })).sort((a, b) => b.books.length - a.books.length || a.name.localeCompare(b.name));
 }
 export const allFormats = () => uniq(books().flatMap((b) => b.formats || [])).sort();
-export const allTags = (kind) => uniq([...books().flatMap((b) => b[kind] || []), ...lib().manhwa.flatMap((m) => m[kind] || [])]).sort();
+// genres / tropes you've used before, as suggestions. Books and manhwa keep separate lists, so manhwa tags never show up for books (and the other way round)
+export const allTags = (kind, from = 'books') => uniq(from === 'manhwa' ? lib().manhwa.flatMap((m) => m[kind] || []) : books().flatMap((b) => b[kind] || [])).sort();
 
 export function allSeries() {
   const m = new Map();

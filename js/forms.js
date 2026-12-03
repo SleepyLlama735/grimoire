@@ -409,15 +409,16 @@ export function manhwaForm(existing) {
       fave: chips([['yes', '♥ Favourite']], m.fave ? ['yes'] : [], true),
       pub: chips([['ongoing', 'ongoing'], ['completed', 'completed'], ['hiatus', 'hiatus'], ['season break', 'season break']], m.pubStatus),
       day: h('select', { class: 'v-in' }, ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((d) => h('option', { value: d, selected: d === (m.updateDay || '') }, d || '— none —'))),
-      latest: textIn(m.latestChapter ?? '', 'Newest chapter out', 'number', { min: 0 }),
-      genres: tagInput(m.genres, allTags('genres'), 'Genre', 'g'), tropes: tagInput(m.tropes, allTags('tropes'), 'Trope'),
+      latest: textIn(m.latestChapter ?? '', 'How many are out', 'number', { min: 0 }),
+      onCh: textIn((m.reads || []).filter((r) => r.start).slice(-1)[0]?.before ?? '', 'Chapters read before you started logging', 'number', { min: 0 }),
+      genres: tagInput(m.genres, allTags('genres', 'manhwa'), 'Genre', 'g'), tropes: tagInput(m.tropes, allTags('tropes', 'manhwa'), 'Trope'),
       leftOff: area(m.leftOff, 'Where you stopped', 2), notes: area(m.notes, 'Anything you like', 4),
     };
     const form = h('form', { class: 'v-form', novalidate: true },
       h('div', { class: 'v-top' }, f.cover, h('div', { class: 'v-topside' }, field('Title', f.title), h('div', { class: 'v-grid2' }, field('Story', f.story), field('Art', f.art)), field('Where to read', f.platform), field('Polaroid caption', f.caption))),
       field('Shelf', f.shelf),
       h('div', { class: 'v-grid2' }, field('Rating /10', f.rating), field('In a few words', f.ratingWords)), field('', f.fave),
-      field('Publishing', f.pub), h('div', { class: 'v-grid2' }, field('New chapters on', f.day), field('Latest chapter', f.latest)),
+      field('Publishing', f.pub), h('div', { class: 'v-grid2' }, field('Chapters out', f.latest, 'For a completed series, the total'), field("I'm on chapter", f.onCh, 'Only if you read some before tracking')), field('New chapters on', f.day),
       field('Genres', f.genres), field('Tropes', f.tropes), field('Where I left off', f.leftOff), field('Notes', f.notes),
       h('div', { class: 'v-actions' },
         existing ? h('button', { type: 'button', class: 'v-link danger', onclick: async () => { if (await confirmBox(`Delete “${m.title}”?`)) { lib().manhwa = lib().manhwa.filter((x) => x.id !== m.id); deleteCover(m.cover); commit(); close(); location.hash = '#/manhwa'; } } }, 'Delete') : null,
@@ -428,6 +429,7 @@ export function manhwaForm(existing) {
       Object.assign(m, { title: f.title.value.trim(), story: f.story.value.trim(), art: f.art.value.trim(), platform: f.platform.value.trim(), cover: f.cover.get(), caption: f.caption.value.trim(),
         shelf: f.shelf.get(), rating: f.rating.value === '' ? null : Math.min(10, Math.max(0, Number(f.rating.value))), ratingWords: f.ratingWords.value.trim(), fave: f.fave.get().length > 0,
         pubStatus: f.pub.get(), updateDay: f.day.value, latestChapter: f.latest.value === '' ? null : Number(f.latest.value), genres: f.genres.get(), tropes: f.tropes.get(), leftOff: f.leftOff.value, notes: f.notes.value });
+      { const rs = (m.reads || []).filter((r) => r.start); const r = rs[rs.length - 1] || (m.reads = [...(m.reads || []), { start: todayISO(), end: '' }], m.reads[m.reads.length - 1]); const v = f.onCh.value === '' ? 0 : Math.max(0, Math.round(Number(f.onCh.value)) || 0); if (v) r.before = v; else delete r.before; }
       if (m.shelf === 'finished' || m.shelf === 'dropped') { const r = m.reads.find((x) => !x.end); if (r) r.end = todayISO(); }
       const L = lib(); const i = L.manhwa.findIndex((x) => x.id === m.id); if (i >= 0) L.manhwa[i] = m; else L.manhwa.push(m);
       commit(); close(); toast('Pinned ✦'); if (!existing) location.hash = '#/manhwa/' + m.id;
