@@ -123,14 +123,29 @@ export function seriesPage(name) {
   const top = (list) => { const m = new Map(); for (const v of list) m.set(v, (m.get(v) || 0) + 1); return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 2).map((e) => e[0]); };
   const au = uniq(rows.flatMap((r) => r.aus));
   const banner = html`<span class="ns-banner"><span class="ns-title">${name}</span><span class="ns-by">by ${au.length ? join(au.map((a) => aLink(L.author(a), a)), ' & ') : 'Author'}</span><span class="ns-chips"><span class="ns-chip"><b>${s.done}</b> of <b>${s.total}</b> read</span><span class="ns-chip ns-status" data-status="${nsSt}" data-tip="${s.tip}">${label}</span><span class="ns-chip"><span class="ns-stars r${rated.length ? rc(avg(rated)) : '0'}"></span></span><span class="ns-chip"><span class="ns-flames s${spiced.length ? Math.round(avg(spiced)) : 0}"></span></span></span><span class="ns-tropes">${top(rows.flatMap((r) => r.gs)).map((g) => html`<span class="ns-genre">${aLink(L.genre(g), g)}</span>`)}${top(rows.flatMap((r) => r.ts)).map((t) => html`<span>${aLink(L.trope(t), t)}</span>`)}</span></span>`;
-  const shelf = html`<div class="ns-shelf">${rows.map((x) => { const n = no(x); const num = n >= 1 && n <= 20 && n === Math.round(n) ? roman(n) : x.sn; return html`<div class="ns-book ${x.st === 'finished' ? 'read' : x.st}${x.fv ? ' fave' : ''}"><span class="ns-num">${num}</span>${x.flSub ? html`<span class="ns-rib fl" data-tip="Fairyloot ${x.flBox ? x.flBox + ' box' : 'Subscription'}"></span>` : none}${x.flSeq ? html`<span class="ns-rib fl seq" data-tip="Fairyloot Sub Sequel${x.flBox ? ' · ' + x.flBox : ''}"></span>` : none}${x.flSe ? html`<span class="ns-rib fl se" data-tip="Fairyloot Special Edition"></span>` : none}<div class="ns-cover">${hasPic(x.cover) ? img(x.cover) : none}</div>${aLink(L.book(x.b), x.name, 'ns-btitle')}${x.st === 'upcoming' ? html`<span class="ns-date">${x.rel || 'TBA'}</span>` : html`<span class="ns-stars r${rc(x.rt)}"></span><span class="ns-flames s${rc(x.spc)}"></span>`}</div>`; })}</div>`;
-  const blocks = [B.list([banner]), B.h2('The books'), B.list([shelf])];
+  const have = rows.filter((x) => x.st !== 'upcoming');
+  const shelf = html`<div class="ns-shelf">${have.map((x) => { const n = no(x); const num = n >= 1 && n <= 20 && n === Math.round(n) ? roman(n) : x.sn; return html`<div class="ns-book ${x.st === 'finished' ? 'read' : x.st}${x.fv ? ' fave' : ''}"><span class="ns-num">${num}</span>${x.flSub ? html`<span class="ns-rib fl" data-tip="Fairyloot ${x.flBox ? x.flBox + ' box' : 'Subscription'}"></span>` : none}${x.flSeq ? html`<span class="ns-rib fl seq" data-tip="Fairyloot Sub Sequel${x.flBox ? ' · ' + x.flBox : ''}"></span>` : none}${x.flSe ? html`<span class="ns-rib fl se" data-tip="Fairyloot Special Edition"></span>` : none}<div class="ns-cover">${hasPic(x.cover) ? img(x.cover) : none}</div>${aLink(L.book(x.b), x.name, 'ns-btitle')}${x.st === 'upcoming' ? html`<span class="ns-date">${x.rel || 'TBA'}</span>` : html`<span class="ns-stars r${rc(x.rt)}"></span><span class="ns-flames s${rc(x.spc)}"></span>`}</div>`; })}</div>`;
+  const blocks = [B.list([banner]), ...(have.length ? [B.h2('The books'), B.list([shelf])] : [])];
+  // upcoming books get their own section: cards with a countdown, or a slim list when there are more than three
+  const soon = rows.filter((x) => x.st === 'upcoming');
+  if (soon.length) {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const when = (x) => {
+      const d = /^\d{4}-\d{2}-\d{2}/.test(x.rel || '') ? new Date(x.rel.slice(0, 10) + 'T00:00') : null;
+      if (!d || Number.isNaN(d.getTime())) return { date: x.rel || 'TBA', left: '' };
+      const days = Math.round((d - today) / 864e5);
+      return { date: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), left: days > 1 ? `${days} days` : days === 1 ? 'Tomorrow' : days === 0 ? 'Out today' : 'Out now' };
+    };
+    const slim = soon.length > 3;
+    blocks.push(B.h2('Coming soon'), B.list([html`<div class="ns-soon${slim ? ' slim' : ''}">${soon.map((x) => {
+      const n = no(x); const num = n >= 1 && n <= 20 && n === Math.round(n) ? roman(n) : x.sn; const w = when(x);
+      return html`<div class="ns-soon-bk"><div class="ns-soon-cv">${hasPic(x.cover) ? img(x.cover) : html`<i>✦</i>`}</div><div class="ns-soon-tx">${num ? html`<span class="ns-soon-no">Book ${num}</span>` : none}${aLink(L.book(x.b), x.name, 'ns-soon-t')}<span class="ns-soon-d">${w.date}</span>${w.left ? html`<span class="ns-soon-left">${w.left}</span>` : none}</div></div>`;
+    })}</div>`]));
+  }
   const recaps = sp.recaps || [];
   if (recaps.length) {
     blocks.push(B.h2('Recaps'), B.div(html`<div class="ns-recaps">${recaps.map((r, i) => html`<details class="ns-recap" name="recap"><summary>${r.book}${r.prog ? html`<span class="ns-prog">${r.prog}</span>` : none}${pen(`recap:${enc(name)}:${i}`, r.book)}</summary><div class="ns-cps">${(r.cps || []).map((c, j) => html`<details class="ns-cp" name="rc${i}"${j === 0 ? html` open` : none}><summary>${c.label}</summary><div class="ns-cp-text">${pl(c.text)}</div></details>`)}</div></details>`)}</div>`));
   }
-  const ups = rows.filter((x) => x.st === 'upcoming');
-  if (ups.length) blocks.push(B.table(['Cover', 'Book', 'Release'], ups.map((x) => [hasPic(x.cover) ? img(x.cover) : '', aLink(L.book(x.b), x.name), x.rel || 'TBA'])));
   const chars = sp.chars || [];
   const ctx = { name, chars, dens: sp.dens || [] };
   if (chars.length) {
