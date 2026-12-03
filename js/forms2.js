@@ -50,7 +50,7 @@ export function charForm(name, i) {
     const gallery = area((c.gallery || []).map((g) => g.url || '').filter(Boolean).join('\n'), 'Paste picture links, one per line', 3);
     const facts = area((c.facts || []).map(([k, v]) => (k ? `${k}: ${v}` : String(v))).join('\n'), 'Age: 20 (Book one)\n21 (Book two)\nStatus: Alive', 5);
     const compLabel = textIn(c.comp?.label || '', 'Companions, Dragons, Familiars…');
-    const comp = area((c.comp?.items || []).map((d) => [d.name, d.sub, d.pic?.url, d.color].filter((x) => x != null).join(' | ')).join('\n'), 'Name | small text | picture link | colour (#1b1b22), one per line', 3);
+    const comp = area((c.comp?.items || []).map((d) => [d.name, d.sub, d.pic?.url, d.color].filter((x) => x != null).join(' | ')).join('\n'), 'Name | small text | picture link | colour, one per line. Colour can be a word (black, moonstone) or a code (#1b1b22), or leave it off to use their faction’s colour', 3);
     const rels = Object.fromEntries(REL.map(([k, l]) => [k, area(people(c.rels?.[k]), `Name | how they're related | picture link — put ✝ first if they've died`, 3)]));
     const otherLabel = textIn(c.rels?.otherLabel || '', 'Mentors (the name of the “Other” group)');
     const form = h('form', { class: 'v-form', novalidate: true },

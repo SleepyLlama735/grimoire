@@ -1,6 +1,5 @@
 // The Series Dash (bs-page) and each series' page (nightshade), as your notes write them.
-import { html, join, none, img, hasPic, mount } from '../html.js?v=202612011845';
-import { h } from '../util.js?v=202612011845';
+import { html, join, none, img, hasPic } from '../html.js?v=202612011845';
 import { note, B, L, enc } from '../note.js?v=202612011845';
 import { lib } from '../store.js?v=202612011845';
 import { R, books, uniq, by, lc, r1, avg, roman, seriesInfo } from '../rows.js?v=202612011845';
@@ -80,20 +79,24 @@ const powers = (c) => (c.powers || []).map((p) => html`<span class="ns-power">${
 // the little ✎ on each thing on a series page; it opens that thing's form
 const pen = (act, what) => html`<button type="button" class="ns-pen" data-act="${act}" aria-label="Edit ${what}">✎</button>`;
 const denName = (d) => d.name || (d.color === 'irid' ? 'Moonstone' : d.color || '');
-// a name in someone's relationships or companions that matches a character or faction member in this series
-function whoAct(ctx, nm, self) {
-  const n = lc(String(nm || '').trim()); if (!n || !ctx) return '';
-  const hit = (x) => { const v = lc(String(x || '').trim()); return v === n || v.startsWith(n + ' '); };
-  const ci = (ctx.chars || []).findIndex((c, i) => i !== self && hit(c.name));
-  if (ci >= 0) return `who:${enc(ctx.name)}:c:${ci}`;
-  for (const [di, d] of (ctx.dens || []).entries()) { const mi = (d.items || []).findIndex((g) => hit(g.name)); if (mi >= 0) return `who:${enc(ctx.name)}:d:${di}:${mi}`; }
-  return '';
+// a companion chip's colour: a colour code or word typed in its 4th part, or else the colour of the faction it belongs to
+const COLOURS = { red: '#8f2d3a', orange: '#b5602c', green: '#3f7a4a', blue: '#3f5ea8', brown: '#6b4a32', black: '#1b1b22', golden: '#a87b3c' };
+function compColour(d, ctx) {
+  let c = lc(String(d.color || '').trim());
+  if (!c && ctx) {
+    const n = lc(String(d.name || '').trim());
+    const hit = (x) => { const v = lc(String(x || '').trim()); return v && (v === n || n.startsWith(v + ' ') || n.includes('(' + v + ')') || v.startsWith(n + ' ')); };
+    const den = (ctx.dens || []).find((dn) => (dn.items || []).some((g) => hit(g.name)));
+    if (den) c = den.color || '';
+  }
+  if (c === 'irid' || c === 'moonstone' || d.shimmer) return { shimmer: true, hex: '' };
+  if (/^#[0-9a-f]{3,8}$/i.test(c)) return { hex: c };
+  return { hex: COLOURS[c] || '' };
 }
-const tapAttrs = (act, dead) => act ? html` class="ns-go${dead ? ' dead' : ''}" role="button" tabindex="0" data-act="${act}"` : dead ? html` class="dead"` : none;
 function character(c, i, ctx, peek = false) {
   const wiki = !peek && (c.bio || (c.gallery || []).length || (c.facts || []).length || REL.some(([k]) => (c.rels?.[k] || []).length) || (c.comp?.items || []).length);
   const pics = [c.pic, ...(c.gallery || [])].filter(hasPic);
-  return html`<div class="ns-char${c.dead ? ' dead' : ''}">${!peek && ctx ? pen(`char:${enc(ctx.name)}:${i}`, c.name) : none}<div class="ns-plate">${hasPic(c.pic) ? img(c.pic) : none}<div><div class="ns-name">${c.name}</div><div class="ns-role">${c.role || ''}</div></div></div><div class="ns-char-body">${powers(c)}<div class="ns-desc">${pl(c.desc)}</div></div>${c.love || c.bonded ? html`<div class="ns-love">${c.love ? html`<b>Love interest:</b> · <b>${c.love}</b>` : none}${c.love && c.bonded ? html`<br>` : none}${c.bonded ? html`<b>Bonded:</b> · <b>${c.bonded}</b>` : none}</div>` : none}${wiki ? html`<details class="ns-wiki" name="wiki"><summary>Relationships &amp; bio</summary><div class="ns-wiki-card"><div class="ns-wiki-side">${pics.length > 1 ? html`<div class="ns-swipe">${pics.map((p) => img(p))}</div>` : pics.length ? img(pics[0]) : none}<div class="ns-wiki-name">${c.name}</div><div class="ns-wiki-role">${c.role || ''}</div>${(c.powers || []).length ? html`<div class="ns-wiki-powers">${powers(c)}</div>` : none}${c.love || c.bonded ? html`<div class="ns-wiki-facts">${c.love ? html`<b>Love interest ·</b> ${c.love}` : none}${c.love && c.bonded ? html`<br>` : none}${c.bonded ? html`<b>Bonded ·</b> ${c.bonded}` : none}</div>` : none}${(c.facts || []).length ? html`<div class="ns-wiki-qf">${c.facts.map(([k, v]) => html`<b>${k}</b><span>${join(String(v).split('\n'), html`<br>`)}</span>`)}</div>` : none}${(c.comp?.items || []).length ? html`<div class="ns-wiki-comp" data-label="${c.comp.label || 'Companions'}">${c.comp.items.map((d) => { const go = whoAct(ctx, d.name, i); return html`<span${go ? html` class="ns-go${d.shimmer ? ' shimmer' : ''}" role="button" tabindex="0" data-act="${go}"` : d.shimmer ? html` class="shimmer"` : none}${/^#[0-9a-f]{3,8}$/i.test(d.color || '') ? html` data-s="--c:${d.color}"` : none}>${hasPic(d.pic) ? img(d.pic) : none}${d.name}${d.sub ? html` <em>${d.sub}</em>` : none}</span>`; })}</div>` : none}</div><div class="ns-wiki-main">${c.bio ? html`<div class="ns-wiki-bio"><div class="ns-wiki-h">Background</div><div class="ns-wiki-text">${pl(c.bio)}</div></div>` : none}<div class="ns-wiki-rels">${REL.map(([k]) => { const rs = c.rels?.[k] || []; return rs.length ? html`<p class="ns-rel ${k}"${k === 'other' && c.rels.otherLabel ? html` data-label="${c.rels.otherLabel}"` : none}>${rs.map((p) => html`<span${tapAttrs(whoAct(ctx, p.name, i), p.dead)}>${hasPic(p.pic) ? img(p.pic) : none}${p.name}${p.label ? html` <em>${p.label}</em>` : none}</span>`)}</p>` : none; })}</div></div></div></details>` : none}</div>`;
+  return html`<div class="ns-char${c.dead ? ' dead' : ''}">${!peek && ctx ? pen(`char:${enc(ctx.name)}:${i}`, c.name) : none}<div class="ns-plate">${hasPic(c.pic) ? img(c.pic) : none}<div><div class="ns-name">${c.name}</div><div class="ns-role">${c.role || ''}</div></div></div><div class="ns-char-body">${powers(c)}<div class="ns-desc">${pl(c.desc)}</div></div>${c.love || c.bonded ? html`<div class="ns-love">${c.love ? html`<b>Love interest:</b> · <b>${c.love}</b>` : none}${c.love && c.bonded ? html`<br>` : none}${c.bonded ? html`<b>Bonded:</b> · <b>${c.bonded}</b>` : none}</div>` : none}${wiki ? html`<details class="ns-wiki" name="wiki"><summary>Relationships &amp; bio</summary><div class="ns-wiki-card"><div class="ns-wiki-side">${pics.length > 1 ? html`<div class="ns-swipe">${pics.map((p) => img(p))}</div>` : pics.length ? img(pics[0]) : none}<div class="ns-wiki-name">${c.name}</div><div class="ns-wiki-role">${c.role || ''}</div>${(c.powers || []).length ? html`<div class="ns-wiki-powers">${powers(c)}</div>` : none}${c.love || c.bonded ? html`<div class="ns-wiki-facts">${c.love ? html`<b>Love interest ·</b> ${c.love}` : none}${c.love && c.bonded ? html`<br>` : none}${c.bonded ? html`<b>Bonded ·</b> ${c.bonded}` : none}</div>` : none}${(c.facts || []).length ? html`<div class="ns-wiki-qf">${c.facts.map(([k, v]) => html`<b>${k}</b><span>${join(String(v).split('\n'), html`<br>`)}</span>`)}</div>` : none}${(c.comp?.items || []).length ? html`<div class="ns-wiki-comp" data-label="${c.comp.label || 'Companions'}">${c.comp.items.map((d) => { const k = compColour(d, ctx); return html`<span${k.shimmer ? html` class="shimmer"` : none}${k.hex ? html` data-s="--c:${k.hex}"` : none}>${hasPic(d.pic) ? img(d.pic) : none}${d.name}${d.sub ? html` <em>${d.sub}</em>` : none}</span>`; })}</div>` : none}</div><div class="ns-wiki-main">${c.bio ? html`<div class="ns-wiki-bio"><div class="ns-wiki-h">Background</div><div class="ns-wiki-text">${pl(c.bio)}</div></div>` : none}<div class="ns-wiki-rels">${REL.map(([k]) => { const rs = c.rels?.[k] || []; return rs.length ? html`<p class="ns-rel ${k}"${k === 'other' && c.rels.otherLabel ? html` data-label="${c.rels.otherLabel}"` : none}>${rs.map((p) => html`<span${p.dead ? html` class="dead"` : none}>${hasPic(p.pic) ? img(p.pic) : none}${p.name}${p.label ? html` <em>${p.label}</em>` : none}</span>`)}</p>` : none; })}</div></div></div></details>` : none}</div>`;
 }
 
 export function seriesPage(name) {
@@ -141,16 +144,3 @@ export function seriesPage(name) {
   });
 }
 
-// tap a name in someone's relationships or companions: their card pops up
-export function whoPop(series, kind, a, b) {
-  const sp = seriesInfo(series), chars = sp.chars || [], dens = sp.dens || [];
-  const ctx = { name: series, chars, dens };
-  let title = '', body = none;
-  if (kind === 'c' && chars[a]) { title = chars[a].name; body = character(chars[a], a, ctx, true); }
-  else if (kind === 'd' && dens[a]?.items?.[b]) {
-    const d = dens[a], g = d.items[b]; title = g.name;
-    body = html`<div class="ns-drg-card">${hasPic(g.pic) ? img(g.pic) : none}<div class="ns-drg-text"><div class="ns-drg-name">${g.name}</div><div class="ns-drg-type">${denName(d)} ${g.tail || ''}</div><div class="ns-desc">${pl(g.desc)}</div>${g.rider ? html`<div class="ns-drg-bond">${g.rider}</div>` : none}</div></div>`;
-  }
-  if (!title) return;
-  import('../ui.js?v=202612011845').then(({ modal }) => modal(title, () => { const box = h('div', { class: 'nightshade ns-peek' + (kind === 'd' ? ' den-' + (dens[a].color || 'red') : '') }); mount(box, body); return box; }));
-}

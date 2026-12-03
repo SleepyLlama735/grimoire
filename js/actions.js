@@ -69,7 +69,6 @@ export function act(key) {
     case 'char': charForm(a[0], idx(a[1])); break;
     case 'lore': loreForm(a[0], idx(a[1])); break;
     case 'den': denForm(a[0], idx(a[1])); break;
-    case 'who': import('./pages/series.js?v=202612011845').then((m) => m.whoPop(a[0], a[1], idx(a[2]), idx(a[3]))); break;
     case 'squote': seriesQuoteForm(a[0], idx(a[1])); break;
     case 'add-sale': editionForm(null); break;
     case 'edit-edition': editionForm(a[0], a[1]); break;
