@@ -371,9 +371,10 @@ export function seriesForm(name) {
     const read = textIn(sInfo.booksRead ?? '', 'Leave empty to count finished books', 'number', { min: 0 });
     const type = chips([['', 'Work it out'], ['standalones', 'Standalones'], ['duology', 'Duology'], ['trilogy', 'Trilogy'], ['quartet', 'Quartet'], ['series', 'Series']], sInfo.type || '');
     const st = chips([['', 'Work it out for me'], ['reading', 'Reading'], ['paused', 'Paused'], ['waiting', 'Bookless void'], ['tbr', 'TBR'], ['complete', 'Complete'], ['dnf', 'Dropped']], sInfo.status || '');
-    const form = h('form', { class: 'v-form', novalidate: true }, h('div', { class: 'v-grid2' }, field('Books in the series', total), field('Books read', read)), field('Kind', type), field('Status', st),
+    const page = chips([['yes', 'Yes'], ['no', 'No, just the pop-up']], sInfo.noPage ? 'no' : 'yes');
+    const form = h('form', { class: 'v-form', novalidate: true }, h('div', { class: 'v-grid2' }, field('Books in the series', total), field('Books read', read)), field('Kind', type), field('Status', st), field('Its own page', page, 'Recaps, characters and the rest are kept, just hidden, while this is off'),
       h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Save ✦')));
-    form.addEventListener('submit', (e) => { e.preventDefault(); lib().series[name] = { ...sInfo, booksInSeries: total.value ? Number(total.value) : null, booksRead: read.value ? Number(read.value) : null, type: type.get(), status: st.get() }; commit(); close(); toast('Saved ✦'); });
+    form.addEventListener('submit', (e) => { e.preventDefault(); lib().series[name] = { ...sInfo, booksInSeries: total.value ? Number(total.value) : null, booksRead: read.value ? Number(read.value) : null, type: type.get(), status: st.get(), noPage: page.get() === 'no' }; commit(); close(); toast('Saved ✦'); });
     return form;
   });
 }

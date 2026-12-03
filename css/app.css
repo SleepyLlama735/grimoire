@@ -752,7 +752,7 @@ html body .manhwa .callout:is([data-callout="mh-wall"], [data-callout="mh-card"]
 /* series pop-up: the way through to a series page */
 .gt-popc a.gt-sgo { display: block; width: max-content; margin: 14px auto 2px; padding: 8px 22px; border-radius: 999px; text-decoration: none !important; font: 600 13.5px var(--bs-delius, Delius, cursive); letter-spacing: .04em; color: #fff !important; background: linear-gradient(135deg, var(--wd-s1, #9a7cf0), var(--wd-s3, #c47dff)); box-shadow: 0 0 16px -6px var(--wd-s1, #9a7cf0); transition: filter .2s, transform .2s; }
 .gt-popc a.gt-sgo:hover { filter: brightness(1.12); transform: translateY(-1px); }
-body.vault-enchanted .gt-popc a.gt-sgo { background: linear-gradient(135deg, rgb(var(--vault-paccent, 214 120 160)), color-mix(in srgb, rgb(var(--vault-paccent, 214 120 160)) 70%, #000)); }
+body.vault-enchanted .gt-popc a.gt-sgo { background: linear-gradient(135deg, var(--vault-paccent, #d678a0), color-mix(in srgb, var(--vault-paccent, #d678a0) 70%, #000)); color: #fff !important; box-shadow: 0 6px 16px -8px var(--vault-paccent, #d678a0); }   /* --vault-paccent is a colour, not rgb numbers */
 
 /* ───────── Kindred tomes ───────── */
 /* book page: under the cover's progress bar */
@@ -1029,3 +1029,21 @@ body.vault-enchanted .nightshade .ns-pen { background: color-mix(in srgb, var(--
 /* a name in someone's pop-up that matches a character or faction member: tap to open theirs */
 .nightshade .ns-go { cursor: pointer; transition: box-shadow .15s, transform .15s; }
 .nightshade .ns-go:hover, .nightshade .ns-go:focus-visible { outline: none; transform: translateY(-1px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 70%, transparent), 0 0 12px color-mix(in srgb, var(--acc) 45%, transparent); }
+
+/* Series dash pop-up: a small ✎ in the corner opens Series details (book count, kind, status, its own page) */
+.gt-popc > .gt-pen { position: absolute; top: 14px; right: 14px; z-index: 2; width: 28px; height: 28px; padding: 0; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; font: 13px/1 var(--f-serif, Georgia, serif); color: var(--acc-hi, #e6c8ff);
+  background: color-mix(in srgb, var(--acc) 14%, rgba(10, 6, 20, .5)); border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent); opacity: .7; transition: opacity .15s, box-shadow .15s; }
+.gt-popc > .gt-pen:hover, .gt-popc > .gt-pen:focus-visible { opacity: 1; outline: none; box-shadow: 0 0 10px color-mix(in srgb, var(--acc) 55%, transparent); }
+body.vault-enchanted .gt-popc > .gt-pen { background: #fff; color: var(--vault-paccent, #c2357a); border-color: color-mix(in srgb, var(--vault-paccent, #c2357a) 40%, transparent); }
+
+/* recaps: the ✎ sits at the far edge of the box, after the + */
+.nightshade .ns-recap > summary .ns-pen { order: 5; margin-left: auto; }
+
+/* light themes: hovering a genre / trope pill used to brighten it to white; give it a soft outline instead */
+body.vault-enchanted .nightshade .ns-tropes span:has(> a.internal-link):hover { filter: none; box-shadow: 0 0 0 1px color-mix(in srgb, var(--vault-paccent, #c2357a) 55%, transparent); transform: translateY(-1px); }
+
+/* pop-up backdrops: a plain shade instead of a live blur, which redrew everything behind on every frame and made opening them lag */
+.gt-pop[open] > summary, .nightshade .ns-wiki[open] > summary::after, body .nightshade .ns-dragons.ns-trading .ns-drg[open] > summary::before,
+.markdown-preview-view .callout[data-callout="ns-edit"]:not(.is-collapsed) > .callout-title::before, .qd-seals:has(.qd-pick[open]) .qd-shut > summary,
+.up-ev[open] > summary::after, .up-bdp[open] > summary::after, .bp-pop[open] > summary.bp-btn { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
