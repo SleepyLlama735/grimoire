@@ -25,6 +25,7 @@ export function bookForm(existing, preset = {}) {
       seriesNo: textIn(b.seriesNo, '#', 'text', { inputmode: 'decimal', class: 'v-in v-num' }),
       seriesOf: textIn(lib().series[b.series]?.booksInSeries ?? '', '?', 'number', { min: 1, inputmode: 'numeric', class: 'v-in v-num' }),
       seriesKind: chips([['standalones', 'Standalones'], ['duology', 'Duology'], ['trilogy', 'Trilogy'], ['series', 'Series']], lib().series[b.series]?.type || ''),
+      seriesPage: chips([['yes', 'Yes'], ['no', 'No, just the pop-up']], lib().series[b.series]?.noPage ? 'no' : 'yes'),
       status: chips(STATUS_OPTS, b.status),
       start: textIn(b.reads.at(-1)?.start || (existing ? '' : todayISO()), '', 'date'),
       end: textIn(b.reads.at(-1)?.end || '', '', 'date'),
@@ -86,11 +87,12 @@ export function bookForm(existing, preset = {}) {
     const datesRow = h('div', { class: 'v-grid2' }, field('Started', f.start), field('Finished', f.end, 'Leave empty while you\'re reading'));
     // the series: what kind it is and how many books, saved to the series so every book in it shares them
     const seriesKindRow = field('What kind of series', f.seriesKind, 'Saved to the series, so every book in it shares it');
+    const seriesPageRow = field('Give the series its own page?', f.seriesPage, 'Either way it shows on the Series dash with its pop-up');
     const syncSeries = () => {
       const sn = f.series.value.trim();
-      seriesKindRow.hidden = !sn; f.seriesOf.closest('.v-field').hidden = !sn;
+      seriesKindRow.hidden = !sn; seriesPageRow.hidden = !sn; f.seriesOf.closest('.v-field').hidden = !sn;
       const info = lib().series[sn];
-      if (info && !f.seriesOf.dataset.touched) { f.seriesOf.value = info.booksInSeries ?? ''; f.seriesKind.set?.(info.type || ''); }
+      if (info && !f.seriesOf.dataset.touched) { f.seriesOf.value = info.booksInSeries ?? ''; f.seriesKind.set?.(info.type || ''); f.seriesPage.set?.(info.noPage ? 'no' : 'yes'); }
     };
     f.seriesOf.addEventListener('input', () => { f.seriesOf.dataset.touched = '1'; });
     f.series.addEventListener('input', syncSeries); f.series.addEventListener('change', syncSeries);
@@ -123,8 +125,8 @@ export function bookForm(existing, preset = {}) {
       h('datalist', { id: 'v-series-dl' }, Object.keys(lib().series).concat(uniq(lib().books.map((x) => x.series))).map((x) => h('option', { value: x }))),
       h('div', { class: 'v-top' }, f.cover, h('div', { class: 'v-topside' },
         field('Title', f.title), field('Author', f.authors),
-        h('div', { class: 'v-row' }, h('div', { class: 'v-grow' }, field('Series', f.series)), field('No.', f.seriesNo), field('Of', f.seriesOf)))),
-      seriesKindRow,
+        h('div', { class: 'v-row' }, h('div', { class: 'v-grow' }, field('Series', f.series)), field('No.', f.seriesNo), field('Of', f.seriesOf)),
+        seriesKindRow, seriesPageRow)),
       field('Where is it', f.status),
       datesRow, h('div', { class: 'v-reads-near' }, readsBox), relRow, dnfRow, pagesRow,
       h('div', { class: 'v-grid2 v-center' }, field('Stars', f.rating), field('Spice', f.spice)),
@@ -168,7 +170,8 @@ export function bookForm(existing, preset = {}) {
         const Ls = lib().series; const cur = Ls[sn] || {};
         const of = f.seriesOf.value === '' ? null : Math.max(1, Math.round(Number(f.seriesOf.value)) || 1);
         const kind = f.seriesKind.get();
-        if (of !== (cur.booksInSeries ?? null) || kind !== (cur.type || '')) Ls[sn] = { ...cur, booksInSeries: of, type: kind };
+        const noPage = f.seriesPage.get() === 'no';
+        if (of !== (cur.booksInSeries ?? null) || kind !== (cur.type || '') || noPage !== !!cur.noPage) Ls[sn] = { ...cur, booksInSeries: of, type: kind, noPage };
       }
       if (existing && existing.cover?.driveId && existing.cover.driveId !== b.cover?.driveId) deleteCover(existing.cover);
       const L = lib(); const i = L.books.findIndex((x) => x.id === b.id);
