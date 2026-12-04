@@ -169,19 +169,28 @@ export function archivePage(Y) {
   add('stars', panel(html`<div class="card"><div class="ct">The star chart</div><div class="sub">authors new to you this year · hover a star to see what you read</div><div class="map"><div class="mc"><b>${newAus.length}</b><span>new stars</span><i><span data-s="color:${dN >= 0 ? '#C9B8F5' : '#F58AD0'}">${dN >= 0 ? '+' : ''}${dN} vs ${PY}</span></i></div><div class="sky auto">${newAus.map((a) => { const bs = books().map(R).filter((x) => x.aus.includes(a) && x.rgs.some((g) => doneRead(x, g) && (g.e || g.s).startsWith(Y))); return html`<a class="star internal-link${authorInfo(a).fave ? ' f' : ''}" href="${L.author(a)}" data-tip="${a}${authorInfo(a).fave ? ' ♡' : ''}\n${bs.map((x) => `• ${x.name}${x.st === 'dnf' ? ' [DNF]' : ''}`).join('\n')}"><i></i></a>`; })}</div></div><div class="key" data-s="margin-top:12px"><span data-s="color:#ffc2e6">● favourite author, lit brighter</span><span data-s="color:#cbbcf5">● first read this year</span></div></div>`));
 
   // pies
-  const pie = (title, list, prevList, cap, max = 8) => {
+  // each donut: the books you finished or DNF'd that year, sorted by what they are. Middle = how many books it covers
+  // mid = [number, label] for the middle; by default how many different ones you read
+  const pie = (title, of, label, mid = null, max = 8) => {
+    const vals = (x) => uniq((of(x) || []).map((v) => String(v || '').trim()).filter(Boolean));
+    const bk = yb(D).filter((x) => vals(x).length), nRd = bk.filter((x) => x.st !== 'dnf').length, nDn = bk.length - nRd;
+    const list = yb(D).flatMap(vals), prevList = yb(P).flatMap(vals);
     const cnt = (l) => { const m = new Map(); for (const v of l) if (v) m.set(v, (m.get(v) || 0) + 1); return m; };
     const c = cnt(list), cp = cnt(prevList);
     const top = [...c.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, max);
     const t = sum(top.map((e) => e[1]));
     let s = 0;
-    return html`<div class="card"><div class="ct">${title}</div><div class="sub">change vs ${PY}</div><div class="pie"><div class="dn auto" data-s="--t:${t};--c:${c.size}"><svg viewBox="0 0 100 100">${top.map(([, n]) => { const el = html`<circle data-s="--n:${n};--s:${s}"></circle>`; s += n; return el; })}</svg><b><small>${cap}</small></b></div><div class="leg auto">${top.map(([k, n]) => { const d = n - (cp.get(k) || 0); return html`<span data-tip="${k} ✦ ${n} ${n === 1 ? 'book' : 'books'}">${k}<u>${t ? Math.round((n / t) * 100) : 0}%<b class="${d >= 0 ? 'p' : 'm'}">${d >= 0 ? '+' : '−'}${Math.abs(d)}</b></u></span>`; })}</div></div></div>`;
+    return html`<div class="card"><div class="ct">${title}</div><div class="sub">${nRd} read${nDn ? ` + ${nDn} DNF` : ''} · change vs ${PY}</div><div class="pie"><div class="dn auto" data-s="--t:${t};--c:${mid ? mid[0] : c.size}"><svg viewBox="0 0 100 100">${top.map(([, n]) => { const el = html`<circle data-s="--n:${n};--s:${s}"></circle>`; s += n; return el; })}</svg><b><small>${mid ? mid[1] : label}</small></b></div><div class="leg auto">${top.map(([k, n]) => { const d = n - (cp.get(k) || 0); return html`<span data-tip="${k} ✦ ${n} ${n === 1 ? 'book' : 'books'}">${k}<u><i class="lg-n">${n}</i>${t ? Math.round((n / t) * 100) : 0}%<b class="${d >= 0 ? 'p' : 'm'}">${d >= 0 ? '+' : '−'}${Math.abs(d)}</b></u></span>`; })}</div></div></div>`;
   };
   const yb = (d) => [...d.fins, ...d.dnf];
   // series kind from the series itself (its type, or how many books it has): standalones sets count as standalones
   const kinds = new Map();
   const kindOf = (x) => { if (!x.se) return 'Standalone'; if (!kinds.has(x.se)) { const t = seriesState(x.se).tyL; kinds.set(x.se, t === 'Standalones' ? 'Standalone' : t === 'Duology' || t === 'Trilogy' ? t : 'Series'); } return kinds.get(x.se); };
-  add('genres', panel(html`<div class="cols four three">${pie('Genres', yb(D).flatMap((x) => x.gs), yb(P).flatMap((x) => x.gs), 'genres')}${pie('Tropes', yb(D).flatMap((x) => x.ts), yb(P).flatMap((x) => x.ts), 'tropes')}${pie('Where I got them', yb(D).flatMap((x) => x.fmts), yb(P).flatMap((x) => x.fmts), 'books')}${pie('Series and standalones', yb(D).map(kindOf), yb(P).map(kindOf), 'books')}${pie('POV', yb(D).map((x) => x.pov), yb(P).map((x) => x.pov), 'books')}${pie('Age', yb(D).map((x) => x.age), yb(P).map((x) => x.age), 'books')}</div>`));
+  // Fairyloot split into which kind it was: the subscription box (and which box), a sub sequel, or a non-sub book
+  const fl = (x) => (x.flSeq ? 'Fairyloot · sub sequel' : x.flSe ? 'Fairyloot · non-sub' : `Fairyloot · ${x.flBox ? x.flBox + ' ' : ''}subscription`);
+  const got = (x) => x.fmts.map((f) => (/fairyloot/i.test(f) ? fl(x) : f));
+  const inSe = yb(D).filter((x) => x.se).length;
+  add('genres', panel(html`<div class="cols four three">${pie('Genres', (x) => x.gs, 'genres')}${pie('Tropes', (x) => x.ts, 'tropes')}${pie('Where I got them', got, 'places')}${pie('Series and standalones', (x) => [kindOf(x)], '', [inSe, inSe === 1 ? 'in a series' : 'in a series'])}${pie('POV', (x) => [x.pov], 'POVs')}${pie('Age', (x) => [x.age], 'ages')}</div>`));
 
   // weekday, stars, spice
   const wk = (d) => WDL.map((_, i) => { const L2 = d.logs.filter((l) => wdIdx(parse(l.date)) === i); return { m: sum(L2.map((l) => l.mins)), p: sum(L2.map((l) => l.pages)), n: uniq(L2.map((l) => l.date.slice(0, 10))).length }; });

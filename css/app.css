@@ -698,10 +698,11 @@ html body.vault-enchanted .bs-tag:not(.g):hover, html body.vault-enchanted .bs-t
 :is(.bs-tag, .wd-ftags a, .bp-tags a, .gt-ptags a):not(.g):not(#_):hover,
 .bc-tags-sc:not(.bc-genres):not(.bc-moods) a.bc-pill:not(#_):hover {
   color: #fff !important; background: color-mix(in srgb, var(--wd-s3, #9a7cf0) 62%, #000) !important; box-shadow: 0 0 12px -4px var(--wd-s3, #9a7cf0) !important; }
+/* light theme: a hovered pill keeps its own colour family. It swaps to its own deeper shade, and the text takes its pale shade */
 body.vault-enchanted :is(.bs-tag, .wd-ftags a, .bp-tags a, .gt-ptags a, a.bc-pill).g:not(#_):hover, body.vault-enchanted .bc-genres a.bc-pill:not(#_):hover {
-  color: #fff !important; background: color-mix(in srgb, var(--vault-paccent, #c2185b) 85%, #000) !important; }
+  color: var(--pal-fbe6ee, #fbe6ee) !important; background: var(--pal-8a1c44, #8a1c44) !important; box-shadow: none !important; }
 body.vault-enchanted :is(.bs-tag, .wd-ftags a, .bp-tags a, .gt-ptags a):not(.g):not(#_):hover, body.vault-enchanted .bc-tags-sc:not(.bc-genres):not(.bc-moods) a.bc-pill:not(#_):hover {
-  color: #fff !important; background: #7a4fa8 !important; }
+  color: var(--pal-f1e8fb, #f1e8fb) !important; background: var(--pal-6a3f9a, #6a3f9a) !important; box-shadow: none !important; }
 
 /* ───────── manhwa pages take your theme's colours (diary look kept) ───────── */
 /* A · same diary, your theme's colours */
@@ -1295,3 +1296,23 @@ body.vault-enchanted .witch-archive .mz-all a.internal-link, body.vault-enchante
   .witch-archive .mz-drawer .mz-pol .mz-ph, .witch-archive.mz-tagpage .mz-pol .mz-ph { width: 100%; }
   .witch-archive .mz-rest .mz-pol { transform: none; margin: 0; }
 }
+/* archive donuts: how many books each label covers, before its share */
+.witch-archive .leg u i.lg-n { font-style: normal; margin-right: 8px; opacity: .95; color: inherit; }
+.witch-archive .leg u i.lg-n::after { content: " ·"; opacity: .5; }
+/* light theme: things that sit ON the manhwa accent get a pale tint of it with dark ink, so they read */
+body.vault-enchanted .manhwa .mh-sticky { background: color-mix(in srgb, var(--acc) 16%, #fff); color: var(--mh-pen); box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 22%, transparent), 0 12px 18px -12px rgba(80, 30, 90, .35); }
+body.vault-enchanted .manhwa .mh-nowtag { background: color-mix(in srgb, var(--acc) 18%, #fff); color: var(--mh-pen); box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 35%, transparent); }
+body.vault-enchanted .manhwa .callout[data-callout="mh-shelf"] { --shelf: color-mix(in srgb, var(--acc) 14%, #fff); }
+body.vault-enchanted .manhwa .callout[data-callout="mh-shelf"][data-callout-metadata="fave"] { --shelf: color-mix(in srgb, var(--acc) 28%, #fff); }
+body.vault-enchanted .manhwa .callout[data-callout="mh-shelf"][data-callout-metadata="reading"] { --shelf: color-mix(in srgb, var(--acc) 18%, #fff); }
+body.vault-enchanted .manhwa .callout[data-callout="mh-shelf"][data-callout-metadata="caught"] { --shelf: color-mix(in srgb, #e3a3e6 45%, #fff); }
+body.vault-enchanted .manhwa .callout[data-callout="mh-shelf"][data-callout-metadata="hiatus"] { --shelf: color-mix(in srgb, var(--acc) 9%, #f1eef6); }
+body.vault-enchanted .manhwa .callout[data-callout="mh-shelf"][data-callout-metadata="finished"] { --shelf: color-mix(in srgb, #aeb3f2 45%, #fff); }
+body.vault-enchanted .manhwa .callout[data-callout="mh-shelf"][data-callout-metadata="dropped"] { --shelf: color-mix(in srgb, #8ea0e6 28%, #fff); }
+body.vault-enchanted .manhwa .callout[data-callout="mh-shelf"][data-callout-metadata="tbr"] { --shelf: color-mix(in srgb, #8ea0e6 40%, #fff); }
+body.vault-enchanted .manhwa .callout[data-callout="mh-shelf"] .callout-title-inner { color: var(--mh-pen); box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 25%, transparent); }
+body.vault-enchanted .manhwa .mh-badge.cu { background: color-mix(in srgb, var(--acc) 18%, #fff); color: var(--mh-pen); }
+/* light theme: archive manhwa polaroids get a real white frame and shadow so they stand off the white card */
+body.vault-enchanted .witch-archive .mz-pol a.mz-ph.internal-link:not(.sp):not(.star), body.vault-enchanted .witch-archive a.mz-ph { background: #fff !important; box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 22%, transparent), 0 12px 20px -12px rgba(70, 30, 90, .45) !important; }
+/* light theme: the rating seal on manhwa polaroids is a pale paper circle, so the number reads */
+body.vault-enchanted .manhwa .mh-sb { background: #fff; color: var(--mh-pen); border-color: color-mix(in srgb, var(--acc) 70%, #fff); box-shadow: 0 4px 10px -4px rgba(70, 30, 90, .4); }
