@@ -1316,3 +1316,8 @@ body.vault-enchanted .manhwa .mh-badge.cu { background: color-mix(in srgb, var(-
 body.vault-enchanted .witch-archive .mz-pol a.mz-ph.internal-link:not(.sp):not(.star), body.vault-enchanted .witch-archive a.mz-ph { background: #fff !important; box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 22%, transparent), 0 12px 20px -12px rgba(70, 30, 90, .45) !important; }
 /* light theme: the rating seal on manhwa polaroids is a pale paper circle, so the number reads */
 body.vault-enchanted .manhwa .mh-sb { background: #fff; color: var(--mh-pen); border-color: color-mix(in srgb, var(--acc) 70%, #fff); box-shadow: 0 4px 10px -4px rgba(70, 30, 90, .4); }
+/* shelf cards: a little less space between lines on the back, so long titles, two-line dates and three pills still leave room for Open */
+html body .bs-card .bs-back { gap: 5px !important; padding-top: 44px !important; padding-bottom: 18px !important; }
+html body .bs-card .bs-back .bs-tags { gap: 5px !important; }
+html body.vault-enchanted .bs-card .bs-back { gap: 4px !important; padding-top: 40px !important; padding-bottom: 14px !important; }
+html body.vault-enchanted .bs-card .bs-back .bs-when { line-height: 1.3 !important; }

@@ -173,16 +173,18 @@ export function archivePage(Y) {
   // mid = [number, label] for the middle; by default how many different ones you read
   const pie = (title, of, label, mid = null, max = 8) => {
     const vals = (x) => uniq((of(x) || []).map((v) => String(v || '').trim()).filter(Boolean));
-    const bk = yb(D).filter((x) => vals(x).length), nRd = bk.filter((x) => x.st !== 'dnf').length, nDn = bk.length - nRd;
+    const bk = yb(D).filter((x) => vals(x).length), nRd = bk.length;
+    const who = (k) => yb(D).filter((x) => vals(x).includes(k)).map((x) => x.name);
     const list = yb(D).flatMap(vals), prevList = yb(P).flatMap(vals);
     const cnt = (l) => { const m = new Map(); for (const v of l) if (v) m.set(v, (m.get(v) || 0) + 1); return m; };
     const c = cnt(list), cp = cnt(prevList);
     const top = [...c.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, max);
     const t = sum(top.map((e) => e[1]));
     let s = 0;
-    return html`<div class="card"><div class="ct">${title}</div><div class="sub">${nRd} read${nDn ? ` + ${nDn} DNF` : ''} · change vs ${PY}</div><div class="pie"><div class="dn auto" data-s="--t:${t};--c:${mid ? mid[0] : c.size}"><svg viewBox="0 0 100 100">${top.map(([, n]) => { const el = html`<circle data-s="--n:${n};--s:${s}"></circle>`; s += n; return el; })}</svg><b><small>${mid ? mid[1] : label}</small></b></div><div class="leg auto">${top.map(([k, n]) => { const d = n - (cp.get(k) || 0); return html`<span data-tip="${k} ✦ ${n} ${n === 1 ? 'book' : 'books'}">${k}<u><i class="lg-n">${n}</i>${t ? Math.round((n / t) * 100) : 0}%<b class="${d >= 0 ? 'p' : 'm'}">${d >= 0 ? '+' : '−'}${Math.abs(d)}</b></u></span>`; })}</div></div></div>`;
+    return html`<div class="card"><div class="ct">${title}</div><div class="sub">${nRd} ${nRd === 1 ? 'book' : 'books'} read · hover a name to see them · change vs ${PY}</div><div class="pie"><div class="dn auto" data-s="--t:${t};--c:${mid ? mid[0] : c.size}"><svg viewBox="0 0 100 100">${top.map(([, n]) => { const el = html`<circle data-s="--n:${n};--s:${s}"></circle>`; s += n; return el; })}</svg><b><small>${mid ? mid[1] : label}</small></b></div><div class="leg auto">${top.map(([k, n]) => { const d = n - (cp.get(k) || 0); return html`<span data-tip="${`${k} ✦ ${n} ${n === 1 ? 'book' : 'books'}\n${(() => { const t = who(k); return t.slice(0, 12).join('\n') + (t.length > 12 ? `\n+ ${t.length - 12} more` : ''); })()}`}">${k}<u><i class="lg-n">${n}</i>${t ? Math.round((n / t) * 100) : 0}%<b class="${d >= 0 ? 'p' : 'm'}">${d >= 0 ? '+' : '−'}${Math.abs(d)}</b></u></span>`; })}</div></div></div>`;
   };
-  const yb = (d) => [...d.fins, ...d.dnf];
+  // books READ that year (finished in it); DNFs have their own card ("Why I put them down")
+  const yb = (d) => d.fins;
   // series kind from the series itself (its type, or how many books it has): standalones sets count as standalones
   const kinds = new Map();
   const kindOf = (x) => { if (!x.se) return 'Standalone'; if (!kinds.has(x.se)) { const t = seriesState(x.se).tyL; kinds.set(x.se, t === 'Standalones' ? 'Standalone' : t === 'Duology' || t === 'Trilogy' ? t : 'Series'); } return kinds.get(x.se); };
