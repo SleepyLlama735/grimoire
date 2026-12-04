@@ -1321,3 +1321,8 @@ html body .bs-card .bs-back { gap: 5px !important; padding-top: 44px !important;
 html body .bs-card .bs-back .bs-tags { gap: 5px !important; }
 html body.vault-enchanted .bs-card .bs-back { gap: 4px !important; padding-top: 40px !important; padding-bottom: 14px !important; }
 html body.vault-enchanted .bs-card .bs-back .bs-when { line-height: 1.3 !important; }
+
+/* book pop-up on pages outside the shelf (author page etc.): it brings its own star and flame shapes, so ratings aren't plain bars */
+.bp-popc { --bs-star:  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-2 0 28 24'><path d='M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01z'/></svg>"); --bs-flame: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-2 0 28 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 12c2 -2.96 0 -7 -1 -8c0 3.038 -1.773 4.741 -3 6c-1.226 1.26 -2 3.24 -2 5a6 6 0 1 0 12 0c0 -1.532 -1.056 -3.94 -2 -5c-1.786 3 -2.791 3 -4 2z'/></svg>"); }
+.bp-popc :is(.bs-stars, .bs-flames) { --bs-rose: var(--vp-186); --bs-dim: var(--vp-3); }
+body.vault-enchanted.vault-enchanted .bp-popc :is(.bs-stars, .bs-flames) { --bs-rose: var(--pal-a3204a, #a3204a); --bs-dim: var(--pal-efd6e0, #efd6e0); }
