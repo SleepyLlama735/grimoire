@@ -54,3 +54,20 @@ document.addEventListener('click', (e) => {
 addEventListener('scroll', () => hide(true), true);
 addEventListener('resize', hide);
 addEventListener('hashchange', hide);
+
+// archive jump bar: light up the part of the year you're scrolled to
+let jumpRaf = 0;
+addEventListener('scroll', (e) => {
+  const sc = e.target === document ? document.scrollingElement : e.target;
+  if (jumpRaf) return;
+  jumpRaf = requestAnimationFrame(() => {
+    jumpRaf = 0;
+    const bar = document.querySelector('.wa-jump'); if (!bar) return;
+    const line = bar.getBoundingClientRect().bottom + 80;
+    let on = '';
+    document.querySelectorAll('.wa-anchor').forEach((a) => { if (a.getBoundingClientRect().top <= line) on = a.id.slice(5); });
+    const all = document.querySelectorAll('.wa-anchor');
+    if (sc && sc.scrollTop > 0 && sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4 && all.length) on = all[all.length - 1].id.slice(5);
+    bar.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.g === (on || 'glance')));
+  });
+}, true);

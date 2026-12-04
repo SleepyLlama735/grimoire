@@ -3,7 +3,7 @@ import { html, join, none, img, hasPic } from '../html.js?v=202612011845';
 import { note, B, L } from '../note.js?v=202612011845';
 import { lib } from '../store.js?v=202612011845';
 import { R, books, allLogs, todayISO, iso, parse, dayMs, fmt, MONTHS, MON, WD, wdIdx, dayOfYear, daysInYear, hmShort, uniq, sum, lc, roman, by } from '../rows.js?v=202612011845';
-import { tipLines } from '../rows.js?v=202612011845';
+import { tipLines, isListen } from '../rows.js?v=202612011845';
 import { ribs, bpop, stars, flames, aLink, authorFave, md, auLinks as auL } from '../parts.js?v=202612011845';
 
 export const INDEX = [
@@ -23,7 +23,7 @@ export function dashboard() {
     cls: 'witch-dash',
     actions: [['Set this year\'s goal', 'goal']],
     home: false,
-    blocks: [bell(tdy), B.table([' '], [[dash(yr, now)]]), oracle(now), rhythm(yr, now, tdy), moon(yr, tdy), openGrimoires(tdy), theShelf(yr), prophecy(yr, now, tdy)],
+    blocks: [bell(tdy), outNow(tdy), B.table([' '], [[dash(yr, now)]]), oracle(now), rhythm(yr, now, tdy), moon(yr, tdy), openGrimoires(tdy), theShelf(yr), prophecy(yr, now, tdy)],
   });
 }
 
@@ -44,6 +44,14 @@ export function bellSales(win, tdy) {
   }
   return out.sort((a, b) => a.ms - b.ms);
 }
+// books you were waiting for that have come out: start reading, add to TBR, or hide for a week (only shows when there's one)
+function outNow(tdy) {
+  const out = books().filter((b) => b.status === 'upcoming' && /^\d{4}-\d{2}-\d{2}/.test(b.release || '') && b.release.slice(0, 10) <= tdy && !((b.outSnooze || '') > tdy))
+    .sort((a, b) => b.release.localeCompare(a.release));
+  if (!out.length) return none;
+  return B.div(html`<div class="wd-out"><div class="wd-out-h">✦ Out now ✦</div>${out.slice(0, 4).map((b) => html`<div class="wd-out-r"><a class="internal-link wd-out-c" href="${L.book(b)}">${hasPic(b.cover) ? img(b.cover, html`alt=""`) : html`<i>✦</i>`}</a><div class="wd-out-t">${aLink(L.book(b), b.title || 'Untitled')}<small>came out ${fmt.dMMM(b.release.slice(0, 10))} · you were waiting for it</small><span class="wd-out-b"><button type="button" class="on" data-act="out-read:${b.id}">Start reading</button><button type="button" data-act="out-tbr:${b.id}">Add to TBR</button><button type="button" data-act="out-later:${b.id}">Not yet</button></span></div></div>`)}</div>`);
+}
+
 function bell(tdy) {
   const win = Number(lib().settings.bellDays) || 5;
   const list = bellShut ? [] : bellSales(win, tdy);
@@ -76,6 +84,10 @@ function dash(yr, now) {
   const logs = allLogs((l) => l.date.startsWith(yr));
   const pages = sum(logs.map((l) => l.pages)), mins = sum(logs.map((l) => l.mins));
   const hrs = Math.floor(mins / 60), mm = mins - hrs * 60;
+  // audiobooks: only shown in a year you actually listened
+  const lmins = sum(logs.filter((l) => l.lis).map((l) => l.mins));
+  const nAud = read.filter((x) => x.aud).length;
+  const hmL = (m) => (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`);
   const goal = Number(lib().settings.goals?.[yr]) || 0;
   const dayNo = dayOfYear(now), yrDays = daysInYear(now.getFullYear());
   const daysLeft = yrDays - dayNo;
@@ -87,7 +99,8 @@ function dash(yr, now) {
   const tip = html`${remaining > 0 ? html`You need to read <b>${perWeek}</b>${perWeek === 1 ? ' book' : ' books'} per week to reach your goal.<br>` : html`Goal reached - every extra book is a bonus spell.<br>`}At this pace you will finish the year with <b>${pace}</b>${pace === 1 ? ' book' : ' books'}.`;
   const title = lib().settings.title || 'The reading grimoire';
   const stat = (g, v, l) => html`<div class="wd-stat"><span class="wd-glyph">${g}</span><span class="wd-val">${v}</span><span class="wd-lbl">${l}</span></div>`;
-  return html`<div class="wd-dash"><div class="wd-title"><span>✦ ${title} ✦</span><div class="wd-moons">○ ◐ ● ◑ ○</div></div><div class="wd-card wd-nav"><div class="wd-ct">The index</div>${INDEX.map(([t, h]) => aLink(h, t))}</div><div class="wd-card wd-elixir"><div class="wd-ct">The elixir</div><div class="wd-year">${yr}</div><div class="wd-vial" data-s="--p:${pct}"><div class="wd-cork"></div><div class="wd-neck"></div><div class="wd-flask"><div class="wd-liquid"></div><span class="wd-pct">${pct}%</span></div></div><div class="wd-goal${nRead ? ' wd-goaltip' : ''}"><b>${nRead}</b> of <b>${goal}</b> books${nRead ? html`<span class="wd-tipbox wd-tipwide"><b>${nRe}</b> ${nRe === 1 ? 'was a re-read' : 'were re-reads'} of books read in previous years<br><b>${nReFave}</b> ${nReFave === 1 ? 'was a fave' : 'were faves'} from previous years</span>` : none}</div>${goal > 0 && remaining > 0 ? html`<div class="wd-left"><b>${remaining}</b> ${remaining === 1 ? 'book' : 'books'} left to read</div>` : none}${behind > 0 ? html`<div class="wd-behind">⚠ You are <b>${behind}</b> ${behind === 1 ? 'book' : 'books'} behind schedule<span class="wd-tipbox">${tip}</span></div>` : html`<div class="wd-ontrack">✦ You are on schedule<span class="wd-tipbox">${tip}</span></div>`}</div><div class="wd-card wd-stats"><div class="wd-ct">The arcana of the year</div><div class="wd-grid">${stat('✦', nRead, 'Books read')}${stat('♡', nFave, 'Faves')}${stat('✘', nDnf, 'DNF')}${stat('☾', daysLeft, 'Days left')}${stat('❖', pages, 'Pages')}${stat('⧖', `${hrs}h ${mm}m`, 'Time')}</div></div></div>`;
+  const listen = lmins > 0 || nAud > 0 ? html`${stat('∿', hmL(lmins), 'Listened')}${stat('♫', nAud, nAud === 1 ? 'Audiobook' : 'Audiobooks')}` : none;
+  return html`<div class="wd-dash"><div class="wd-title"><span>✦ ${title} ✦</span><div class="wd-moons">○ ◐ ● ◑ ○</div></div><div class="wd-card wd-nav"><div class="wd-ct">The index</div>${INDEX.map(([t, h]) => aLink(h, t))}</div><div class="wd-card wd-elixir"><div class="wd-ct">The elixir</div><div class="wd-year">${yr}</div><div class="wd-vial" data-s="--p:${pct}"><div class="wd-cork"></div><div class="wd-neck"></div><div class="wd-flask"><div class="wd-liquid"></div><span class="wd-pct">${pct}%</span></div></div><div class="wd-goal${nRead ? ' wd-goaltip' : ''}"><b>${nRead}</b> of <b>${goal}</b> books${nRead ? html`<span class="wd-tipbox wd-tipwide"><b>${nRe}</b> ${nRe === 1 ? 'was a re-read' : 'were re-reads'} of books read in previous years<br><b>${nReFave}</b> ${nReFave === 1 ? 'was a fave' : 'were faves'} from previous years</span>` : none}</div>${goal > 0 && remaining > 0 ? html`<div class="wd-left"><b>${remaining}</b> ${remaining === 1 ? 'book' : 'books'} left to read</div>` : none}${behind > 0 ? html`<div class="wd-behind">⚠ You are <b>${behind}</b> ${behind === 1 ? 'book' : 'books'} behind schedule<span class="wd-tipbox">${tip}</span></div>` : html`<div class="wd-ontrack">✦ You are on schedule<span class="wd-tipbox">${tip}</span></div>`}</div><div class="wd-card wd-stats"><div class="wd-ct">The arcana of the year</div><div class="wd-grid">${stat('✦', nRead, 'Books read')}${stat('♡', nFave, 'Faves')}${stat('✘', nDnf, 'DNF')}${stat('☾', daysLeft, 'Days left')}${stat('❖', pages, 'Pages')}${stat('⧖', `${hrs}h ${mm}m`, 'Time')}${listen}</div></div></div>`;
 }
 
 // ---------------------------------------------------------------- 3. the oracle
@@ -111,7 +124,7 @@ function oracle(now) {
 
 // ---------------------------------------------------------------- shared: the year's reading days
 export function readingDays(yr) {
-  const logs = allLogs((l) => l.date.startsWith(yr) && l.pages > 0);
+  const logs = allLogs((l) => l.date.startsWith(yr) && (l.pages > 0 || isListen(l)));
   const map = new Map();
   for (const l of logs) {
     const d = l.date.slice(0, 10);
@@ -148,7 +161,7 @@ function rhythm(yr, now, tdy) {
   const agoC = ago === 0 ? 'Today' : ago === 1 ? 'Yesterday' : `${ago} days ago`;
   const lastB = bookOf(last.es[0]);
   const lb = uniq(last.es.map(bookOf));
-  const lastTip = lb.map((n) => { const es = last.es.filter((e) => bookOf(e) === n); const m = sum(es.map((e) => e.mins)); return `${fmt.dMMM(lastDay)} ✦ ${n}\n${m > 0 ? hmShort(m) + ' ✦ ' : ''}${sum(es.map((e) => e.pages))} pages`; }).join('\n');
+  const lastTip = lb.map((n) => { const es = last.es.filter((e) => bookOf(e) === n); const m = sum(es.map((e) => e.mins)); return `${fmt.dMMM(lastDay)} ✦ ${n}\n${m > 0 ? hmShort(m) + ' ✦ ' : ''}${sum(es.map((e) => e.pages)) || !es.some((e) => e.lis) ? `${sum(es.map((e) => e.pages))} pages` : '∿ listened'}`; }).join('\n');
   const tp = sum(DY.map((r) => r.dp)), tm = sum(DY.map((r) => r.dm));
   const avgPg = Math.round(tp / nDays), avgT = hmShort(Math.round(tm / nDays));
   const ms = MONTHS.map((_, m) => { const P = DY.filter((r) => Number(r.day.slice(5, 7)) === m + 1); return { m, n: P.length, t: sum(P.map((r) => r.dm)) }; });

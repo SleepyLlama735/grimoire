@@ -1,7 +1,7 @@
 // What the app's own buttons do (add, edit, log, settings…).
 import { lib, commit, book as getBook } from './store.js?v=202612011845';
-import { toast } from './util.js?v=202612011845';
-import { bookForm, logForm, editLogForm, quoteForm, manhwaForm, chapterForm, arcForm, goalForm, authorForm, seriesForm, pictureForm, pickBook, pickQuote } from './forms.js?v=202612011845';
+import { toast, todayISO } from './util.js?v=202612011845';
+import { bookForm, logForm, editLogForm, quoteForm, manhwaForm, chapterForm, addChapters, chapterNow, arcForm, goalForm, authorForm, seriesForm, pictureForm, pickBook, pickQuote } from './forms.js?v=202612011845';
 import { recapForm, charForm, loreForm, denForm, seriesQuoteForm, editionForm, subsForm, toggleSkip, heartForm } from './forms2.js?v=202612011845';
 import { search } from './uistate.js?v=202612011845';
 import { monthBooks } from './pages/crowning.js?v=202612011845';
@@ -76,6 +76,21 @@ export function act(key) {
     case 'edit-subs': subsForm(); break;
     case 'skip-box': toggleSkip(a[0], a[1]); break;
     case 'edit-manhwa': manhwaForm(lib().manhwa.find((x) => x.id === a[0])); break;
+    case 'mh-add': { // quick taps under a polaroid: add 1, 5 or 10 to today's session
+      const m = lib().manhwa.find((x) => x.id === a[0]); const n = Math.round(Number(a[1])); if (!m || ![1, 5, 10].includes(n)) break;
+      addChapters(m, n); commit();
+      toast(`${m.title} · now on ch ${chapterNow(m)} ✦`, () => { const l = m.log.find((x) => x.date === todayISO()); if (l) { l.chapters -= n; if (l.chapters <= 0) m.log = m.log.filter((x) => x !== l); } commit(); });
+      break;
+    }
+    case 'mh-upto': { const m = lib().manhwa.find((x) => x.id === a[0]); if (m) chapterForm(m, true); break; }
+    case 'out-read': case 'out-tbr': case 'out-later': { // a book you were waiting for is out
+      const b = lib().books.find((x) => x.id === a[0]); if (!b || b.status !== 'upcoming') break;
+      if (k === 'out-later') { b.outSnooze = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10); commit(); toast('Hidden for a week ☾'); break; }
+      if (k === 'out-read') { b.reads = b.reads || []; if (!b.reads.some((r) => r.start && !r.end)) b.reads.push({ start: todayISO(), end: '' }); b.status = 'reading'; b.currentPage = b.currentPage || 0; commit(); toast('A new read begins ☾'); }
+      else { b.status = 'tbr'; commit(); toast('Added to your TBR ✦'); }
+      break;
+    }
+    case 'wa-jump': { const t = document.getElementById(`wa-g-${a[0]}`); if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); break; }
     case 'log-chapters': a[0] ? chapterForm(lib().manhwa.find((x) => x.id === a[0])) : pickManhwa(chapterForm); break;
     case 'add-arc': arcForm(lib().manhwa.find((x) => x.id === a[0])); break;
     default: console.warn('no action', key);

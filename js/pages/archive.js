@@ -33,7 +33,7 @@ function yearData(Y) {
   const fin = reads.sort(by((r) => r.g.e, -1));
   const dnf = xs.filter((x) => x.st === 'dnf' && (x.dE || x.dS || '').startsWith(Y));
   const logs = allLogs((l) => l.date.startsWith(Y));
-  const days = uniq(logs.filter((l) => l.pages > 0).map((l) => l.date.slice(0, 10))).sort();
+  const days = uniq(logs.filter((l) => l.pages > 0 || l.lis).map((l) => l.date.slice(0, 10))).sort();
   const firstYear = (x) => (x.rgs[0]?.s || '').slice(0, 4);
   const rated = fin.filter((r) => r.x.rt > 0), spiced = fin.filter((r) => r.x.spc > 0);
   const fins = uniq(fin.map((r) => r.x));
@@ -64,7 +64,7 @@ export function archivePage(Y) {
   const rateTip = byRt.length > 1 ? `Highest: ${byRt[0].x.name} ★${byRt[0].x.rt}\nLowest: ${byRt.at(-1).x.name} ★${byRt.at(-1).x.rt}` : null;
   const hot = D.spiced.slice().sort((a, b) => b.x.spc - a.x.spc)[0];
   const spiceTip = hot ? `Spiciest: ${hot.x.name} · ${hot.x.spc} ${hot.x.spc === 1 ? "flame" : "flames"}` : null;
-  const timed = D.logs.filter((l) => l.mins > 0);
+  const timed = D.logs.filter((l) => l.mins > 0 && !l.lis);
   const pph = sum(timed.map((l) => l.mins)) ? Math.round(sum(timed.map((l) => l.pages)) / sum(timed.map((l) => l.mins)) * 60) : 0;
   const speedTip = pph ? `About ${pph} pages an hour` : null;
   const dayMins = new Map(); for (const l of D.logs) { const k = l.date.slice(0, 10); dayMins.set(k, (dayMins.get(k) || 0) + (l.mins || 0)); }
@@ -230,8 +230,36 @@ export function archivePage(Y) {
 
   const mz = manhwaYear(Y); if (mz) add('manhwa', panel(mz));
   // the page reads like the year's story: at a glance, when you read, how it felt, what you read, then manhwa
-  const ORDER = ['arcana', 'shelf', 'ends', 'moon', 'rhythm', 'months', 'weekday', 'stars', 'moods', 'crown', 'hall', 'devoured', 'genres', 'series', 'manhwa'];
-  const blocks = ORDER.flatMap((k) => parts.filter((x) => x[0] === k).map((x) => x[1]));
+  // ---- the listening: only in a year you listened to something
+  const LS = D.logs.filter((l) => l.lis);
+  const audFin = D.fins.filter((x) => x.aud), partFin = D.fins.filter((x) => x.partAud);
+  if (LS.length || audFin.length) {
+    const hmL = (m) => { m = Math.round(m || 0); return m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m` : `${m}m`; };
+    const sub = (t) => html`<div class="dl"><small>${t}</small></div>`;
+    const lisM = sum(LS.map((l) => l.mins)), readM = sum(D.logs.filter((l) => !l.lis).map((l) => l.mins));
+    const lp = lisM + readM ? Math.max(2, Math.round((lisM / (lisM + readM)) * 100)) : 100;
+    const spdW = lisM ? sum(LS.map((l) => (Number(l.book.speed) || 1) * l.mins)) / lisM : 1;
+    const spdT = `${Math.round(spdW * 100) / 100}×`;
+    const saved = sum(LS.map((l) => Number(l.audio) || 0)) - sum(LS.filter((l) => Number(l.audio)).map((l) => l.mins));
+    const nar = new Map(); LS.forEach((l) => { const n = String(l.book.narrator || '').trim(); if (n) { const e = nar.get(n) || { m: 0, b: new Set() }; e.m += l.mins; e.b.add(l.book); nar.set(n, e); } });
+    const topN = [...nar].sort((a, b) => b[1].m - a[1].m)[0];
+    const WDN = ['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'];
+    const wk = Array(7).fill(0); LS.forEach((l) => { wk[(parse(l.date).getDay() + 6) % 7] += l.mins; });
+    const wi = wk.indexOf(Math.max(...wk));
+    const perDay = new Map(); LS.forEach((l) => { const k = l.date.slice(0, 10); perDay.set(k, (perDay.get(k) || 0) + l.mins); });
+    const longest = [...perDay].sort((a, b) => b[1] - a[1])[0];
+    const quick = D.fin.filter((r) => r.x.aud && r.g.s && r.g.e).map((r) => ({ x: r.x, n: Math.round((parse(r.g.e) - parse(r.g.s)) / dayMs) + 1 })).sort((a, b) => a.n - b.n)[0];
+    add('listen', panel(html`<div class="card wa-lis"><div class="ct">The listening</div><div class="sub">your ${Y} in audiobooks · listening counts toward your time and days</div>
+<div class="wa-lis-bar" data-tip="${`read ${hmL(readM)}\nlistened ${hmL(lisM)}`}"><span class="wa-lis-r" data-s="--w:${100 - lp}"></span><span class="wa-lis-l" data-s="--w:${lp}"></span></div>
+<div class="wa-lis-leg"><span><i class="wa-lis-r"></i>read · ${hmL(readM)}</span><span><i class="wa-lis-l"></i>listened · ${hmL(lisM)}</span></div>
+<div class="tiles six">${tile('i-books', '♫', String(audFin.length), audFin.length === 1 ? 'Audiobook finished' : 'Audiobooks finished', audFin.length ? audFin.map((x) => x.name).join('\n') : null, sub(partFin.length ? `+${partFin.length} part-listened` : 'finished by ear'))}${tile('i-pages', '⧖', spdT, 'Usual speed', null, sub(saved > 0 ? `saved you ${hmL(saved)}` : 'at normal speed'))}${tile('i-fave', '❥', topN ? topN[0] : '—', 'Most heard narrator', topN ? `${hmL(topN[1].m)} listened` : 'add narrators on your books', sub(topN ? `${topN[1].b.size} ${topN[1].b.size === 1 ? 'book' : 'books'}` : ''))}${tile('i-busy', '✶', lisM ? WDN[wi] : '—', 'Listened most on', null, sub(lisM ? hmL(wk[wi]) : ''))}${tile('i-mara', '✺', longest ? hmL(longest[1]) : '—', 'Longest listen', null, sub(longest ? fmt.dMMM(longest[0]) : ''))}${tile('i-quick', '✵', quick ? `${quick.n} ${quick.n === 1 ? 'day' : 'days'}` : '—', 'Quickest listen', null, sub(quick ? quick.x.name : 'finish an audiobook'))}</div></div>`));
+  }
+  const ORDER = ['arcana', 'listen', 'shelf', 'ends', 'moon', 'rhythm', 'months', 'weekday', 'stars', 'moods', 'crown', 'hall', 'devoured', 'genres', 'series', 'manhwa'];
+  // J1: a bar that sticks to the top as you scroll, one stop per part of the year's story
+  const GROUPS = [['glance', 'At a glance', ['arcana', 'listen', 'shelf', 'ends']], ['when', 'When', ['moon', 'rhythm', 'months', 'weekday']], ['felt', 'How it felt', ['stars', 'moods', 'crown', 'hall', 'devoured']], ['what', 'What', ['genres', 'series']], ['manhwa', 'Manhwa', ['manhwa']]]
+    .filter(([, , ks]) => ks.some((k) => parts.some((x) => x[0] === k)));
+  const jump = B.div(html`<nav class="wa-jump" aria-label="Jump to a part of the year">${GROUPS.map(([id, t]) => html`<button type="button" data-act="wa-jump:${id}" data-g="${id}">${t}</button>`)}</nav>`);
+  const blocks = [jump, ...GROUPS.flatMap(([id, , ks]) => [B.div(html`<span class="wa-anchor" id="wa-g-${id}"></span>`), ...ks.flatMap((k) => parts.filter((x) => x[0] === k).map((x) => x[1]))])];
   return note({ cls: 'witch-archive', blocks });
 }
 
@@ -262,19 +290,31 @@ function manhwaYear(Y) {
   const bm = perM.indexOf(Math.max(...perM));
   const byM = new Map(); LG.forEach((l) => byM.set(l.m, (byM.get(l.m) || 0) + l.chapters));
   const binged = [...byM].sort((a, b) => b[1] - a[1])[0];
-  const rated = [...byM.keys()].filter((m) => m.rating != null && m.rating !== '').sort((a, b) => Number(b.rating) - Number(a.rating))[0];
+  // top rated skips the one already shown as most binged, so the same polaroid never appears twice
+  const rated = [...byM.keys()].filter((m) => m.rating != null && m.rating !== '' && m !== binged?.[0]).sort((a, b) => Number(b.rating) - Number(a.rating))[0];
   const newFave = lib().manhwa.filter((m) => m.fave && (m.faveOn || '').startsWith(Y)).sort((a, b) => (b.faveOn || '').localeCompare(a.faveOn || ''))[0];
   const sd = (x) => { const d = parse(x); return d ? `${fmt.ord(d.getDate())} ${MON[d.getMonth()]}` : ''; };
   const pol = (lbl, m, sub) => html`<div class="mz-pol"><div class="l">${lbl}</div><a class="internal-link mz-ph" href="${L.manhwa(m)}">${hasPic(m.cover) ? img(m.cover, html`alt=""`) : html`<i></i>`}<em>${m.title || 'Untitled'}</em></a><div class="l">${sub}</div></div>`;
+  // the weekday you read the most on: pages for books, chapters for manhwa
+  const WDN = ['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'];
+  const wkOf = (d) => (parse(d).getDay() + 6) % 7;
+  const bW = Array(7).fill(0); allLogs((l) => l.date.startsWith(Y + '-')).forEach((l) => { bW[wkOf(l.date)] += Number(l.pages) || 0; });
+  const mW = Array(7).fill(0); LG.forEach((l) => { mW[wkOf(l.date)] += l.chapters; });
+  const bi = bW.indexOf(Math.max(...bW)), mi = mW.indexOf(Math.max(...mW));
+  const busy = html`<div class="mz-busy">${Math.max(...bW) > 0 ? html`<span><i class="mz-b"></i>books read most on <b>${WDN[bi]}</b> · ${bW[bi]} pages</span>` : none}<span><i class="mz-m"></i>manhwa read most on <b>${WDN[mi]}</b> · ${mW[mi]} chapters</span></div>`;
+  // most read manhwa genre / trope this year (by how many of the year's series have it)
+  const tops = (kind) => { const c = new Map(); [...byM.keys()].forEach((m) => uniq(m[kind] || []).forEach((t) => c.set(t, [...(c.get(t) || []), m.title || 'Untitled']))); return [...c].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))[0]; };
+  const tg = tops('genres'), tt = tops('tropes');
+  const tagTile = (l, t) => html`<div class="tile"${t ? html` data-tip="${t[1].join('\n')}"` : none}><div class="l">${l}</div><div class="rv">${t ? t[0] : '—'}</div><div class="l">${t ? `${t[1].length} ${t[1].length === 1 ? 'series' : 'series'}` : 'add some to your manhwa'}</div></div>`;
   const tile = (l, v, s2) => html`<div class="tile"><div class="l">${l}</div><div class="rv">${v}</div><div class="l">${s2}</div></div>`;
   const pols = [binged && pol('Most binged', binged[0], `${binged[1]} chapters`), rated && pol('Top rated', rated, `${rated.rating} / 10`), newFave && pol('New fave', newFave, 'added this year')].filter(Boolean);
   return html`<div class="card mz-card"><div class="ct">The manhwa diary</div><div class="sub">counted separately from your books · chapters, not pages</div>
 <div class="ct mz-sub">Books &amp; manhwa</div><div class="sub">the days you read each</div>
 <div class="mz-rib"><i class="mz-b" data-s="${pc(bo)}"></i><i class="mz-both" data-s="${pc(both)}"></i><i class="mz-m" data-s="${pc(mo)}"></i><i class="mz-n" data-s="${pc(none0)}"></i></div>
 <div class="mz-key"><span><i class="mz-b"></i>books only · ${bo} ${bo === 1 ? 'day' : 'days'}</span><span><i class="mz-both"></i>both · ${both} ${both === 1 ? 'day' : 'days'}</span><span><i class="mz-m"></i>manhwa only · ${mo} ${mo === 1 ? 'day' : 'days'}</span><span><i class="mz-n"></i>neither · ${none0} ${none0 === 1 ? 'day' : 'days'}</span></div>
-<div class="mz-line">you read books on ${bDays.size} ${bDays.size === 1 ? 'day' : 'days'} and manhwa on ${mDays.size} ✦ ${verdict}</div>
+${busy}<div class="mz-line">you read books on ${bDays.size} ${bDays.size === 1 ? 'day' : 'days'} and manhwa on ${mDays.size} ✦ ${verdict}</div>
 <div class="mz-mo">${mons.map((mm, i) => html`<div data-tip="${MONTHS[i]}\nbooks · ${inM(bDays, mm)} days\nmanhwa · ${inM(mDays, mm)} days"><i class="mz-b" data-s="height:${((inM(bDays, mm) / mx) * 100).toFixed(1)}%"></i><i class="mz-m" data-s="height:${((inM(mDays, mm) / mx) * 100).toFixed(1)}%"></i></div>`)}</div>
 <div class="mz-ml">${MONTHS.map((m) => html`<span>${m.slice(0, 1)}</span>`)}</div>
-<div class="rec four mz-rec">${tile('Chapters read', String(chap), `across ${series} ${series === 1 ? 'series' : 'series'}`)}${tile('Series started · finished', `${started} · ${finished}`, 'this year')}${tile('Longest streak', `${best} ${best === 1 ? 'day' : 'days'}`, best > 1 ? `${sd(bestStart)} – ${sd(bestEnd)}` : best ? sd(bestEnd) : '')}${tile('Busiest month', MONTHS[bm], `${perM[bm]} chapters`)}</div>
+<div class="rec mz-rec">${tile('Chapters read', String(chap), `across ${series} ${series === 1 ? 'series' : 'series'}`)}${tile('Series started · finished', `${started} · ${finished}`, 'this year')}${tile('Longest streak', `${best} ${best === 1 ? 'day' : 'days'}`, best > 1 ? `${sd(bestStart)} – ${sd(bestEnd)}` : best ? sd(bestEnd) : '')}${tile('Busiest month', MONTHS[bm], `${perM[bm]} chapters`)}${tagTile('Most read genre', tg)}${tagTile('Most read trope', tt)}</div>
 ${pols.length ? html`<div class="mz-pols">${pols}</div>` : none}</div>`;
 }

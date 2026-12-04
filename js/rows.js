@@ -65,7 +65,10 @@ export function R(b) {
   const log = (b.log || []).filter((l) => l.date);
   const mins = sum(log.map((l) => l.minutes));
   const logPages = sum(log.map((l) => l.pages));
-  const pph = tp > 0 && mins > 0 ? Math.round((tp / mins) * 60) : 0;
+  // listening: sessions marked how:'listen' carry the pages they covered as `heard`, not `pages`
+  const lis = log.filter(isListen), heard = sum(lis.map((l) => l.heard)), lmins = sum(lis.map((l) => l.minutes));
+  const aud = lis.length > 0 && (heard > logPages || logPages === 0);
+  const pph = tp > 0 && mins > 0 && !lis.length ? Math.round((tp / mins) * 60) : 0;
   const se = b.series && !['standalone', 'series'].includes(lc(b.series)) ? b.series : '';
   const x = {
     b, id: b.id, name: b.title || 'Untitled', st, rgs, yrs, dS, dE, lastDate: dE || dS,
@@ -74,7 +77,7 @@ export function R(b) {
     gs: (b.genres || []).filter(Boolean), ts: (b.tropes || []).filter(Boolean), fmts: (b.formats || []).filter(Boolean),
     rt: Number(b.rating) || 0, spc: Number(b.spice) || 0, cover: b.cover || null,
     tag: b.tagline || '', sum: String(b.summary || '').split(/\n\s*\n|\/\//).map((s) => s.trim()).filter(Boolean),
-    age: b.age || '', pov: b.pov || '', rel: b.release || '', log, mins, logPages, pph, why: b.dnfWhy || '', moods: b.moods || [], dnfPg: Number(b.dnfPage) || 0,
+    age: b.age || '', pov: b.pov || '', rel: b.release || '', log, mins, logPages, pph, heard, lmins, aud, partAud: lis.length > 0 && !aud, narr: String(b.narrator || '').trim(), alen: Number(b.audioLength) || 0, spd: Number(b.speed) || 1, why: b.dnfWhy || '', moods: b.moods || [], dnfPg: Number(b.dnfPage) || 0,
   };
   memo.set(b, x);
   return x;
@@ -82,9 +85,10 @@ export function R(b) {
 export const clearMemo = () => { memo = new WeakMap(); };
 
 // all reading-log entries, with the book they belong to
+export const isListen = (l) => l && l.how === 'listen';
 export function allLogs(filter) {
   const out = [];
-  for (const b of [...books(), looseBook()]) for (const l of b.log || []) if (l.date && (!filter || filter(l))) out.push({ ...l, book: b, name: b.title || 'Untitled', pages: Number(l.pages) || 0, mins: Number(l.minutes) || 0 });
+  for (const b of [...books(), looseBook()]) for (const l of b.log || []) if (l.date && (!filter || filter(l))) out.push({ ...l, book: b, name: b.title || 'Untitled', pages: Number(l.pages) || 0, mins: Number(l.minutes) || 0, heard: Number(l.heard) || 0, lis: isListen(l) });
   return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
 
@@ -120,4 +124,12 @@ export function tipLines(when, pages, mins, books = []) {
   const p = Math.round(pages || 0), m = Math.round(mins || 0);
   const t = m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
   return [when, `${p} ${p === 1 ? 'page' : 'pages'}${m > 0 ? ` ✦ ${t}` : ''}`, uniq(books).join(' ✦ ')].filter(Boolean).join('\n');
+}
+
+// which read-through a logged day belongs to: the latest one whose window it falls in.
+// A read-through's window opens the day after the previous one ended (or at its own start if that's missing),
+// so chapters logged before you set "I'm on chapter" still count towards the read you're on now.
+export function readOf(R, date) {
+  for (let i = R.length - 1; i > 0; i--) { const p = R[i - 1]; if (p.end ? date > p.end : date >= R[i].start) return i; }
+  return R.length ? 0 : -1;
 }

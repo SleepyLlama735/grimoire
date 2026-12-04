@@ -89,11 +89,12 @@ export const progress = (b) => (b.totalPages ? Math.min(100, Math.round(((Number
 export function bookPace(b) {
   const start = currentStart(b);
   const log = (b.log || []).filter((l) => !start || l.date >= start);
-  const pages = sum(log.map((l) => l.pages)), mins = sum(log.map((l) => l.minutes));
+  const pages = sum(log.map((l) => (Number(l.pages) || 0) + (Number(l.heard) || 0)));
+  const rl = log.filter((l) => l.how !== 'listen'), rp = sum(rl.map((l) => l.pages)), mins = sum(rl.map((l) => l.minutes));
   const days = start ? Math.max(1, daysBetween(start, todayISO()) + 1) : 1;
   const perDay = pages / days;
   const left = Math.max(0, (Number(b.totalPages) || 0) - (Number(b.currentPage) || 0));
-  return { perDay, perHour: mins ? (pages / mins) * 60 : 0, left, eta: perDay > 0 && left ? iso(new Date(Date.now() + Math.ceil(left / perDay) * 86400000)) : '' };
+  return { perDay, perHour: mins ? (rp / mins) * 60 : 0, left, eta: perDay > 0 && left ? iso(new Date(Date.now() + Math.ceil(left / perDay) * 86400000)) : '' };
 }
 
 // ---------------------------------------------------------------- people + tags

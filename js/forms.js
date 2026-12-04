@@ -1,6 +1,7 @@
 // The pop-up forms: add / edit a book, log a reading session, a quote, a manhwa,
 // an author's details, a series. No HTML or code for anyone to type.
-import { h, uid, todayISO, toast, uniq, safeHref } from './util.js?v=202612011845';
+import { h, uid, todayISO, toast, uniq, safeHref, sum } from './util.js?v=202612011845';
+import { readOf } from './rows.js?v=202612011845';
 import { lib, commit, saveCover, deleteCover, book as getBook } from './store.js?v=202612011845';
 import { plain } from './parts.js?v=202612011845';
 import { fmt, LOOSE_ID } from './rows.js?v=202612011845';
@@ -39,6 +40,9 @@ export function bookForm(existing, preset = {}) {
       tropes: tagInput(b.tropes, allTags('tropes'), 'Trope'),
       formats: tagInput(b.formats, uniq([...FORMAT_SUGGEST, ...allFormats()]), 'Format (Hardcover, Kindle…)'),
       cover: coverPick(b.cover, null, saveCover),
+      alen: timeIn(b.audioLength || 0),
+      narrator: textIn(b.narrator || '', 'Who reads it'),
+      speed: textIn(b.speed || '', '1', 'number', { min: 0.5, max: 4, step: 0.05, inputmode: 'decimal' }),
       tagline: textIn(b.tagline, 'A line that sums it up'),
       age: textIn(b.age, 'Adult, NA, YA…'),
       pov: textIn(b.pov, 'Single, Dual, Multi…'),
@@ -98,7 +102,7 @@ export function bookForm(existing, preset = {}) {
     f.series.addEventListener('input', syncSeries); f.series.addEventListener('change', syncSeries);
     // the extra details live in tabs, one short page at a time
     const TABS = [
-      ['copy', 'Your copy', [field('Format', f.formats), field('Fairyloot ribbon', f.flType, 'Only matters when a format says Fairyloot'), field('Fairyloot box', f.flBox, 'Which subscription box it came in. Shows on the format pill'), h('datalist', { id: 'v-flbox-dl' }, uniq(['Adult', 'Young Adult', ...lib().books.map((x) => x.flBox)]).map((x) => h('option', { value: x })))]],
+      ['copy', 'Your copy', [field('Format', f.formats), field('Fairyloot ribbon', f.flType, 'Only matters when a format says Fairyloot'), field('Fairyloot box', f.flBox, 'Which subscription box it came in. Shows on the format pill'), h('p', { class: 'v-hint v-audh' }, '∿ Only if you listen to it, all or part of the way'), field('Audiobook length', f.alen.el, 'Lets you log where you\'re up to in hours and minutes'), h('div', { class: 'v-grid2' }, field('Narrated by', f.narrator), field('Usual speed', f.speed, '1.25 for 1.25×')), h('datalist', { id: 'v-flbox-dl' }, uniq(['Adult', 'Young Adult', ...lib().books.map((x) => x.flBox)]).map((x) => h('option', { value: x })))]],
       ['story', 'The story', [field('Tagline', f.tagline), h('div', { class: 'v-grid2' }, field('Age', f.age), field('POV', f.pov))]],
       ['words', 'In your words', [field('Summary', f.summary), field('Your review', f.review)]],
       ['bd', 'Breakdown', [h('div', { class: 'v-grid2 v-center' }, BDK.map(([, l], i) => field(l, f.bd[i])))]],
@@ -162,7 +166,7 @@ export function bookForm(existing, preset = {}) {
         rating: f.rating.get(), spice: f.spice.get(), fave: f.fave.get().length > 0,
         genres: f.genres.get(), tropes: f.tropes.get(), formats: f.formats.get(), cover: f.cover.get(),
         tagline: f.tagline.value.trim(), age: f.age.value.trim(), pov: f.pov.value.trim(),
-        summary: f.summary.value, review: f.review.value, editions: eds.filter((x) => x.sale || x.delivery), flType: f.flType.get(), flBox: f.flBox.value.trim(), breakdown: Object.fromEntries(BDK.map(([k], i) => [k, f.bd[i].get()])),
+        summary: f.summary.value, review: f.review.value, editions: eds.filter((x) => x.sale || x.delivery), flType: f.flType.get(), flBox: f.flBox.value.trim(), audioLength: f.alen.get(), narrator: f.narrator.value.trim().slice(0, 120), speed: Math.min(4, Math.max(0, Number(f.speed.value) || 0)) || '', breakdown: Object.fromEntries(BDK.map(([k], i) => [k, f.bd[i].get()])),
         moods: f.moods.get().slice(0, 3), dnfWhy: st === 'dnf' ? f.dnfWhy.get() : (b.dnfWhy || ''), dnfPage: st === 'dnf' && f.dnfPage.value !== '' ? Number(f.dnfPage.value) : (st === 'dnf' ? null : b.dnfPage ?? null),
       });
       const sn = b.series;
@@ -220,7 +224,8 @@ function timeIn(total = 0) {
   const hrs = textIn(total >= 60 ? Math.floor(total / 60) : '', '0', 'number', { min: 0, inputmode: 'numeric', 'aria-label': 'Hours' });
   const mns = textIn(total ? total % 60 || (total >= 60 ? '' : total) : '', '0', 'number', { min: 0, inputmode: 'numeric', 'aria-label': 'Minutes' });
   const el = h('div', { class: 'v-time' }, h('div', { class: 'v-tbox' }, hrs, h('span', null, 'hrs')), h('div', { class: 'v-tbox' }, mns, h('span', null, 'mins')));
-  return { el, get: () => Math.max(0, Math.round((Number(hrs.value) || 0) * 60 + (Number(mns.value) || 0))) };
+  return { el, hrs, mns, get: () => Math.max(0, Math.round((Number(hrs.value) || 0) * 60 + (Number(mns.value) || 0))),
+    set: (v) => { v = Math.max(0, Math.round(Number(v) || 0)); hrs.value = v >= 60 ? Math.floor(v / 60) : ''; mns.value = v ? v % 60 : ''; } };
 }
 
 export function logForm(id) {
@@ -241,9 +246,34 @@ export function logForm(id) {
     const before = () => {
       if (isLatest() && isToday()) return Number(b.currentPage) || 0;
       const d = date.value, s0 = startOfRead();
-      return logs().filter((l) => (l.date || '') <= d && (!s0 || s0 > d || (l.date || '') >= s0)).reduce((t, l) => t + (Number(l.pages) || 0), 0);
+      return logs().filter((l) => (l.date || '') <= d && (!s0 || s0 > d || (l.date || '') >= s0)).reduce((t, l) => t + (Number(l.pages) || 0) + (Number(l.heard) || 0), 0);
     };
     const nowHint = h('small', { class: 'v-hint' });
+    // ---- listening: where you're up to in the audio, turned into the same place in the book
+    const lastHow = (logs().filter((l) => l.date).at(-1) || {}).how;
+    const audFmt = (b.formats || []).some((x) => /audio/i.test(x));
+    const how = chips([['read', 'Read'], ['listen', 'Listened']], lastHow === 'listen' || (!logs().length && audFmt) ? 'listen' : 'read');
+    const tp = () => Number(b.totalPages) || 0;
+    const alenIn = timeIn(b.audioLength || 0);
+    const atIn = timeIn(0), heardMins = timeIn(0);
+    const spd = () => Number(b.speed) || 1;
+    const alen = () => alenIn.get();
+    const prevAt = () => { const L = alen(); if (!L) return 0; if (tp()) return Math.round((before() / tp()) * L); return Number(b.audioAt) || 0; };
+    const atHint = h('small', { class: 'v-hint' }), lisNote = h('p', { class: 'v-hint v-lisnote' });
+    let heardTouched = false;
+    heardMins.el.addEventListener('input', () => { heardTouched = true; });
+    const lenRow = field('How long is the audiobook?', alenIn.el, 'Saved to the book, so you only add it once');
+    const hm = (m) => (m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m` : `${m}m`);
+    const lisPage = () => (tp() && alen() ? Math.min(tp(), Math.round((atIn.get() / alen()) * tp())) : 0);
+    const lisSync = () => {
+      const L = alen(), was = prevAt(), at = atIn.get();
+      lenRow.hidden = !!Number(b.audioLength);
+      atHint.textContent = L ? `of ${hm(L)} · you were at ${hm(was)}` : 'add how long the audiobook is first';
+      const got = Math.max(0, at - was);
+      if (!heardTouched && got) heardMins.set(Math.round(got / spd()));
+      lisNote.textContent = at && L && at <= was ? `☾ you were already at ${hm(was)} before this` : at && L ? `✦ that's ${hm(got)} of book${tp() ? ` · about ${Math.max(0, lisPage() - before())} pages, so the book moves to page ${lisPage()} (${Math.round((lisPage() / tp()) * 100)}%)` : ` · ${Math.min(100, Math.round((at / L) * 100))}% of the way`}` : '';
+    };
+    [alenIn.el, atIn.el, date].forEach((e) => { e.addEventListener('input', lisSync); e.addEventListener('change', lisSync); });
     const pastNote = h('p', { class: 'v-hint v-past', hidden: true }, '☾ An earlier day: this goes into your log in date order, and only moves your page on if it gets further than the page you\'re on now.');
     const sync = () => {
       const st = before();
@@ -253,31 +283,51 @@ export function logForm(id) {
       if (now.value !== '') pages.value = Math.max(0, Number(now.value) - st);
     };
     now.addEventListener('input', sync); date.addEventListener('change', sync); date.addEventListener('input', sync);
+    const readBits = [h('div', { class: 'v-grid2' }, h('label', { class: 'v-field' }, h('span', { class: 'v-lb' }, 'Now on page'), now, nowHint), field('Pages read', pages)),
+      field('Time read (optional)', mins.el, 'Hours, minutes or both. Used for your pages-an-hour and time read')];
+    const lisBits = [lenRow, h('div', { class: 'v-grid2' }, h('div', { class: 'v-field' }, h('span', { class: 'v-lb' }, 'I\'m now at'), atIn.el, atHint), field('Time I spent listening', heardMins.el, `worked out at your usual ${spd()}× · change it if not`)), lisNote];
+    const mode = () => { const L = how.get() === 'listen'; readBits.forEach((e) => { e.hidden = L; }); lisBits.forEach((e) => { e.hidden = !L; }); if (L) lisSync(); else lenRow.hidden = true; };
+    how.addEventListener('change', mode);
     const form = h('form', { class: 'v-form', novalidate: true },
       h('p', { class: 'v-p' }, b.title),
-      field('When', date), pastNote,
-      h('div', { class: 'v-grid2' }, h('label', { class: 'v-field' }, h('span', { class: 'v-lb' }, 'Now on page'), now, nowHint), field('Pages read', pages)),
-      field('Time read (optional)', mins.el, 'Hours, minutes or both. Used for your pages-an-hour and time read'),
+      field('How did you take it in?', how),
+      field('When', date), pastNote, ...readBits, ...lisBits,
       h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Write it in the log ☾')));
-    sync();
+    sync(); mode();
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const p = Number(pages.value) || 0, m = mins.get();
-      if (!p && !m) return err(form, 'Add the page you\'re on or how many pages you read.');
+      const L = how.get() === 'listen';
+      let p = Number(pages.value) || 0, m = mins.get(), entry, reached;
+      if (L) {
+        const len = alen(), at = atIn.get(), was = prevAt();
+        if (!len) return err(form, 'Add how long the audiobook is.');
+        if (!at) return err(form, 'Add where you\'re up to in the audio.');
+        if (at > len) return err(form, 'That\'s past the end of the audiobook. Check the length?');
+        if (at <= was) return err(form, `You were already at ${hm(was)}. Add where you got up to after this session.`);
+        m = heardMins.get() || Math.round(Math.max(0, at - was) / spd());
+        if (!m) return err(form, 'Add how long you spent listening.');
+        if (!Number(b.audioLength)) b.audioLength = len;
+        reached = tp() ? lisPage() : 0;
+        entry = { date: date.value || todayISO(), pages: 0, heard: tp() ? Math.max(0, reached - before()) : 0, audio: Math.max(0, at - was), minutes: m, how: 'listen' };
+        if (isLatest()) b.audioAt = at;
+      } else {
+        if (!p && !m) return err(form, 'Add the page you\'re on or how many pages you read.');
+        reached = now.value !== '' ? Number(now.value) : before() + p;   // worked out before this session joins the log
+        entry = { date: date.value || todayISO(), pages: p, minutes: m };
+      }
       const latest = isLatest();
-      const reached = now.value !== '' ? Number(now.value) : before() + p;   // worked out before this session joins the log
       b.log = b.log || [];
-      b.log.push({ date: date.value || todayISO(), pages: p, minutes: m });
+      b.log.push(entry);
       b.log.sort((x, y) => (x.date || '').localeCompare(y.date || ''));
       if (!latest) { commit(); close(); toast('Added to the log ☾'); return; }
       // today moves you on; an earlier day (filling in old sessions) only moves you on if it gets
       // further than the page you've already said you're on, so back-filling never overshoots
-      b.currentPage = isToday() ? reached : Math.max(Number(b.currentPage) || 0, reached);
+      if (!L || tp()) b.currentPage = isToday() ? reached : Math.max(Number(b.currentPage) || 0, reached);
       if (b.status === 'tbr' || b.status === 'paused') { b.status = 'reading'; if (!b.reads?.some((r) => !r.end)) (b.reads = b.reads || []).push({ start: date.value || todayISO(), end: '' }); }
       let done = false;
-      if (b.totalPages && b.currentPage >= b.totalPages && b.status === 'reading') {
+      if (b.status === 'reading' && ((b.totalPages && b.currentPage >= b.totalPages) || (L && !b.totalPages && b.audioLength && b.audioAt >= b.audioLength))) {
         const r = b.reads.find((x) => !x.end); if (r) r.end = date.value || todayISO();
-        b.status = 'finished'; b.currentPage = b.totalPages; done = true;
+        b.status = 'finished'; if (b.totalPages) b.currentPage = b.totalPages; done = true;
       }
       commit(); close(); toast(done ? 'Finished! ✦ Don\'t forget your stars.' : 'Logged ☾');
     });
@@ -290,11 +340,12 @@ export function editLogForm(id, i) {
   const log = (b.log || []).slice().sort((x, y) => (x.date < y.date ? -1 : 1));
   const l = log[Number(i)]; if (!l) return;
   modal('A reading session', (close) => {
-    const date = textIn(l.date, '', 'date'); const pages = textIn(l.pages ?? 0, '0', 'number', { min: 0 }); const mins = timeIn(l.minutes ?? 0);
-    const form = h('form', { class: 'v-form', novalidate: true }, h('p', { class: 'v-p' }, b.title), field('When', date), h('div', { class: 'v-grid2' }, field('Pages read', pages), field('Time read', mins.el)),
+    const L = l.how === 'listen';
+    const date = textIn(l.date, '', 'date'); const pages = textIn((L ? l.heard : l.pages) ?? 0, '0', 'number', { min: 0 }); const mins = timeIn(l.minutes ?? 0);
+    const form = h('form', { class: 'v-form', novalidate: true }, h('p', { class: 'v-p' }, L ? `${b.title} · ∿ listened` : b.title), field('When', date), h('div', { class: 'v-grid2' }, field(L ? 'Pages it covered' : 'Pages read', pages), field(L ? 'Time listening' : 'Time read', mins.el)),
       h('div', { class: 'v-actions' }, h('button', { type: 'button', class: 'v-link danger', onclick: async () => { if (await confirmBox('Delete this reading session?')) { b.log = b.log.filter((x) => x !== l); commit(); close(); } } }, 'Delete'),
         h('button', { type: 'submit', class: 'v-go' }, 'Save ☾')));
-    form.addEventListener('submit', (e) => { e.preventDefault(); Object.assign(l, { date: date.value || l.date, pages: Number(pages.value) || 0, minutes: mins.get() }); commit(); close(); });
+    form.addEventListener('submit', (e) => { e.preventDefault(); Object.assign(l, L ? { date: date.value || l.date, heard: Number(pages.value) || 0, minutes: mins.get() } : { date: date.value || l.date, pages: Number(pages.value) || 0, minutes: mins.get() }); commit(); close(); });
     return form;
   });
 }
@@ -429,7 +480,7 @@ export function manhwaForm(existing) {
       Object.assign(m, { title: f.title.value.trim(), story: f.story.value.trim(), art: f.art.value.trim(), platform: f.platform.value.trim(), cover: f.cover.get(), caption: f.caption.value.trim(),
         shelf: f.shelf.get(), rating: f.rating.value === '' ? null : Math.min(10, Math.max(0, Number(f.rating.value))), ratingWords: f.ratingWords.value.trim(), fave: f.fave.get().length > 0, faveOn: f.fave.get().length > 0 ? (m.faveOn || todayISO()) : '',   // faveOn: when it became a fave (for the archive's "new fave")
         pubStatus: f.pub.get(), updateDay: f.day.value, latestChapter: f.latest.value === '' ? null : Number(f.latest.value), genres: f.genres.get(), tropes: f.tropes.get(), leftOff: f.leftOff.value, notes: f.notes.value });
-      { const rs = (m.reads || []).filter((r) => r.start); const r = rs[rs.length - 1] || (m.reads = [...(m.reads || []), { start: todayISO(), end: '' }], m.reads[m.reads.length - 1]); const v = f.onCh.value === '' ? 0 : Math.max(0, Math.round(Number(f.onCh.value)) || 0); if (v) r.before = v; else delete r.before; }
+      { const rs = (m.reads || []).filter((r) => r.start); const r = rs[rs.length - 1] || (m.reads = [...(m.reads || []), { start: (m.log || []).map((l) => l.date).filter(Boolean).sort()[0] || todayISO(), end: '' }], m.reads[m.reads.length - 1]); const v = f.onCh.value === '' ? 0 : Math.max(0, Math.round(Number(f.onCh.value)) || 0); if (v) r.before = v; else delete r.before; }
       if (m.shelf === 'finished' || m.shelf === 'dropped') { const r = m.reads.find((x) => !x.end); if (r) r.end = todayISO(); }
       const L = lib(); const i = L.manhwa.findIndex((x) => x.id === m.id); if (i >= 0) L.manhwa[i] = m; else L.manhwa.push(m);
       commit(); close(); toast('Pinned ✦'); if (!existing) location.hash = '#/manhwa/' + m.id;
@@ -437,12 +488,43 @@ export function manhwaForm(existing) {
     return form;
   }, { wide: true, icon: '✧' });
 }
-export function chapterForm(m) {
+// the chapter you're on right now (chapters you'd read before logging + everything logged this read-through)
+export function chapterNow(m) {
+  const rs = (m.reads || []).filter((r) => r.start); const r = rs[rs.length - 1];
+  if (!r) return sum((m.log || []).map((l) => Number(l.chapters) || 0));
+  return (Number(r.before) || 0) + sum((m.log || []).filter((l) => readOf(rs, l.date) === rs.length - 1).map((l) => Number(l.chapters) || 0));
+}
+// add chapters to a day's log (several taps on the same day make one session)
+export function addChapters(m, n, date = todayISO()) {
+  m.log = m.log || [];
+  const l = m.log.find((x) => x.date === date);
+  if (l) l.chapters = (Number(l.chapters) || 0) + n; else m.log.push({ date, chapters: n });
+  m.log.sort((x, y) => x.date.localeCompare(y.date));
+  // a session dated before the current read-through's start (but after the last one ended) pulls the start back to it
+  const rs = (m.reads || []).filter((r) => r.start); const r = rs[rs.length - 1];
+  if (r && date < r.start && readOf(rs, date) === rs.length - 1) r.start = date;
+}
+export function chapterForm(m, focusUpTo = false) {
   modal('Log some chapters', (close) => {
-    const date = textIn(todayISO(), '', 'date'); const ch = textIn('', 'How many chapters', 'number', { min: 1 });
-    const form = h('form', { class: 'v-form', novalidate: true }, h('p', { class: 'v-p' }, m.title), field('When', date), field('Chapters read', ch),
+    const now0 = chapterNow(m);
+    const date = textIn(todayISO(), '', 'date');
+    const upTo = textIn('', `You were on ${now0}`, 'number', { min: 1, inputmode: 'numeric' });
+    const ch = textIn('', 'Or how many you read', 'number', { min: 1, inputmode: 'numeric' });
+    const said = h('div', { class: 'v-calc', 'aria-live': 'polite' });
+    const sync = () => { const v = Math.round(Number(upTo.value)); const n = v - now0; said.textContent = upTo.value === '' ? '' : n > 0 ? `that's ${n} ${n === 1 ? 'chapter' : 'chapters'} ✦ (${now0 + 1} → ${v})` : `you were already on chapter ${now0}`; if (upTo.value !== '') ch.value = ''; };
+    upTo.addEventListener('input', sync);
+    ch.addEventListener('input', () => { if (ch.value !== '') { upTo.value = ''; said.textContent = ''; } });
+    const form = h('form', { class: 'v-form', novalidate: true }, h('p', { class: 'v-p' }, m.title), field('When', date),
+      field("I'm now on chapter", upTo, "The app works out how many that is"), said, field('Chapters read', ch, 'Only if you’d rather count them'),
       h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Write it down ☾')));
-    form.addEventListener('submit', (e) => { e.preventDefault(); const n = Number(ch.value); if (!n) return err(form, 'How many chapters did you read?'); (m.log = m.log || []).push({ date: date.value || todayISO(), chapters: n }); commit(); close(); toast('Logged ☾'); });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const n = upTo.value !== '' ? Math.round(Number(upTo.value)) - now0 : Math.round(Number(ch.value));
+      if (upTo.value !== '' && n <= 0) return err(form, `You were already on chapter ${now0}.`);
+      if (!n || n < 0) return err(form, "Which chapter are you on now?");
+      addChapters(m, n, date.value || todayISO()); commit(); close(); toast(`${n} ${n === 1 ? 'chapter' : 'chapters'} logged ☾`);
+    });
+    if (focusUpTo) setTimeout(() => upTo.focus(), 50);
     return form;
   });
 }

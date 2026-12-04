@@ -1200,3 +1200,77 @@ body.vault-enchanted .v-taptip b { color: color-mix(in srgb, var(--acc) 80%, #00
   .wd-months span > :is(em, b), .witch-archive .mo span > b { display: none; }
   .wd-months span > i, .witch-archive .mo span > i { display: inline; }
 }
+
+/* homepage: books you were waiting for that are out now */
+.witch-dash .wd-out { max-width: 640px; margin: 10px auto 6px; padding: 14px 18px; border-radius: 16px; text-align: left;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--acc) 14%, transparent), transparent); border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent); }
+.witch-dash .wd-out-h { text-align: center; margin-bottom: 8px; font: 13px var(--f-display, serif); letter-spacing: .24em; text-transform: uppercase; color: var(--acc-hi, #f2b8d4); }
+body.vault-enchanted .witch-dash .wd-out-h { color: color-mix(in srgb, var(--acc) 80%, #000); }
+.witch-dash .wd-out-r { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 14px; align-items: center; padding: 8px 0; border-top: 1px dashed color-mix(in srgb, var(--acc) 30%, transparent); }
+.witch-dash .wd-out-r:first-of-type { border-top: 0; }
+.witch-dash a.wd-out-c { display: grid; place-items: center; width: 48px; aspect-ratio: 2 / 3; border-radius: 4px; overflow: hidden; background: linear-gradient(160deg, color-mix(in srgb, var(--acc) 40%, #1c1040), #1c1040); color: #fff; text-decoration: none; }
+.witch-dash a.wd-out-c img { width: 100%; height: 100%; object-fit: cover; }
+.witch-dash .wd-out-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.witch-dash .wd-out-t small { opacity: .8; font-size: 12.5px; }
+.witch-dash .wd-out-b { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.witch-dash .wd-out-b button { font: inherit; font-size: 12.5px; padding: 4px 12px; border-radius: 999px; cursor: pointer; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, var(--acc) 60%, transparent); }
+.witch-dash .wd-out-b button.on { background: var(--acc); color: #fff; border-color: transparent; }
+body.vault-enchanted .witch-dash .wd-out { background: color-mix(in srgb, var(--acc) 6%, #fff); }
+/* manhwa dash: quick +1 / +5 / +10 under each polaroid */
+.manhwa .mh-quick { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.manhwa .mh-quick button { font: 12px/1 inherit; font-family: inherit; padding: 5px 9px; border-radius: 999px; cursor: pointer; color: var(--mh-pink); background: transparent; border: 1px solid color-mix(in srgb, var(--mh-pink) 55%, transparent); }
+.manhwa .mh-quick button:hover, .manhwa .mh-quick button:focus-visible { background: var(--mh-pink); color: #2a0b22; outline: none; }
+.manhwa .mh-quick .mh-upto { border-style: dashed; }
+/* the log form's live "that's 9 chapters" */
+.v-calc { min-height: 1.4em; margin: -4px 0 6px; font: 20px/1.2 var(--mh-hand, 'Caveat', cursive); color: var(--acc-hi, #f2b8d4); }
+body.vault-enchanted .v-calc { color: color-mix(in srgb, var(--acc) 80%, #000); }
+#v-toast:has(.v-undo).on { pointer-events: auto; }
+#v-toast .v-undo { pointer-events: auto; margin-left: 8px; font: inherit; background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; }
+/* room under the "reading right now" polaroids for the quick +1 / +5 / +10 buttons */
+.manhwa .callout[data-callout="mh-wall"]:not([data-callout-metadata="fave"]) table.dataview tbody { row-gap: 124px !important; padding-bottom: 104px !important; }
+/* reading log bars: the label sits to the right of the bar, so the "reading log" heading can't cover it */
+html body .manhwa .mh-spark i::after { left: calc(100% + 10px) !important; right: auto !important; top: 50% !important; bottom: auto !important; transform: translateY(-50%) !important; z-index: 30 !important; }
+.manhwa .mh-spark { position: relative; z-index: 2; }
+
+/* archive: J1 jump bar that sticks to the top while you scroll the year */
+.witch-archive .markdown-preview-sizer > .el-div:has(> .wa-jump) { position: sticky; top: 8px; z-index: 40; margin-bottom: 6px; }
+.witch-archive .wa-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: max-content; max-width: calc(100% - 16px); margin: 0 auto; padding: 6px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--acc) 10%, #160c26); border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .8); }
+.witch-archive .wa-jump button { font: 11px var(--f-display, serif); letter-spacing: .16em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; cursor: pointer;
+  color: inherit; background: transparent; border: 1px solid color-mix(in srgb, rgb(var(--lav)) 35%, transparent); }
+.witch-archive .wa-jump button:hover, .witch-archive .wa-jump button:focus-visible { border-color: var(--acc); outline: none; }
+.witch-archive .wa-jump button.on { background: var(--acc); color: #fff; border-color: transparent; }
+body.vault-enchanted .witch-archive .wa-jump { background: color-mix(in srgb, var(--acc) 6%, #fff); }
+.witch-archive .wa-anchor { display: block; scroll-margin-top: 96px; height: 0; }
+.witch-archive .markdown-preview-sizer > .el-div:has(> .wa-anchor) { margin: 0; padding: 0; height: 0; }
+@media (max-width: 560px) { .witch-archive .wa-jump { gap: 4px; padding: 5px 6px; } .witch-archive .wa-jump button { padding: 4px 8px; font-size: 9.5px; letter-spacing: .1em; } }
+/* manhwa diary: busiest weekday line and the six tiles in two rows of three */
+.witch-archive .mz-busy { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; margin: 10px 0 0; font-size: 13px; }
+.witch-archive .mz-busy span { display: inline-flex; gap: 6px; align-items: center; }
+.witch-archive .mz-busy i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.witch-archive .mz-busy b { font-weight: 400; color: var(--acc-hi, #f2b8d4); }
+body.vault-enchanted .witch-archive .mz-busy b { color: color-mix(in srgb, var(--acc) 80%, #000); }
+.witch-archive .rec.mz-rec { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+@media (max-width: 700px) { .witch-archive .rec.mz-rec { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+.witch-archive .rec.mz-rec .tile:nth-child(6)::before { content: "✺"; }
+body.vault-enchanted.vault-enchanted .witch-archive .rec.mz-rec .tile:nth-child(6) { --en-ti: var(--en-pic-110); }
+body.vault-enchanted.vault-enchanted .witch-archive .rec.mz-rec .tile:nth-child(6)::before { content: "" !important; }
+
+/* audiobooks: two more arcana tiles (VII, VIII) in years you listened; all eight shrink a little to fit */
+.wd-stats .wd-grid:has(> .wd-stat:nth-child(7)) { gap: 10px; }
+.wd-stats .wd-grid:has(> .wd-stat:nth-child(7)) > .wd-stat { padding: 20px 4px 8px; gap: 2px; min-height: 0; }
+.wd-stats .wd-grid:has(> .wd-stat:nth-child(7)) > .wd-stat::before { top: 5px; font-size: 9px; }
+.wd-stats .wd-grid:has(> .wd-stat:nth-child(7)) .wd-glyph { font-size: 17px; }
+.wd-stats .wd-grid:has(> .wd-stat:nth-child(7)) .wd-val { font-size: 19px; }
+.wd-stats .wd-grid:has(> .wd-stat:nth-child(7)) .wd-lbl { font-size: 9.5px; }
+body.vault-enchanted.vault-enchanted .witch-dash .wd-stats .wd-grid:has(> .wd-stat:nth-child(7)) > .wd-stat { padding: 7px 4px 6px; }
+body.vault-enchanted.vault-enchanted .witch-dash .wd-stats .wd-grid:has(> .wd-stat:nth-child(7)) .wd-val { font-size: 18px; }
+/* archive: the listening card */
+.witch-archive .wa-lis-bar { display: flex; height: 16px; max-width: 620px; margin: 14px auto 6px; border-radius: 999px; overflow: hidden; background: rgba(127, 127, 127, .2); }
+.witch-archive .wa-lis-bar span { width: calc(var(--w) * 1%); }
+.witch-archive .wa-lis-r { background: #f08bc8; } .witch-archive .wa-lis-l { background: #b9a2f0; }
+body.vault-enchanted .witch-archive .wa-lis-r { background: var(--pal-b3264f, #e0569b); } body.vault-enchanted .witch-archive .wa-lis-l { background: #9b7fe0; }
+.witch-archive .wa-lis-leg { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; font-size: 13px; margin-bottom: 14px; }
+.witch-archive .wa-lis-leg i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.bc-aud { font-size: 12px; opacity: .85; margin-top: 4px; text-align: center; }
+.v-audh { margin: 12px 0 2px; }

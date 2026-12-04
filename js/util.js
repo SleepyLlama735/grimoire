@@ -96,11 +96,13 @@ export function flames(sp, cls = 'bs-flames', size) {
 export const rule = (cls = 'v-rule') => h('div', { class: cls, 'aria-hidden': 'true' });
 export const ct = (text, cls = 'v-ct') => h('div', { class: cls }, text);
 
-export function toast(msg) {
+export function toast(msg, undo = null) {
   let t = document.getElementById('v-toast');
   if (!t) { t = h('div', { id: 'v-toast', role: 'status', 'aria-live': 'polite' }); document.body.appendChild(t); }
-  t.textContent = msg; t.classList.add('on');
-  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2600);
+  t.textContent = msg;
+  if (undo) t.append(' ', h('button', { type: 'button', class: 'v-undo', onclick: () => { undo(); t.classList.remove('on'); } }, 'undo'));
+  t.classList.add('on');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), undo ? 5000 : 2600);
 }
 
 // shuffle that stays the same all day (the oracle's deck)
