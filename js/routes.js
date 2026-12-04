@@ -6,7 +6,7 @@ import { authorsPage, authorPage } from './pages/people.js?v=202612011845';
 import { tagDash, tagPage } from './pages/tags.js?v=202612011845';
 import { seriesDash, seriesPage } from './pages/series.js?v=202612011845';
 import { upcomingPage } from './pages/upcoming.js?v=202612011845';
-import { archiveHub, archivePage } from './pages/archive.js?v=202612011845';
+import { archiveHub, archivePage, manhwaTagPage } from './pages/archive.js?v=202612011845';
 import { quoteDash, quoteVault } from './pages/quotes.js?v=202612011845';
 import { manhwaDash, manhwaShelf, manhwaPage } from './pages/manhwa.js?v=202612011845';
 import { settingsPage } from './pages/settings.js?v=202612011845';
@@ -14,7 +14,7 @@ import { crowningPage } from './pages/crowning.js?v=202612011845';
 import { heartsPage } from './pages/hearts.js?v=202612011845';
 
 export function route() {
-  const [p, a] = location.hash.replace(/^#\/?/, '').split('/').map((x) => { try { return decodeURIComponent(x || ''); } catch { return ''; } });
+  const [p, a, c, d] = location.hash.replace(/^#\/?/, '').split('/').map((x) => { try { return decodeURIComponent(x || ''); } catch { return ''; } });
   switch (p) {
     case '': return dashboard();
     case 'shelf': return shelfPage();
@@ -34,7 +34,7 @@ export function route() {
     case 'upcoming': return upcomingPage();
     case 'archive': return a ? archivePage(a) : archiveHub();
     case 'quotes': return a === 'vault' ? quoteVault() : quoteDash(a === 'seals' ? 'seals' : 'sky');
-    case 'manhwa': return a === 'shelf' ? manhwaShelf() : a ? manhwaPage(a) : manhwaDash();
+    case 'manhwa': return a === 'shelf' ? manhwaShelf() : (a === 'genre' || a === 'trope') && c ? manhwaTagPage(a, c, d) : a ? manhwaPage(a) : manhwaDash();
     case 'settings': return settingsPage();
     case 'crowning': return crowningPage(a);
     case 'hearts': return heartsPage();

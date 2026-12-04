@@ -178,7 +178,10 @@ export function archivePage(Y) {
     return html`<div class="card"><div class="ct">${title}</div><div class="sub">change vs ${PY}</div><div class="pie"><div class="dn auto" data-s="--t:${t};--c:${c.size}"><svg viewBox="0 0 100 100">${top.map(([, n]) => { const el = html`<circle data-s="--n:${n};--s:${s}"></circle>`; s += n; return el; })}</svg><b><small>${cap}</small></b></div><div class="leg auto">${top.map(([k, n]) => { const d = n - (cp.get(k) || 0); return html`<span data-tip="${k} ✦ ${n} ${n === 1 ? 'book' : 'books'}">${k}<u>${t ? Math.round((n / t) * 100) : 0}%<b class="${d >= 0 ? 'p' : 'm'}">${d >= 0 ? '+' : '−'}${Math.abs(d)}</b></u></span>`; })}</div></div></div>`;
   };
   const yb = (d) => [...d.fins, ...d.dnf];
-  add('genres', panel(html`<div class="cols four three">${pie('Genres', yb(D).flatMap((x) => x.gs), yb(P).flatMap((x) => x.gs), 'genres')}${pie('Tropes', yb(D).flatMap((x) => x.ts), yb(P).flatMap((x) => x.ts), 'tropes')}${pie('Where I got them', yb(D).flatMap((x) => x.fmts), yb(P).flatMap((x) => x.fmts), 'books')}${pie('Series and standalones', yb(D).map((x) => (x.se ? 'Series' : 'Standalone')), yb(P).map((x) => (x.se ? 'Series' : 'Standalone')), 'books')}${pie('POV', yb(D).map((x) => x.pov), yb(P).map((x) => x.pov), 'books')}${pie('Age', yb(D).map((x) => x.age), yb(P).map((x) => x.age), 'books')}</div>`));
+  // series kind from the series itself (its type, or how many books it has): standalones sets count as standalones
+  const kinds = new Map();
+  const kindOf = (x) => { if (!x.se) return 'Standalone'; if (!kinds.has(x.se)) { const t = seriesState(x.se).tyL; kinds.set(x.se, t === 'Standalones' ? 'Standalone' : t === 'Duology' || t === 'Trilogy' ? t : 'Series'); } return kinds.get(x.se); };
+  add('genres', panel(html`<div class="cols four three">${pie('Genres', yb(D).flatMap((x) => x.gs), yb(P).flatMap((x) => x.gs), 'genres')}${pie('Tropes', yb(D).flatMap((x) => x.ts), yb(P).flatMap((x) => x.ts), 'tropes')}${pie('Where I got them', yb(D).flatMap((x) => x.fmts), yb(P).flatMap((x) => x.fmts), 'books')}${pie('Series and standalones', yb(D).map(kindOf), yb(P).map(kindOf), 'books')}${pie('POV', yb(D).map((x) => x.pov), yb(P).map((x) => x.pov), 'books')}${pie('Age', yb(D).map((x) => x.age), yb(P).map((x) => x.age), 'books')}</div>`));
 
   // weekday, stars, spice
   const wk = (d) => WDL.map((_, i) => { const L2 = d.logs.filter((l) => wdIdx(parse(l.date)) === i); return { m: sum(L2.map((l) => l.mins)), p: sum(L2.map((l) => l.pages)), n: uniq(L2.map((l) => l.date.slice(0, 10))).length }; });
@@ -256,7 +259,7 @@ export function archivePage(Y) {
   }
   const ORDER = ['arcana', 'listen', 'shelf', 'ends', 'moon', 'rhythm', 'months', 'weekday', 'stars', 'moods', 'crown', 'hall', 'devoured', 'genres', 'series', 'manhwa'];
   // J1: a bar that sticks to the top as you scroll, one stop per part of the year's story
-  const GROUPS = [['glance', 'At a glance', ['arcana', 'listen', 'shelf', 'ends']], ['when', 'When', ['moon', 'rhythm', 'months', 'weekday']], ['felt', 'How it felt', ['stars', 'moods', 'crown', 'hall', 'devoured']], ['what', 'What', ['genres', 'series']], ['manhwa', 'Manhwa', ['manhwa']]]
+  const GROUPS = [['glance', 'Overview', ['arcana', 'listen']], ['shelf', 'Shelf', ['shelf', 'ends']], ['when', 'Calendar', ['moon', 'rhythm', 'months', 'weekday']], ['stars', 'Star chart', ['stars']], ['moods', 'Moods', ['moods']], ['records', 'Records', ['crown', 'hall', 'devoured']], ['what', 'Genres', ['genres', 'series']], ['manhwa', 'Manhwa', ['manhwa']]]
     .filter(([, , ks]) => ks.some((k) => parts.some((x) => x[0] === k)));
   const jump = B.div(html`<nav class="wa-jump" aria-label="Jump to a part of the year">${GROUPS.map(([id, t]) => html`<button type="button" data-act="wa-jump:${id}" data-g="${id}">${t}</button>`)}</nav>`);
   const blocks = [jump, ...GROUPS.flatMap(([id, , ks]) => [B.div(html`<span class="wa-anchor" id="wa-g-${id}"></span>`), ...ks.flatMap((k) => parts.filter((x) => x[0] === k).map((x) => x[1]))])];
@@ -305,7 +308,10 @@ function manhwaYear(Y) {
   // most read manhwa genre / trope this year (by how many of the year's series have it)
   const tops = (kind) => { const c = new Map(); [...byM.keys()].forEach((m) => uniq(m[kind] || []).forEach((t) => c.set(t, [...(c.get(t) || []), m.title || 'Untitled']))); return [...c].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))[0]; };
   const tg = tops('genres'), tt = tops('tropes');
-  const tagTile = (l, t) => html`<div class="tile"${t ? html` data-tip="${t[1].join('\n')}"` : none}><div class="l">${l}</div><div class="rv">${t ? t[0] : '—'}</div><div class="l">${t ? `${t[1].length} ${t[1].length === 1 ? 'series' : 'series'}` : 'add some to your manhwa'}</div></div>`;
+  // T3: "see them" opens a drawer under the tiles with that year's series; "see all" leads to the tag page
+  const tagTile = (l, t, kind) => html`<div class="tile mz-tagt" id="mz-tt-${kind}"><div class="l">${l}</div><div class="rv">${t ? t[0] : '—'}</div><div class="l">${t ? `${t[1].length} series` : 'add some to your manhwa'}</div>${t ? html`<button type="button" class="mz-see" data-act="mz-dr:${kind}" aria-expanded="false" aria-controls="mz-dr-${kind}">see them ›</button>` : none}</div>`;
+  const drawer = (t, kind) => { if (!t) return none; const ms = [...byM].filter(([m]) => uniq(m[kind === 'genre' ? 'genres' : 'tropes'] || []).includes(t[0])).sort((a, b) => b[1] - a[1]); const tot = sum(ms.map((x) => x[1]));
+    return html`<div class="mz-drawer" id="mz-dr-${kind}" hidden><div class="ct">${t[0]} in ${Y}</div><div class="sub">${ms.length} series · ${tot} ${tot === 1 ? 'chapter' : 'chapters'} · tap one to open it</div><div class="mz-pols">${ms.map(([m, n]) => html`<div class="mz-pol"><a class="internal-link mz-ph" href="${L.manhwa(m)}">${hasPic(m.cover) ? img(m.cover, html`alt=""`) : html`<i></i>`}<em>${m.title || 'Untitled'}</em></a><div class="l">${n} ${n === 1 ? 'chapter' : 'chapters'}</div></div>`)}</div><div class="mz-all">${aLink(L.mhTag(kind, t[0], Y), `see all your ${t[0].toLowerCase()} manhwa ›`)}</div></div>`; };
   const tile = (l, v, s2) => html`<div class="tile"><div class="l">${l}</div><div class="rv">${v}</div><div class="l">${s2}</div></div>`;
   const pols = [binged && pol('Most binged', binged[0], `${binged[1]} chapters`), rated && pol('Top rated', rated, `${rated.rating} / 10`), newFave && pol('New fave', newFave, 'added this year')].filter(Boolean);
   return html`<div class="card mz-card"><div class="ct">The manhwa diary</div><div class="sub">counted separately from your books · chapters, not pages</div>
@@ -315,6 +321,28 @@ function manhwaYear(Y) {
 ${busy}<div class="mz-line">you read books on ${bDays.size} ${bDays.size === 1 ? 'day' : 'days'} and manhwa on ${mDays.size} ✦ ${verdict}</div>
 <div class="mz-mo">${mons.map((mm, i) => html`<div data-tip="${MONTHS[i]}\nbooks · ${inM(bDays, mm)} days\nmanhwa · ${inM(mDays, mm)} days"><i class="mz-b" data-s="height:${((inM(bDays, mm) / mx) * 100).toFixed(1)}%"></i><i class="mz-m" data-s="height:${((inM(mDays, mm) / mx) * 100).toFixed(1)}%"></i></div>`)}</div>
 <div class="mz-ml">${MONTHS.map((m) => html`<span>${m.slice(0, 1)}</span>`)}</div>
-<div class="rec mz-rec">${tile('Chapters read', String(chap), `across ${series} ${series === 1 ? 'series' : 'series'}`)}${tile('Series started · finished', `${started} · ${finished}`, 'this year')}${tile('Longest streak', `${best} ${best === 1 ? 'day' : 'days'}`, best > 1 ? `${sd(bestStart)} – ${sd(bestEnd)}` : best ? sd(bestEnd) : '')}${tile('Busiest month', MONTHS[bm], `${perM[bm]} chapters`)}${tagTile('Most read genre', tg)}${tagTile('Most read trope', tt)}</div>
+<div class="rec mz-rec">${tile('Chapters read', String(chap), `across ${series} ${series === 1 ? 'series' : 'series'}`)}${tile('Series started · finished', `${started} · ${finished}`, 'this year')}${tile('Longest streak', `${best} ${best === 1 ? 'day' : 'days'}`, best > 1 ? `${sd(bestStart)} – ${sd(bestEnd)}` : best ? sd(bestEnd) : '')}${tile('Busiest month', MONTHS[bm], `${perM[bm]} chapters`)}${tagTile('Most read genre', tg, 'genre')}${tagTile('Most read trope', tt, 'trope')}</div>${drawer(tg, 'genre')}${drawer(tt, 'trope')}
 ${pols.length ? html`<div class="mz-pols">${pols}</div>` : none}</div>`;
+}
+
+// ---------------------------------------------------------------- one manhwa genre / trope (#/manhwa/genre/Romance/2026)
+// the year you came from first, then the rest of that genre or trope from other years
+export function manhwaTagPage(kind, name, Y) {
+  Y = /^\d{4}$/.test(String(Y || '')) ? String(Y) : String(new Date().getFullYear());
+  const key = kind === 'trope' ? 'tropes' : 'genres', want = lc(String(name || '').trim());
+  const ms = lib().manhwa.filter((m) => (m[key] || []).some((t) => lc(String(t).trim()) === want));
+  const chIn = (m) => sum((m.log || []).filter((l) => (l.date || '').startsWith(Y + '-')).map((l) => Number(l.chapters) || 0));
+  const inY = ms.map((m) => [m, chIn(m)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  const rest = ms.filter((m) => !inY.some((x) => x[0] === m)).sort((a, b) => (b.fave ? 1 : 0) - (a.fave ? 1 : 0) || (Number(b.rating) || 0) - (Number(a.rating) || 0) || String(a.title || '').localeCompare(String(b.title || '')));
+  const SH = { reading: 'reading', caught: 'caught up', hiatus: 'on hiatus', finished: 'finished', dropped: 'dropped', tbr: 'to read' };
+  const pol = (m, sub) => html`<div class="mz-pol"><a class="internal-link mz-ph" href="${L.manhwa(m)}">${hasPic(m.cover) ? img(m.cover, html`alt=""`) : html`<i></i>`}<em>${m.title || 'Untitled'}</em></a><div class="l">${sub}</div></div>`;
+  const panel = (inner) => B.div(html`<div class="panel">${inner}</div>`);
+  const tot = sum(inY.map((x) => x[1])), label = kind === 'trope' ? 'trope' : 'genre';
+  const blocks = [
+    B.div(html`<div class="ttl">✦ ${name || 'Untitled'} ✦</div><div class="moons mz-tagsub">manhwa ${label} · ${ms.length} series · ${aLink(`#/archive/${Y}`, `← back to ${Y}`)}</div>`),
+    inY.length ? panel(html`<div class="card"><div class="ct">Read in ${Y}</div><div class="sub">${inY.length} series · ${tot} ${tot === 1 ? 'chapter' : 'chapters'} this year</div><div class="mz-pols">${inY.map(([m, n]) => pol(m, `${n} ${n === 1 ? 'chapter' : 'chapters'}`))}</div></div>`) : null,
+    rest.length ? panel(html`<div class="card"><div class="ct">The rest of your ${lc(name || '')}</div><div class="sub">from other years · or still waiting to be read</div><div class="mz-pols mz-rest">${rest.map((m) => pol(m, SH[m.shelf] || (m.shelf ? m.shelf : 'not this year')))}</div></div>`) : null,
+    !ms.length ? panel(html`<div class="card"><div class="sub">No manhwa has this ${label} yet.</div></div>`) : null,
+  ].filter(Boolean);
+  return note({ cls: 'witch-archive mz-tagpage', blocks });
 }

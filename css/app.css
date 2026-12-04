@@ -1227,7 +1227,7 @@ body.vault-enchanted .v-calc { color: color-mix(in srgb, var(--acc) 80%, #000); 
 #v-toast:has(.v-undo).on { pointer-events: auto; }
 #v-toast .v-undo { pointer-events: auto; margin-left: 8px; font: inherit; background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; }
 /* room under the "reading right now" polaroids for the quick +1 / +5 / +10 buttons */
-.manhwa .callout[data-callout="mh-wall"]:not([data-callout-metadata="fave"]) table.dataview tbody { row-gap: 124px !important; padding-bottom: 104px !important; }
+.manhwa .callout[data-callout="mh-wall"]:not([data-callout-metadata="fave"]) table.dataview tbody { row-gap: 160px !important; padding-bottom: 146px !important; }
 /* reading log bars: the label sits to the right of the bar, so the "reading log" heading can't cover it */
 html body .manhwa .mh-spark i::after { left: calc(100% + 10px) !important; right: auto !important; top: 50% !important; bottom: auto !important; transform: translateY(-50%) !important; z-index: 30 !important; }
 .manhwa .mh-spark { position: relative; z-index: 2; }
@@ -1243,6 +1243,7 @@ html body .manhwa .mh-spark i::after { left: calc(100% + 10px) !important; right
 body.vault-enchanted .witch-archive .wa-jump { background: color-mix(in srgb, var(--acc) 6%, #fff); }
 .witch-archive .wa-anchor { display: block; scroll-margin-top: 96px; height: 0; }
 .witch-archive .markdown-preview-sizer > .el-div:has(> .wa-anchor) { margin: 0; padding: 0; height: 0; }
+@media (max-width: 900px) { .witch-archive .wa-jump { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } .witch-archive .wa-jump::-webkit-scrollbar { display: none; } .witch-archive .wa-jump button { flex: none; } }
 @media (max-width: 560px) { .witch-archive .wa-jump { gap: 4px; padding: 5px 6px; } .witch-archive .wa-jump button { padding: 4px 8px; font-size: 9.5px; letter-spacing: .1em; } }
 /* manhwa diary: busiest weekday line and the six tiles in two rows of three */
 .witch-archive .mz-busy { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; margin: 10px 0 0; font-size: 13px; }
@@ -1274,3 +1275,23 @@ body.vault-enchanted .witch-archive .wa-lis-r { background: var(--pal-b3264f, #e
 .witch-archive .wa-lis-leg i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 .bc-aud { font-size: 12px; opacity: .85; margin-top: 4px; text-align: center; }
 .v-audh { margin: 12px 0 2px; }
+/* manhwa diary: T3 drawer under the genre/trope tiles, and the genre/trope page */
+.witch-archive .mz-rec .tile button.mz-see { display: inline-block; margin-top: 6px; font: inherit; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; padding: 0; background: none; border: 0; border-bottom: 1px dashed currentColor; color: var(--acc-hi, #f2b8d4); }
+.witch-archive .mz-rec .tile button.mz-see:hover, .witch-archive .mz-rec .tile button.mz-see:focus-visible { border-bottom-style: solid; outline: none; }
+body.vault-enchanted .witch-archive .mz-rec .tile button.mz-see { color: color-mix(in srgb, var(--acc) 85%, #000); }
+.witch-archive .mz-rec .tile.on { outline: 2px solid var(--acc); outline-offset: 2px; }
+.witch-archive .mz-drawer { margin: 16px 0 6px; padding: 18px 14px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--acc) 50%, transparent); background: color-mix(in srgb, var(--acc) 7%, transparent); }
+.witch-archive .mz-drawer[hidden] { display: none; }
+.witch-archive .mz-all { text-align: center; margin-top: 14px; }
+.witch-archive .mz-all a.internal-link, .witch-archive .mz-tagsub a.internal-link { color: var(--acc-hi, #f2b8d4) !important; text-decoration: none; border-bottom: 1px dashed currentColor; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; background: none; }
+body.vault-enchanted .witch-archive .mz-all a.internal-link, body.vault-enchanted .witch-archive .mz-tagsub a.internal-link { color: color-mix(in srgb, var(--acc) 85%, #000) !important; }
+.witch-archive .mz-tagsub { font-style: italic; letter-spacing: .05em; }
+.witch-archive .mz-tagsub a.internal-link { font-size: 11px; font-style: normal; }
+.witch-archive .mz-rest .mz-pol { transform: scale(.82); opacity: .8; margin: -14px -8px; }
+.witch-archive .mz-rest .mz-pol:hover { opacity: 1; }
+@media (max-width: 560px) {
+  .witch-archive .mz-drawer .mz-pols, .witch-archive.mz-tagpage .mz-pols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; justify-items: center; }
+  .witch-archive .mz-drawer .mz-pol, .witch-archive.mz-tagpage .mz-pol { width: 100%; max-width: 150px; }
+  .witch-archive .mz-drawer .mz-pol .mz-ph, .witch-archive.mz-tagpage .mz-pol .mz-ph { width: 100%; }
+  .witch-archive .mz-rest .mz-pol { transform: none; margin: 0; }
+}

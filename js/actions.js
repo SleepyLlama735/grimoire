@@ -90,6 +90,15 @@ export function act(key) {
       else { b.status = 'tbr'; commit(); toast('Added to your TBR ✦'); }
       break;
     }
+    case 'mz-dr': {   // manhwa diary: open/close the genre or trope drawer (one at a time)
+      for (const k of ['genre', 'trope']) {
+        const d = document.getElementById(`mz-dr-${k}`), b = document.querySelector(`[data-act="mz-dr:${k}"]`), tl = document.getElementById(`mz-tt-${k}`);
+        const open = k === a[0] && d && d.hidden;
+        if (d) d.hidden = !open; if (b) { b.textContent = open ? 'hide ˄' : 'see them ›'; b.setAttribute('aria-expanded', String(open)); } if (tl) tl.classList.toggle('on', open);
+        if (open) d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+      }
+      break;
+    }
     case 'wa-jump': { const t = document.getElementById(`wa-g-${a[0]}`); if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); break; }
     case 'log-chapters': a[0] ? chapterForm(lib().manhwa.find((x) => x.id === a[0])) : pickManhwa(chapterForm); break;
     case 'add-arc': arcForm(lib().manhwa.find((x) => x.id === a[0])); break;

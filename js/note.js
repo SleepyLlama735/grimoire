@@ -15,6 +15,7 @@ export const L = {
   series: (s) => `#/series/${enc(s)}`,
   archive: (y) => `#/archive/${y}`,
   manhwa: (m) => `#/manhwa/${enc(typeof m === 'string' ? m : m.id)}`,
+  mhTag: (kind, t, y) => `#/manhwa/${kind === 'trope' ? 'trope' : 'genre'}/${enc(t)}${y ? '/' + enc(y) : ''}`,
 };
 
 // one block of the note

@@ -63,11 +63,14 @@ addEventListener('scroll', (e) => {
   jumpRaf = requestAnimationFrame(() => {
     jumpRaf = 0;
     const bar = document.querySelector('.wa-jump'); if (!bar) return;
-    const line = bar.getBoundingClientRect().bottom + 80;
+    const line = bar.getBoundingClientRect().bottom + 130;
     let on = '';
     document.querySelectorAll('.wa-anchor').forEach((a) => { if (a.getBoundingClientRect().top <= line) on = a.id.slice(5); });
     const all = document.querySelectorAll('.wa-anchor');
     if (sc && sc.scrollTop > 0 && sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4 && all.length) on = all[all.length - 1].id.slice(5);
     bar.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.g === (on || 'glance')));
+    // on a phone the bar is one row you swipe: keep the lit stop in view
+    const lit = bar.querySelector('button.on');
+    if (lit && bar.scrollWidth > bar.clientWidth) { const want = lit.offsetLeft - (bar.clientWidth - lit.offsetWidth) / 2; if (Math.abs(bar.scrollLeft - want) > 4) bar.scrollLeft = want; }
   });
 }, true);
