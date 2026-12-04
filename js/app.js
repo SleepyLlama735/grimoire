@@ -5,6 +5,7 @@ if (window.top !== window.self) {
   throw new Error('framed');
 }
 import './float.js?v=202612011845';
+import './taptips.js?v=202612011845';
 import { h, toast } from './util.js?v=202612011845';
 import { state, onChange, signIn, startDemo, hasUnsaved, isDemo, lib, commit, remembered, resume, renew } from './store.js?v=202612011845';
 import { CLIENT_ID } from './config.js?v=202612011845';

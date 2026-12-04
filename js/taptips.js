@@ -1,0 +1,56 @@
+// Tooltips on phones and tablets.
+// Every tooltip in the app opens on hover, which touch screens can't do. On a touch screen, the first tap on
+// something with a tooltip shows it in a bubble; a second tap does what that thing normally does (follow the
+// link, open the book…). Tapping anywhere else, scrolling or changing page closes the bubble.
+// The bubble only ever copies plain text (data-tip) or nodes the app has already built safely (.wd-tipbox).
+
+const touchOnly = () => matchMedia('(hover: none)').matches;
+let bubble = null, current = null;
+
+function hide(keep = false) {
+  if (bubble) bubble.remove();
+  bubble = null;
+  if (!keep) current = null;   // scrolling only tucks the bubble away: the next tap on the same thing still goes through
+}
+
+// the element that owns a tooltip, if the tap landed on (or inside) one
+function owner(target) {
+  const el = target.closest?.('[data-tip], :has(> .wd-tipbox)');
+  if (!el) return null;
+  if (el.hasAttribute('data-tip') && el.getAttribute('data-tip').trim()) return el;
+  return el.querySelector(':scope > .wd-tipbox') ? el : null;
+}
+
+function show(el) {
+  hide();
+  bubble = document.createElement('div');
+  bubble.className = 'v-taptip';
+  bubble.setAttribute('role', 'tooltip');
+  const box = el.querySelector(':scope > .wd-tipbox');
+  if (el.hasAttribute('data-tip') && el.getAttribute('data-tip').trim()) bubble.textContent = el.getAttribute('data-tip');
+  else bubble.append(...[...box.childNodes].map((n) => n.cloneNode(true)));
+  document.body.append(bubble);
+  // sit above the thing that was tapped, or below it when there's no room; never off the sides of the screen
+  const r = el.getBoundingClientRect(), b = bubble.getBoundingClientRect(), pad = 8;
+  let top = r.top - b.height - 10;
+  if (top < pad) top = Math.min(r.bottom + 10, innerHeight - b.height - pad);
+  const left = Math.max(pad, Math.min(r.left + r.width / 2 - b.width / 2, innerWidth - b.width - pad));
+  bubble.style.setProperty('top', `${Math.round(top)}px`);
+  bubble.style.setProperty('left', `${Math.round(left)}px`);
+  current = el;
+}
+
+document.addEventListener('click', (e) => {
+  if (!touchOnly()) return;
+  if (bubble && bubble.contains(e.target)) { hide(); return; }
+  const el = owner(e.target);
+  if (!el) { hide(); return; }
+  if (el === current) { hide(); return; }   // second tap: let it do its normal thing
+  e.preventDefault();
+  e.stopPropagation();
+  show(el);
+}, true);
+
+addEventListener('scroll', () => hide(true), true);
+addEventListener('resize', hide);
+addEventListener('hashchange', hide);

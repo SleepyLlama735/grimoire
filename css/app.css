@@ -1132,3 +1132,71 @@ body.vault-enchanted .manhwa .mh-also { background: #fff; box-shadow: 0 16px 32p
 .wd-tipbox.wd-tipwide { width: max-content; max-width: min(520px, 92vw); white-space: nowrap; }
 .wd-goal .wd-tipbox b { font-weight: 400; color: var(--wd-numc); font-family: var(--wd-num); font-size: 15px; }
 @media (max-width: 560px) { .wd-tipbox.wd-tipwide { white-space: normal; width: 86vw; } }
+
+/* archive: the manhwa diary (books pink, manhwa lilac) and the chapter pill on each year */
+.witch-archive .mz-card .ct.mz-sub { font-size: 1.05em; margin-top: 10px; }
+.witch-archive .mz-rib { display: flex; height: 22px; border-radius: 999px; overflow: hidden; margin: 14px auto 8px; max-width: 760px; border: 1px solid color-mix(in srgb, rgb(var(--lav)) 30%, transparent); }
+.witch-archive .mz-rib i { display: block; }
+.witch-archive .mz-b { background: var(--acc); }
+.witch-archive .mz-m { background: rgb(var(--lav)); }
+.witch-archive .mz-both { background: repeating-linear-gradient(135deg, var(--acc) 0 6px, rgb(var(--lav)) 6px 12px); }
+.witch-archive .mz-n { background: color-mix(in srgb, rgb(var(--lav)) 10%, transparent); }
+.witch-archive .mz-key { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; font-size: 13px; opacity: .9; }
+.witch-archive .mz-key span { display: inline-flex; gap: 6px; align-items: center; }
+.witch-archive .mz-key i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.witch-archive .mz-line { text-align: center; font-style: italic; margin: 10px 0 4px; }
+.witch-archive .mz-mo { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; align-items: end; height: 120px; max-width: 760px; margin: 14px auto 0; }
+.witch-archive .mz-mo > div { display: flex; gap: 3px; align-items: end; height: 100%; cursor: default; }
+.witch-archive .mz-mo > div i { flex: 1; border-radius: 4px 4px 0 0; min-height: 2px; }
+.witch-archive .mz-ml { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; max-width: 760px; margin: 4px auto 0; font-size: 11px; text-align: center; opacity: .75; }
+.witch-archive .mz-rec { margin-top: 26px; }
+.witch-archive .mz-pols { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+.witch-archive .mz-pol { width: 150px; text-align: center; }
+/* beats the archive's "links have no background" rule */
+.witch-archive .mz-pol a.mz-ph.internal-link:not(.sp):not(.star), .witch-archive a.mz-ph { display: block; background: #f6f0fb !important; padding: 7px 7px 10px !important; border: 0 !important; border-radius: 3px; box-shadow: 0 10px 20px -12px rgba(0, 0, 0, .6); transform: rotate(-2deg); text-decoration: none; transition: transform .2s; }
+.witch-archive .mz-pol:nth-child(2) a.mz-ph { transform: rotate(1.6deg); }
+.witch-archive a.mz-ph:hover { transform: rotate(0) translateY(-3px); }
+.witch-archive a.mz-ph > img, .witch-archive a.mz-ph > i { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 2px; background: linear-gradient(160deg, #4a2f8a, #8a2f6a); }
+.witch-archive a.mz-ph em { display: block; font-family: Caveat, cursive; font-style: normal; font-size: 16px; color: #5a2a6a !important; opacity: 1 !important; margin-top: 4px; line-height: 1.05; }
+.witch-archive .mz-pol .l { margin: 6px 0; }
+.ya-y .ya-mz { display: block; width: max-content; margin: 8px auto 0; font-size: 11px; padding: 2px 9px; border-radius: 999px; border: 1px solid color-mix(in srgb, rgb(var(--lav)) 60%, transparent); color: rgb(var(--lav)); position: relative; z-index: 2; }
+body.vault-enchanted .ya-y .ya-mz { color: color-mix(in srgb, var(--acc) 75%, #000); border-color: color-mix(in srgb, var(--acc) 40%, transparent); }
+body.vault-enchanted .witch-archive .mz-m { background: #9b7fe0; }
+body.vault-enchanted .witch-archive .mz-both { background: repeating-linear-gradient(135deg, var(--acc) 0 6px, #9b7fe0 6px 12px); }
+body.vault-enchanted .witch-archive .mz-n { background: color-mix(in srgb, var(--acc) 7%, #fff); }
+
+/* ---------- light-theme sweep ---------- */
+/* "Delete everything" was pale pink on pink: solid accent with white text */
+body.vault-enchanted .v-btn.danger { color: #fff; background: color-mix(in srgb, var(--acc) 80%, #3a0a20); border-color: transparent; }
+body.vault-enchanted .v-btn.danger:hover { background: color-mix(in srgb, var(--acc) 70%, #3a0a20); }
+/* the little counts in filter pills were too faint */
+body.vault-enchanted .view-content summary > small, body.vault-enchanted .view-content i > small { color: color-mix(in srgb, var(--vault-ptext, #4a1030) 62%, white) !important; opacity: 1; }
+/* sea glass: its teal is too bright to put white text on, or to use as text on white */
+body.vault-enchanted.vault-pal-seaglass { --sg-deep: #1d7a71; }
+body.vault-enchanted.vault-enchanted.vault-pal-seaglass :is(a.bc-pill.internal-link[href^="#/series/"], .bc-series-num) { background-color: var(--sg-deep) !important; color: #fff !important; }
+body.vault-enchanted.vault-pal-seaglass .v-ri.is-here { background: var(--sg-deep); }
+body.vault-enchanted.vault-pal-seaglass :is(a.tag, .gt-popc > .gt-pen) { color: var(--sg-deep) !important; --qtc: var(--sg-deep) !important; }
+body.vault-enchanted.vault-pal-seaglass .hh.top .hh-seal { background: var(--sg-deep); }
+body.vault-enchanted.vault-pal-seaglass .hh-sc em { color: var(--sg-deep); }
+
+/* phones and tablets: tap something to see its tooltip (see taptips.js); the hover versions are switched off there */
+.v-taptip { position: fixed; z-index: 9999; max-width: min(320px, calc(100vw - 16px)); padding: 9px 14px; border-radius: 10px; pointer-events: auto;
+  white-space: pre-line; text-align: center; font: 14px/1.6 var(--f-serif, Georgia, serif); color: var(--ink-hi, #f3eefc);
+  background: linear-gradient(165deg, color-mix(in srgb, var(--acc) 22%, #1d1240), #160d33); border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent);
+  box-shadow: 0 14px 28px -12px rgba(0, 0, 0, .8); animation: v-taptip-in .15s ease-out; }
+.v-taptip b { font-weight: 400; color: var(--acc-hi, #f2b8d4); }
+body.vault-enchanted .v-taptip { color: var(--vault-ptext, #4a1030); background: #fff; border-color: color-mix(in srgb, var(--acc) 40%, transparent); box-shadow: 0 14px 28px -14px color-mix(in srgb, var(--acc) 55%, transparent); }
+body.vault-enchanted .v-taptip b { color: color-mix(in srgb, var(--acc) 80%, #000); }
+@keyframes v-taptip-in { from { opacity: 0; transform: translateY(4px); } }
+@media (hover: none) {
+  [data-tip]:hover::after, [data-tip]:hover::before { opacity: 0 !important; visibility: hidden !important; }
+  .wd-tipbox { opacity: 0 !important; visibility: hidden !important; }
+}
+
+/* moon calendar month labels: full names where there's room, single letters on narrow screens so they don't pile up */
+.wd-months span > :is(em, b), .witch-archive .mo span > b { font: inherit; font-style: inherit; font-weight: inherit; color: inherit; }
+.wd-months span > i, .witch-archive .mo span > i { display: none; font-style: normal; }
+@media (max-width: 700px) {
+  .wd-months span > :is(em, b), .witch-archive .mo span > b { display: none; }
+  .wd-months span > i, .witch-archive .mo span > i { display: inline; }
+}

@@ -195,7 +195,7 @@ function moon(yr, tdy) {
   const { lead, months, cells } = heatCells(yr, tdy);
   const R2 = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
   const legend = html`<i class="wd-h wd-h0 wd-tip" data-tip="Nothing read"></i><i class="wd-h wd-h1 wd-tip" data-tip="Under 1h"></i><i class="wd-h wd-h2 wd-tip" data-tip="1h to 2h"></i><i class="wd-h wd-h3 wd-tip" data-tip="2h to 3h"></i><i class="wd-h wd-h4 wd-tip" data-tip="3h to 4h"></i><i class="wd-h wd-h5 wd-tip" data-tip="4h or more"></i>`;
-  return B.table([''], [[html`<div class="wd-card wd-reading"><div class="wd-ct">The moon calendar</div><div class="wd-sub">${yr}</div><div class="wd-months">${months.map((m) => html`<span data-s="left:${m.left}%">${R2[m.i]} ${m.n}</span>`)}</div><div class="wd-heat">${Array.from({ length: lead }, () => html`<i class="wd-h wd-hb"></i>`)}${cells.map((c) => html`<i class="wd-h wd-h${c.lvl}${c.fut ? ' wd-hf' : ''} wd-tip" data-tip="${c.tip}"></i>`)}</div><div class="wd-legend">less ${legend} more</div></div>`]]);
+  return B.table([''], [[html`<div class="wd-card wd-reading"><div class="wd-ct">The moon calendar</div><div class="wd-sub">${yr}</div><div class="wd-months">${months.map((m) => html`<span data-s="left:${m.left}%"><em>${R2[m.i]} </em><b>${m.n}</b><i>${m.n.slice(0, 1)}</i></span>`)}</div><div class="wd-heat">${Array.from({ length: lead }, () => html`<i class="wd-h wd-hb"></i>`)}${cells.map((c) => html`<i class="wd-h wd-h${c.lvl}${c.fut ? ' wd-hf' : ''} wd-tip" data-tip="${c.tip}"></i>`)}</div><div class="wd-legend">less ${legend} more</div></div>`]]);
 }
 
 // ---------------------------------------------------------------- 6. the open grimoires
