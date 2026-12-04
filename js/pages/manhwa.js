@@ -23,8 +23,12 @@ export function M(m) {
   const today = new Date();
   const dleft = wd ? (wd - (wdIdx(today) + 1) + 7) % 7 : 0;
   const d28 = iso(new Date(today.getTime() - 28 * dayMs));
-  const pace = sum(LG.filter((l) => l.date >= d28).map((l) => l.chapters)) / 4;
-  return { m, id: m.id, name: m.title || 'Untitled', R, nR, readStart, LG, cur, L: Lt, shelf, ps, wd, dleft, pace, last: LG.length ? LG[LG.length - 1].date : '' };
+  // chapters a week, averaged over the time you've actually been logging (at least a week, at most four)
+  const recent = LG.filter((l) => l.date >= d28);
+  const since = recent.length ? Math.max(7, Math.round((today - parse(recent[0].date)) / dayMs) + 1) : 28;
+  const pace = recent.length ? (sum(recent.map((l) => l.chapters)) / Math.min(28, since)) * 7 : 0;
+  const sessions = recent.length;
+  return { m, id: m.id, name: m.title || 'Untitled', R, nR, readStart, LG, cur, L: Lt, shelf, ps, wd, dleft, pace, sessions, last: LG.length ? LG[LG.length - 1].date : '' };
 }
 const all = () => lib().manhwa.map(M);
 const cov = (x) => (hasPic(x.m.cover) ? img(x.m.cover) : '');
@@ -125,12 +129,14 @@ export function manhwaPage(id) {
   const net = x.pace - (x.ps === 'ongoing' ? 1 : 0);
   const etaD = net > 0 ? Math.ceil((behind / Math.max(net, 0.1)) * 7) : 0;
   const etaDate = () => { const d = new Date(Date.now() + etaD * dayMs); return `${fmt.ord(d.getDate())} ${MONTHS[d.getMonth()]}`; };
-  const etaTxt = m.shelf === 'finished' ? `you finished this one · all ${x.cur} chapters read` : m.shelf === 'dropped' ? `dropped at chapter ${x.cur}` : behind === 0 ? (x.ps === 'completed' ? `all ${latestE} chapters read` : "you're all caught up") : net > 0 ? `${behind} chapters to catch up · at your usual ~${Math.round(x.pace)} a week you'll be caught up around ${etaDate()}` : `${behind} chapters to catch up · log a few more a week to start closing the gap`;
-  const nextTxt = x.ps === 'completed' ? 'none, the series is complete' : x.ps === 'hiatus' || x.ps === 'season break' || m.shelf === 'hiatus' ? 'on a break' : x.wd === 0 ? (m.shelf === 'finished' || m.shelf === 'dropped' ? 'nothing to wait for' : 'add an update day') : html`${m.updateDay} · <b>${x.dleft === 0 ? 'today!' : x.dleft === 1 ? 'tomorrow' : `${x.dleft} days`}</b>`;
-  const rds = Array.from({ length: x.nR }, (_, k) => x.nR - 1 - k).map((i) => { const r = x.R[i]; const end = r.end || todayISO(); const ch = sum(x.LG.filter((l) => l.date >= r.start && l.date <= end).map((l) => l.chapters)); return html`<div class="mh-rd"><span class="mh-ord">${ord(i)} read</span><span>${fmt.dMMMy(r.start)} – ${r.end ? fmt.dMMMy(r.end) : 'now'} <small>· ${Math.floor((parse(end) - parse(r.start)) / dayMs)} days</small></span>${r.end ? html`<small>${ch} ch</small>` : html`<span class="mh-nowtag">reading now</span>`}</div>`; });
+  const etaTxt = m.shelf === 'finished' ? `you finished this one · all ${x.cur} chapters read` : m.shelf === 'dropped' ? `dropped at chapter ${x.cur}` : behind === 0 ? (x.ps === 'completed' ? `all ${latestE} chapters read` : "you're all caught up") : x.sessions < 2 ? `${behind} chapters to catch up · log another session or two and a catch-up date will appear` : net > 0 ? `${behind} chapters to catch up · at your usual ~${Math.round(x.pace)} a week you'll be caught up around ${etaDate()}` : `${behind} chapters to catch up · log a few more a week to start closing the gap`;
+  const nextTxt = x.ps === 'completed' ? (behind > 0 ? `none to wait for · all ${latestE} are out` : 'none, the series is complete') : x.ps === 'hiatus' || x.ps === 'season break' || m.shelf === 'hiatus' ? 'on a break' : x.wd === 0 ? (m.shelf === 'finished' || m.shelf === 'dropped' ? 'nothing to wait for' : 'add an update day') : html`${m.updateDay} · <b>${x.dleft === 0 ? 'today!' : x.dleft === 1 ? 'tomorrow' : `${x.dleft} days`}</b>`;
+  const rds = Array.from({ length: x.nR }, (_, k) => x.nR - 1 - k).map((i) => { const r = x.R[i]; const end = r.end || todayISO(); const ch = sum(x.LG.filter((l) => l.date >= r.start && l.date <= end).map((l) => l.chapters)); return html`<div class="mh-rd"><span class="mh-ord">${ord(i)} read</span><span>${fmt.dMMMy(r.start)} – ${r.end ? fmt.dMMMy(r.end) : 'now'} <small>· ${((n) => `${n} ${n === 1 ? 'day' : 'days'}`)(Math.floor((parse(end) - parse(r.start)) / dayMs))}</small></span>${r.end ? html`<small>${ch} ch</small>` : html`<span class="mh-nowtag">reading now</span>`}</div>`; });
   const row = html`<div class="mh-row"><div class="mh-page"><div class="mh-h2">where I'm at</div>${m.shelf === 'tbr' && x.cur === 0 ? html`<div class="mh-big">not started</div><div class="mh-lab">log your first chapters to begin</div>` : html`<div class="mh-now"><span class="mh-big">ch ${x.cur}</span><span class="mh-of">of ${latestE} out so far${x.nR > 1 ? ` · ${ord(x.nR - 1)} read` : ''}</span></div><div class="mh-bar"><i data-s="width:${latestE > 0 ? Math.min(100, Math.round((x.cur / Math.max(latestE, 1)) * 100)) : 0}%"></i></div><div class="mh-lab">${etaTxt}</div>`}<div class="mh-next"><div><div class="mh-lab">next chapter</div><div class="mh-hw">${nextTxt}</div></div><span class="mh-moon"></span></div></div><div class="mh-page"><div class="mh-h2">read-throughs</div>${x.nR === 0 ? html`<div class="mh-lab">add your dates with ✎ Edit</div>` : html`${rds}<div class="mh-lab mh-rdsum">read ${x.nR} ${x.nR === 1 ? 'time' : 'times'}</div>`}</div></div>`;
   const LG = x.LG; const mx = Math.max(1, ...LG.map((l) => l.chapters));
-  let run = 0; const cum = LG.map((l) => { const a = run + 1; run += l.chapters; return [a, run]; });
+  // chapter ranges restart for each read-through, from the chapter you were already on when it began
+  let run = 0, inRead = -1;
+  const cum = LG.map((l) => { const ri = x.R.findIndex((r) => r.start && l.date >= r.start && l.date <= (r.end || '9999')); if (ri !== inRead) { inRead = ri; run = ri >= 0 ? Number(x.R[ri].before) || 0 : run; } const a = run + 1; run += l.chapters; return [a, run]; });
   const logview = html`<div class="mh-logview"><div class="mh-spark">${LG.slice(-12).map((l) => html`<i data-s="--h:${Math.round((l.chapters / mx) * 100)}%" data-tip="${fmt.dMMM(l.date)}\n${l.chapters} ${l.chapters === 1 ? 'chapter' : 'chapters'}"></i>`)}</div>${LG.map((l, i) => [l, i]).reverse().map(([l, i]) => html`<div class="mh-lrow"><span class="mh-ld">${fmt.dMMM(l.date)}</span><span class="mh-lt">read <b>${l.chapters} chapters</b> · ch ${cum[i][0]} → ${cum[i][1]}</span></div>`)}${LG.length ? none : html`<div class="mh-lab">nothing logged yet</div>`}<div class="mh-lab mh-addhint">to add a session, use ☾ Log chapters at the top</div></div>`;
   const arcs = (m.arcs || []);
   const MOOD = { loved: 'loved it', cried: 'cried', obsessed: 'obsessed', slow: 'slow', meh: 'meh' };
