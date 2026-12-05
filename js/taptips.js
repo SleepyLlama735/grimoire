@@ -88,3 +88,9 @@ addEventListener('scroll', () => {
     if (!gone) { const pop = document.getElementById('qd-fab-pop'); if (pop) pop.hidden = true; }
   });
 }, true);
+
+// genre / trope pages: the strip that hides cards behind the sticky header only shows once the header is actually stuck
+let gtRaf = 0;
+const gtCheck = () => { gtRaf = 0; document.querySelectorAll('.gt-head').forEach((h) => { const sc = h.closest('.markdown-preview-view'); const y = (sc ? sc.scrollTop : 0) || document.scrollingElement.scrollTop; h.classList.toggle('gt-stuck', y > 4 && h.getBoundingClientRect().top < 40); }); };
+addEventListener('scroll', () => { if (!gtRaf) gtRaf = requestAnimationFrame(gtCheck); }, true);
+addEventListener('hashchange', () => setTimeout(gtCheck, 300));
