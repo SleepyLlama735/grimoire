@@ -1326,3 +1326,250 @@ html body.vault-enchanted .bs-card .bs-back .bs-when { line-height: 1.3 !importa
 .bp-popc { --bs-star:  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-2 0 28 24'><path d='M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01z'/></svg>"); --bs-flame: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-2 0 28 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 12c2 -2.96 0 -7 -1 -8c0 3.038 -1.773 4.741 -3 6c-1.226 1.26 -2 3.24 -2 5a6 6 0 1 0 12 0c0 -1.532 -1.056 -3.94 -2 -5c-1.786 3 -2.791 3 -4 2z'/></svg>"); }
 .bp-popc :is(.bs-stars, .bs-flames) { --bs-rose: var(--vp-186); --bs-dim: var(--vp-3); }
 body.vault-enchanted.vault-enchanted .bp-popc :is(.bs-stars, .bs-flames) { --bs-rose: var(--pal-a3204a, #a3204a); --bs-dim: var(--pal-efd6e0, #efd6e0); }
+
+/* Love Notes / Night Sky: nothing pinned at the top any more; three corner buttons appear once the moods scroll away */
+.qd-sky .callout[data-callout="qd-dash"] > .callout-content > :not(.qd-fab) { position: static !important; top: auto !important; }
+.qd-sky .callout[data-callout="qd-dash"] .qd-in::before { display: none !important; }
+.qd-fab { --fb-solid: color-mix(in srgb, var(--acc) 80%, #12061f); --fb-paper: color-mix(in srgb, var(--vp-9, #1c1150) 92%, #fff); --fb-ink: var(--acc-hi, #f2b8d4); --fb-line: color-mix(in srgb, var(--acc) 45%, transparent);
+  position: fixed; right: 24px; bottom: 24px; z-index: 70; display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+  opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s, transform .25s; }
+body.vault-enchanted .qd-fab { --fb-solid: color-mix(in srgb, var(--acc) 85%, #1a0612); --fb-paper: #fff; --fb-ink: color-mix(in srgb, var(--acc) 85%, #1a0612); --fb-line: color-mix(in srgb, var(--acc) 28%, transparent); }
+.qd-fab.show { opacity: 1; transform: none; pointer-events: auto; }
+.qd-fab-b { width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; font: 20px/1 inherit;
+  background: var(--fb-solid); color: #fff; box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--acc) 70%, transparent); transition: transform .15s; }
+.qd-fab-b.l { background: var(--fb-paper); color: var(--fb-ink); box-shadow: 0 0 0 1px var(--fb-line), 0 10px 22px -10px rgba(40, 10, 50, .5); }
+.qd-fab-b:hover, .qd-fab-b:focus-visible { transform: translateY(-2px); outline: none; }
+.qd-fab-b[aria-expanded="true"] { background: var(--fb-solid); color: #fff; }
+.qd-fab-pop { position: absolute; right: calc(100% + 14px); bottom: 0; width: min(420px, calc(100vw - 180px)); max-height: min(70vh, 440px); overflow: auto; padding: 14px; border-radius: 18px;
+  background: var(--fb-paper); color: var(--fb-ink); box-shadow: 0 0 0 1px var(--fb-line), 0 18px 34px -16px rgba(40, 10, 50, .55); }
+.qd-fab-pop[hidden] { display: none; }
+.qd-fab-h { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; opacity: .75; text-align: center; margin-bottom: 10px; }
+.qd-fab-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.qd-fab-c { font: 13px/1 inherit; font-family: inherit; padding: 6px 12px; border-radius: 999px; cursor: pointer; border: 0; background: transparent; color: var(--fb-ink); box-shadow: inset 0 0 0 1px var(--fb-line); }
+.qd-fab-c:hover, .qd-fab-c:focus-visible { background: color-mix(in srgb, var(--acc) 14%, transparent); outline: none; }
+.qd-fab-c.on { background: var(--fb-solid); color: #fff; box-shadow: none; }
+@media (max-width: 560px) { .qd-fab { right: 14px; bottom: 14px; gap: 8px; } .qd-fab-b { width: 44px; height: 44px; font-size: 18px; }
+  .qd-fab-pop { position: fixed; left: 56px; right: 12px; bottom: 170px; width: auto; max-height: 55vh; } }
+
+/* your own **bold** and *italic* in summaries, reviews and notes: always show, even in fonts with no italic or bold of their own */
+.md-i { font-style: italic !important; font-synthesis: style weight !important; }
+.md-b { font-weight: 700 !important; font-synthesis: weight style !important; }
+/* the pop-up keeps your line breaks inside a paragraph */
+.bp-sum .bp-p { white-space: pre-line; }
+
+/* light palettes: any colour rose uses for text that came out too pale in another palette is deepened (same hue) so it reads */
+body.vault-enchanted.vault-enchanted.vault-pal-lavender.vault-pal-lavender {
+  --pal-126-35-222: 216, 32, 109;
+  --pal-126-55-221: 215, 36, 111;
+  --pal-133-72-199: 197, 64, 119;
+  --pal-134-40-220: 215, 35, 110;
+  --pal-73-26-249: 224, 6, 97;
+  --pal-742bde: #d8226e;
+  --pal-784cc3: #c04579;
+  --pal-7914ec: #dd1267;
+  --pal-7b35d7: #d42a71;
+  --pal-7e36d7: #d42a71;
+  --pal-7e37dd: #d7246f;
+  --pal-812ee3: #da1d6c;
+  --pal-8333dc: #d6256e;
+  --pal-8628dc: #d7236e;
+  --pal-8631db: #d6256f;
+  --pal-873fd1: #ce3475;
+  --pal-9a5cb5: #b3567d;
+  --pal-b126e6: #db196a;
+  --pal-b72ade: #d8226e;
+  --pal-b82bde: #d9226f;
+}
+body.vault-enchanted.vault-enchanted.vault-pal-seaglass.vault-pal-seaglass {
+  --pal-169-65-112: 59, 124, 117;
+  --pal-171-65-111: 59, 124, 118;
+  --pal-172-83-131: 70, 123, 118;
+  --pal-179-38-79: 40, 126, 118;
+  --pal-180-106-138: 80, 138, 133;
+  --pal-189-64-125: 55, 125, 118;
+  --pal-190-52-122: 47, 126, 119;
+  --pal-199-60-110: 49, 125, 118;
+  --pal-201-122-154: 79, 158, 151;
+  --pal-214-40-121: 37, 128, 119;
+  --pal-214-96-132: 54, 149, 140;
+  --pal-222-43-120: 35, 133, 124;
+  --pal-231-35-135: 30, 137, 127;
+  --pal-249-26-122: 20, 145, 133;
+  --pal-88456a: #487b76;
+  --pal-8a3c62: #417c77;
+  --pal-8a3d62: #427b76;
+  --pal-8a4f6c: #4f7a75;
+  --pal-8b5389: #517976;
+  --pal-8c4962: #4a7a76;
+  --pal-8d538b: #507976;
+  --pal-8e5f75: #587876;
+  --pal-924063: #417c76;
+  --pal-924c78: #497b75;
+  --pal-984877: #457b76;
+  --pal-9a2a55: #2f7e77;
+  --pal-9a4a6c: #457b76;
+  --pal-9a6a80: #5d7e7b;
+  --pal-9c533c: #3c7c77;
+  --pal-9e2350: #297e76;
+  --pal-9f406a: #3d7c76;
+  --pal-a3204a: #267e75;
+  --pal-a75e90: #4e7f7a;
+  --pal-a77a92: #678e8b;
+  --pal-a83d6a: #397d77;
+  --pal-a94170: #3b7c75;
+  --pal-ab416f: #3b7c76;
+  --pal-af5a7a: #487e7a;
+  --pal-b26db2: #578f8a;
+  --pal-b3264f: #287e76;
+  --pal-b46a8a: #508a85;
+  --pal-b65583: #43807b;
+  --pal-b8487c: #3b7c76;
+  --pal-b8538a: #40817a;
+  --pal-c2416b: #347d76;
+  --pal-c4567e: #3c8780;
+  --pal-c65a92: #3e8b84;
+  --pal-c7378f: #2f7e76;
+  --pal-c73c6e: #317d76;
+  --pal-c9577f: #398a82;
+  --pal-c97a9a: #4f9e97;
+  --pal-cc5f86: #3c9088;
+  --pal-cd4086: #30837b;
+  --pal-d27a98: #47a39a;
+  --pal-d62879: #258077;
+  --pal-dd3385: #25877d;
+  --pal-de2a70: #23847b;
+  --pal-df174b: #1b7f75;
+  --pal-e22c84: #21887e;
+  --pal-e72387: #1e897f;
+  --pal-e72c8c: #1f8c82;
+  --pal-f91884: #149287;
+}
+body.vault-enchanted.vault-enchanted.vault-pal-peony.vault-pal-peony {
+  --pal-172-83-131: 162, 95, 104;
+  --pal-180-106-138: 169, 113, 121;
+  --pal-199-60-110: 183, 81, 95;
+  --pal-201-122-154: 190, 129, 137;
+  --pal-214-96-132: 198, 109, 121;
+  --pal-3d6690: #507d4a;
+  --pal-4a5f9e: #547c4d;
+  --pal-9a6a80: #936e73;
+  --pal-a75e90: #9e676f;
+  --pal-a77a92: #a17e83;
+  --pal-af5a7a: #a3636c;
+  --pal-b26db2: #ab777f;
+  --pal-b46a8a: #a97179;
+  --pal-b65583: #a9616b;
+  --pal-b8487c: #ac5965;
+  --pal-b8538a: #ac606b;
+  --pal-c2416b: #b35461;
+  --pal-c4567e: #b6626d;
+  --pal-c65a92: #b96772;
+  --pal-c73c6e: #b7515f;
+  --pal-c9577f: #ba6470;
+  --pal-c97a9a: #be8189;
+  --pal-cc5f86: #be6a76;
+  --pal-cd4086: #bd5563;
+  --pal-d27a98: #c5828b;
+}
+body.vault-enchanted.vault-enchanted.vault-pal-hydrangea.vault-pal-hydrangea {
+  --pal-126-55-221: 208, 45, 127;
+  --pal-133-72-199: 190, 69, 130;
+  --pal-73-26-249: 219, 17, 119;
+  --pal-742bde: #d12b7f;
+  --pal-784cc3: #ba4982;
+  --pal-7914ec: #d71d7a;
+  --pal-7b35d7: #cc3380;
+  --pal-7e36d7: #cc3480;
+  --pal-7e37dd: #d02d7f;
+  --pal-812ee3: #d3277e;
+  --pal-8333dc: #cf2e7f;
+  --pal-8631db: #cf2f7f;
+  --pal-873fd1: #c73b81;
+  --pal-9a5cb5: #ae5984;
+  --pal-a75e90: #6376a2;
+  --pal-af5a7a: #5e74a8;
+  --pal-b126e6: #d5247c;
+  --pal-b65583: #5b75af;
+  --pal-b72ade: #d22b7f;
+  --pal-b82bde: #d22c80;
+  --pal-b8538a: #5b74b0;
+}
+body.vault-enchanted.vault-enchanted.vault-pal-mauve.vault-pal-mauve {
+  --pal-172-83-131: 142, 102, 124;
+  --pal-180-106-138: 154, 118, 138;
+  --pal-199-60-110: 158, 94, 129;
+  --pal-201-122-154: 173, 135, 156;
+  --pal-214-96-132: 176, 117, 149;
+  --pal-784cc3: #8066a3;
+  --pal-9a5cb5: #806c9b;
+  --pal-9a6a80: #87727e;
+  --pal-a75e90: #8e6d7f;
+  --pal-af5a7a: #91697f;
+  --pal-b46a8a: #9a768a;
+  --pal-b65583: #956981;
+  --pal-b8487c: #94637e;
+  --pal-b8538a: #986882;
+  --pal-c2416b: #9b607f;
+  --pal-c4567e: #a16b88;
+  --pal-c65a92: #a3708c;
+  --pal-c73c6e: #9e5e81;
+  --pal-c9577f: #a46d8b;
+  --pal-c97a9a: #ad879c;
+  --pal-cc5f86: #a8738f;
+  --pal-d27a98: #b4889f;
+}
+body.vault-enchanted.vault-enchanted.vault-pal-cherry.vault-pal-cherry {
+  --pal-172-83-131: 189, 70, 130;
+  --pal-180-106-138: 194, 95, 145;
+  --pal-189-64-125: 210, 42, 126;
+  --pal-190-52-122: 216, 28, 122;
+  --pal-199-60-110: 215, 31, 123;
+  --pal-214-40-121: 223, 9, 116;
+  --pal-214-96-132: 234, 71, 153;
+  --pal-222-43-120: 232, 2, 117;
+  --pal-231-35-135: 240, 0, 121;
+  --pal-249-26-122: 252, 0, 126;
+  --pal-9a6a80: #a46485;
+  --pal-a75e90: #b65586;
+  --pal-af5a7a: #be4c85;
+  --pal-b46a8a: #c25f91;
+  --pal-b65583: #c74486;
+  --pal-b8487c: #cb3580;
+  --pal-b8538a: #ca4286;
+  --pal-c2416b: #d4267d;
+  --pal-c4567e: #d73f8b;
+  --pal-c65a92: #d94790;
+  --pal-c7378f: #d71d7a;
+  --pal-c73c6e: #d71f7b;
+  --pal-c9577f: #dc3f8e;
+  --pal-cc5f86: #de4b95;
+  --pal-cd4086: #e11b7e;
+  --pal-d62879: #df0974;
+  --pal-dd3385: #ec0478;
+  --pal-de2a70: #e70174;
+  --pal-df174b: #df0070;
+  --pal-e22c84: #ee0077;
+  --pal-e72387: #f00079;
+  --pal-e72c8c: #f4007a;
+}
+/* light palettes: the title ribbons behind white text are a deeper shade, so titles read */
+body.vault-enchanted.vault-enchanted { --en-pic-38: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 4 Q50 -1 100 4 L100 26 Q50 21 0 26 Z' fill='%23c24b74'/%3E%3C/svg%3E"); }
+body.vault-enchanted.vault-enchanted.vault-pal-lavender.vault-pal-lavender { --en-pic-38: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 4 Q50 -1 100 4 L100 26 Q50 21 0 26 Z' fill='%23905fbd'/%3E%3C/svg%3E"); }
+body.vault-enchanted.vault-enchanted.vault-pal-seaglass.vault-pal-seaglass { --en-pic-38: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 4 Q50 -1 100 4 L100 26 Q50 21 0 26 Z' fill='%23388079'/%3E%3C/svg%3E"); }
+body.vault-enchanted.vault-enchanted.vault-pal-peony.vault-pal-peony { --en-pic-38: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 4 Q50 -1 100 4 L100 26 Q50 21 0 26 Z' fill='%23b35a64'/%3E%3C/svg%3E"); }
+body.vault-enchanted.vault-enchanted.vault-pal-hydrangea.vault-pal-hydrangea { --en-pic-38: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 4 Q50 -1 100 4 L100 26 Q50 21 0 26 Z' fill='%235673b9'/%3E%3C/svg%3E"); }
+body.vault-enchanted.vault-enchanted.vault-pal-mauve.vault-pal-mauve { --en-pic-38: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 4 Q50 -1 100 4 L100 26 Q50 21 0 26 Z' fill='%239d6381'/%3E%3C/svg%3E"); }
+body.vault-enchanted.vault-enchanted.vault-pal-cherry.vault-pal-cherry { --en-pic-38: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 4 Q50 -1 100 4 L100 26 Q50 21 0 26 Z' fill='%23d52f82'/%3E%3C/svg%3E"); }
+
+/* light theme check: things that sat too faint or dark-on-dark */
+body.vault-enchanted .v-btn:not(.ghost):not(.danger) { color: #fff; }
+body.vault-enchanted .v-btn.danger { background: color-mix(in srgb, var(--acc) 58%, #2a0816); }
+body.vault-enchanted .v-btn.danger:hover { background: color-mix(in srgb, var(--acc) 50%, #2a0816); }
+body.vault-enchanted .cr-big { text-shadow: 0 1px 3px rgba(50, 10, 35, .55); }
+body.vault-enchanted .manhwa .callout[data-callout="mh-arcs"] .loved { background: color-mix(in srgb, var(--acc) 82%, #1a0610); color: #fff; }
+body.vault-enchanted .witch-archive :is(b.p, .dl.p) { color: #1f7656; }
+body.vault-enchanted .bp-sum.bp-empty { color: color-mix(in srgb, var(--pal-9a6a80, #9a6a80) 78%, #000); }
+body.vault-enchanted .kf.kf-closed .kf-h:not(:hover):not(:focus-visible) { color: color-mix(in srgb, var(--acc) 70%, #1a0610); }
+body.vault-enchanted.vault-enchanted :is(.qd-page, .qd-sky, .markdown-preview-view, .q-card, li) a.tag.tag:not(:hover) { color: color-mix(in srgb, var(--qtc, #9a3f65) 60%, #1a0610) !important; }
+body.vault-enchanted .hh-seal { color: color-mix(in srgb, var(--vault-ptext, #5c1132) 90%, #000); }
+body.vault-enchanted .v-settings :is(.v-p.small, .v-lb) { color: color-mix(in srgb, currentColor 82%, #000); }

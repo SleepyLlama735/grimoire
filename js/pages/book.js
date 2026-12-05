@@ -2,11 +2,11 @@
 import { html, join, none, img, hasPic } from '../html.js?v=202612011845';
 import { note, B, L } from '../note.js?v=202612011845';
 import { lib, book as getBook } from '../store.js?v=202612011845';
-import { R, fmt, MONTHS, parse } from '../rows.js?v=202612011845';
+import { R, fmt, MONTHS, parse, splitParas } from '../rows.js?v=202612011845';
 import { md, pl } from '../parts.js?v=202612011845';
 
 const rCls = (n) => String(Math.round((Number(n) || 0) * 2) / 2).replace('.', '');
-const brs = (s) => join(String(s || '').split(/\n\s*\n|\/\//).map((p) => p.trim()).filter(Boolean).map((p) => md(p)), html`<br>\n`);
+const brs = (s) => join(splitParas(s).map((p) => md(p)), html`<br>\n`);
 const minsText = (m) => { m = Math.round(m || 0); const h = Math.floor(m / 60), r = m % 60; return [h ? `${h} hour${h === 1 ? '' : 's'}` : '', r || !h ? `${r} minute${r === 1 ? '' : 's'}` : ''].filter(Boolean).join(' '); };
 const dvDate = (s) => fmt.long(s);
 // where you're up to in the audio: the book's place turned into time, or the last time you logged

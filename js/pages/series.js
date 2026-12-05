@@ -2,12 +2,12 @@
 import { html, join, none, img, hasPic } from '../html.js?v=202612011845';
 import { note, B, L, enc } from '../note.js?v=202612011845';
 import { lib } from '../store.js?v=202612011845';
-import { R, books, uniq, by, lc, r1, avg, roman, seriesInfo } from '../rows.js?v=202612011845';
+import { R, books, uniq, by, lc, r1, avg, roman, seriesInfo, splitParas } from '../rows.js?v=202612011845';
 import { stars, flames, aLink, md, pl, plain, auLinks } from '../parts.js?v=202612011845';
 import { search } from '../uistate.js?v=202612011845';
 import { searchCallout } from './shelf.js?v=202612011845';
 
-const brs = (s) => join(String(s || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => md(p)), html`<br><br>`);
+const brs = (s) => join(splitParas(s, false).map((p) => md(p)), html`<br><br>`);
 const cnt = (sn) => { const m = /^\s*(\d+)\s*[-–]\s*(\d+)\s*$/.exec(sn || ''); return m ? Number(m[2]) - Number(m[1]) + 1 : 1; };
 const no = (x) => (Number.parseFloat(x.sn) || 99);
 export const seriesBooks = (name) => books().map(R).filter((x) => x.se === name && x.st !== 'trash').sort((a, b) => no(a) - no(b) || a.name.localeCompare(b.name));

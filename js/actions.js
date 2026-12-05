@@ -99,6 +99,25 @@ export function act(key) {
       }
       break;
     }
+    case 'qd-fab': {   // Love Notes corner buttons
+      const pop = document.getElementById('qd-fab-pop'), mb = document.querySelector('[data-act="qd-fab:moods"]');
+      const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      const shut = () => { if (pop) pop.hidden = true; if (mb) mb.setAttribute('aria-expanded', 'false'); };
+      if (a[0] === 'moods' && pop) {
+        const open = pop.hidden;
+        pop.hidden = !open; mb?.setAttribute('aria-expanded', String(open));
+        if (open) { const cur = document.querySelector('.qd-pills details.qd-pick[open]'); const t = cur ? ([...cur.classList].find((c) => c.startsWith('t-')) || 't-all').slice(2) : 'all'; pop.querySelectorAll('.qd-fab-c').forEach((b) => b.classList.toggle('on', b.dataset.act === `qd-fab:pick:${t}`)); }
+      } else if (a[0] === 'pick') {
+        const d = document.querySelector(`.qd-pills details.qd-pick.t-${a[1]}`);
+        if (d && !d.open) d.querySelector('summary')?.click();
+        shut(); document.querySelector('.qd-pills')?.scrollIntoView({ behavior: smooth, block: 'start' });
+      } else if (a[0] === 'search') {
+        shut(); const i = document.querySelector('input[data-search="quotes"]');
+        document.querySelector('.qd-in')?.scrollIntoView({ behavior: smooth, block: 'start' });
+        if (i) setTimeout(() => i.focus({ preventScroll: true }), smooth === 'smooth' ? 450 : 0);
+      } else if (a[0] === 'top') { shut(); document.querySelector('.qd-in')?.scrollIntoView({ behavior: smooth, block: 'start' }); }
+      break;
+    }
     case 'wa-jump': { const t = document.getElementById(`wa-g-${a[0]}`); if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); break; }
     case 'log-chapters': a[0] ? chapterForm(lib().manhwa.find((x) => x.id === a[0])) : pickManhwa(chapterForm); break;
     case 'add-arc': arcForm(lib().manhwa.find((x) => x.id === a[0])); break;

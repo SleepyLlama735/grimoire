@@ -74,3 +74,17 @@ addEventListener('scroll', (e) => {
     if (lit && bar.scrollWidth > bar.clientWidth) { const want = lit.offsetLeft - (bar.clientWidth - lit.offsetWidth) / 2; if (Math.abs(bar.scrollLeft - want) > 4) bar.scrollLeft = want; }
   });
 }, true);
+
+// Love Notes: the corner buttons show once the mood pills have scrolled out of sight
+let qdRaf = 0;
+addEventListener('scroll', () => {
+  if (qdRaf) return;
+  qdRaf = requestAnimationFrame(() => {
+    qdRaf = 0;
+    const fab = document.querySelector('.qd-fab'); if (!fab) return;
+    const pills = document.querySelector('.qd-pills');
+    const gone = pills ? pills.getBoundingClientRect().bottom < 0 : false;
+    fab.classList.toggle('show', gone);
+    if (!gone) { const pop = document.getElementById('qd-fab-pop'); if (pop) pop.hidden = true; }
+  });
+}, true);

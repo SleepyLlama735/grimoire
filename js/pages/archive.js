@@ -188,7 +188,7 @@ export function archivePage(Y) {
   const kinds = new Map();
   const kindOf = (x) => { if (!x.se) return 'Standalone'; if (!kinds.has(x.se)) { const t = seriesState(x.se).tyL; kinds.set(x.se, t === 'Standalones' ? 'Standalone' : t === 'Duology' || t === 'Trilogy' ? t : 'Series'); } return kinds.get(x.se); };
   // Fairyloot split into which kind it was: the subscription box (and which box), a sub sequel, or a non-sub book
-  const fl = (x) => (x.flSeq ? 'Fairyloot · sub sequel' : x.flSe || /special/i.test(x.flBox) ? 'Fairyloot · special edition' : `Fairyloot · ${x.flBox ? x.flBox + ' ' : ''}subscription`);
+  const fl = (x) => (x.flSeq ? 'Fairyloot · Sub Sequel' : x.flSe || /special/i.test(x.flBox) ? 'Fairyloot · Special Edition' : `Fairyloot · ${x.flBox ? x.flBox + ' ' : ''}Subscription`);
   const got = (x) => x.fmts.map((f) => (/fairyloot/i.test(f) ? fl(x) : f));
   const inSe = yb(D).filter((x) => x.se).length;
   add('genres', panel(html`<div class="cols four three">${pie('Genres', (x) => x.gs, 'genres')}${pie('Tropes', (x) => x.ts, 'tropes')}${pie('Where I got them', got, 'places')}${pie('Series and standalones', (x) => [kindOf(x)], '', [inSe, inSe === 1 ? 'in a series' : 'in a series'])}${pie('POV', (x) => [x.pov], 'POVs')}${pie('Age', (x) => [x.age], 'ages')}</div>`));

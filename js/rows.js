@@ -76,7 +76,7 @@ export function R(b) {
     isFL, flSeq, flSe, flSub, flBox: (b.flBox || '').trim(), aus: (b.authors || []).filter(Boolean), se, sn: b.seriesNo ? String(b.seriesNo) : '',
     gs: (b.genres || []).filter(Boolean), ts: (b.tropes || []).filter(Boolean), fmts: (b.formats || []).filter(Boolean),
     rt: Number(b.rating) || 0, spc: Number(b.spice) || 0, cover: b.cover || null,
-    tag: b.tagline || '', sum: String(b.summary || '').split(/\n\s*\n|\/\//).map((s) => s.trim()).filter(Boolean),
+    tag: b.tagline || '', sum: splitParas(b.summary),
     age: b.age || '', pov: b.pov || '', rel: b.release || '', log, mins, logPages, pph, heard, lmins, aud, partAud: lis.length > 0 && !aud, narr: String(b.narrator || '').trim(), alen: Number(b.audioLength) || 0, spd: Number(b.speed) || 1, why: b.dnfWhy || '', moods: b.moods || [], dnfPg: Number(b.dnfPage) || 0,
   };
   memo.set(b, x);
@@ -85,6 +85,22 @@ export function R(b) {
 export const clearMemo = () => { memo = new WeakMap(); };
 
 // all reading-log entries, with the book they belong to
+// split writing into paragraphs (blank line or //). Bold, italic etc. opened in one paragraph and closed
+// in a later one carry across, so **a whole run of paragraphs** works
+export function splitParas(s, slashes = true) {
+  const ps = String(s || '').split(slashes ? /\n\s*\n|\/\// : /\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  let open = [];
+  return ps.map((p) => {
+    const q = open.join('') + p, st = [];
+    for (const m of q.matchAll(/\*\*|__|~~|\+\+|\*|_/g)) {
+      const t = m[0];
+      if (t === '_' && /\w/.test(q[m.index - 1] || '') && /\w/.test(q[m.index + 1] || '')) continue;   // snake_case, not italics
+      if (st.at(-1) === t) st.pop(); else st.push(t);
+    }
+    open = [...st];
+    return q + [...st].reverse().join('');
+  });
+}
 export const isListen = (l) => l && l.how === 'listen';
 export function allLogs(filter) {
   const out = [];
