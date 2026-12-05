@@ -92,7 +92,7 @@ export function splitParas(s, slashes = true) {
   let open = [];
   return ps.map((p) => {
     const q = open.join('') + p, st = [];
-    for (const m of q.matchAll(/\*\*|__|~~|\+\+|\*|_/g)) {
+    for (const m of q.matchAll(/\*\*\*|\*\*|__|~~|\+\+|\*|_/g)) {
       const t = m[0];
       if (t === '_' && /\w/.test(q[m.index - 1] || '') && /\w/.test(q[m.index + 1] || '')) continue;   // snake_case, not italics
       if (st.at(-1) === t) st.pop(); else st.push(t);

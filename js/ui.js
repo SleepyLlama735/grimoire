@@ -132,7 +132,7 @@ export function modal(title, build, { wide = false, icon = '☾' } = {}) {
   return close;
 }
 // ---------------------------------------------------------------- B / I / U / S above text boxes
-const MARKS = [['b', '**', 'Bold (Ctrl+B)', 'B'], ['i', '*', 'Italic (Ctrl+I)', 'I'], ['u', '++', 'Underline (Ctrl+U)', 'U'], ['s', '~~', 'Strike through', 'S']];
+const MARKS = [['b', '**', 'Bold (Ctrl+B)', 'B'], ['i', '*', 'Italic (Ctrl+I)', 'I'], ['bi', '***', 'Bold and italic', 'BI'], ['u', '++', 'Underline (Ctrl+U)', 'U'], ['s', '~~', 'Strike through', 'S']];
 function wrapSel(ta, mk) {
   const { selectionStart: a, selectionEnd: z, value: v } = ta;
   let sel = v.slice(a, z); const lead = sel.match(/^\s*/)[0], trail = sel.match(/\s*$/)[0];
@@ -152,12 +152,22 @@ function wrapSel(ta, mk) {
   }
   ta.focus(); ta.dispatchEvent(new Event('input', { bubbles: true }));
 }
+// a line break where the cursor is, written as // so it works in one-line boxes (like author quotes) too
+function breakAt(ta) {
+  const { selectionStart: a, selectionEnd: z, value: v } = ta;
+  const before = v.slice(0, a).replace(/\s+$/, ''), after = v.slice(z).replace(/^\s+/, '');
+  ta.value = before + ' // ' + after;
+  const at = before.length + 4; ta.setSelectionRange(at, at);
+  ta.focus(); ta.dispatchEvent(new Event('input', { bubbles: true }));
+}
 export function fmtBar(ta) {
   if (ta.previousElementSibling?.classList.contains('v-fmt')) return;
   const bar = h('div', { class: 'v-fmt', role: 'toolbar', 'aria-label': 'Text style' },
     ...MARKS.map(([k, mk, tip, label]) => h('button', { type: 'button', class: 'v-fmtb v-fmt-' + k, title: tip, 'aria-label': tip,
       onmousedown: (e) => e.preventDefault(), onclick: () => wrapSel(ta, mk) }, label)),
-    h('span', { class: 'v-fmth' }, 'Select words, then tap'));
+    h('button', { type: 'button', class: 'v-fmtb v-fmt-br', title: 'Line break: start a new line here', 'aria-label': 'Line break',
+      onmousedown: (e) => e.preventDefault(), onclick: () => breakAt(ta) }, '↵ Break'),
+    h('span', { class: 'v-fmth' }, 'Select words, then tap · ↵ puts a break where the cursor is'));
   ta.before(bar);
   ta.addEventListener('keydown', (e) => {
     if (!(e.ctrlKey || e.metaKey) || e.altKey) return;

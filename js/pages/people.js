@@ -2,7 +2,7 @@
 import { html, join, none, img, hasPic, href } from '../html.js?v=202612011845';
 import { note, B, L, enc } from '../note.js?v=202612011845';
 import { R, books, authorInfo, authorNames, uniq, by, lc, r1, avg, parse, fmt } from '../rows.js?v=202612011845';
-import { aLink, md, bpop } from '../parts.js?v=202612011845';
+import { aLink, md, bpop, brk } from '../parts.js?v=202612011845';
 import { search } from '../uistate.js?v=202612011845';
 
 const yearsOf = (x) => x.rgs.flatMap((g) => [g.s, g.e]).filter(Boolean).map((d) => Number(d.slice(0, 4)));
@@ -42,7 +42,7 @@ export function authorPage(name) {
   const ap = authorInfo(name);
   const xs = books().map(R).filter((x) => x.aus.includes(name) && x.st !== 'trash');
   const bio = String(ap.bio || '').split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
-  const profile = html`<div class="ag-profile"><div class="ag-left">${hasPic(ap.image) ? img(ap.image, html`class="ag-portrait" alt="${''}"`) : html`<div class="ag-portrait ag-noportrait">✦</div>`}<div class="ag-name">${name}${ap.fave ? html`<span class="ag-heart">♥</span>` : none}</div>${(ap.genres || []).length ? html`<div class="ag-genre">${ap.genres.join(' · ')} Author</div>` : none}</div><div class="ag-right"><div class="ag-bio">${bio.length ? bio.map((p) => html`<p class="ag-p">${md(p)}</p>`) : html`<p class="ag-p">No bio yet. Use ✎ Edit at the top to add one.</p>`}</div>${(ap.quotes || []).length ? html`<div class="ag-quotes">${ap.quotes.map((q) => html`<p class="ag-q">${md(q.text)}${q.from ? html`<span class="ag-from">${q.from}</span>` : none}</p>`)}</div>` : none}${ap.goodreads ? html`<div class="ag-goodreads"><a href="${href(ap.goodreads)}" target="_blank" rel="noopener noreferrer">Explore on Goodreads</a></div>` : none}</div></div>`;
+  const profile = html`<div class="ag-profile"><div class="ag-left">${hasPic(ap.image) ? img(ap.image, html`class="ag-portrait" alt="${''}"`) : html`<div class="ag-portrait ag-noportrait">✦</div>`}<div class="ag-name">${name}${ap.fave ? html`<span class="ag-heart">♥</span>` : none}</div>${(ap.genres || []).length ? html`<div class="ag-genre">${ap.genres.join(' · ')} Author</div>` : none}</div><div class="ag-right"><div class="ag-bio">${bio.length ? bio.map((p) => html`<p class="ag-p">${md(p)}</p>`) : html`<p class="ag-p">No bio yet. Use ✎ Edit at the top to add one.</p>`}</div>${(ap.quotes || []).length ? html`<div class="ag-quotes">${ap.quotes.map((q) => html`<p class="ag-q">${brk(q.text)}${q.from ? html`<span class="ag-from">${q.from}</span>` : none}</p>`)}</div>` : none}${ap.goodreads ? html`<div class="ag-goodreads"><a href="${href(ap.goodreads)}" target="_blank" rel="noopener noreferrer">Explore on Goodreads</a></div>` : none}</div></div>`;
   const nFin = xs.filter((x) => x.st === 'finished').length, nFave = xs.filter((x) => x.fv).length, nDnf = xs.filter((x) => x.st === 'dnf').length;
   const nTbr = xs.filter((x) => x.st === 'tbr').length, nRr = xs.filter((x) => x.rr).length;
   const rated = xs.map((x) => x.rt).filter((v) => v > 0); const av = rated.length ? r1(avg(rated)) : 0;
