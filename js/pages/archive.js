@@ -221,19 +221,22 @@ export function archivePage(Y) {
   add('hall', panel(html`<div class="card"><div class="ct">The Hall of Records</div><div class="sub">the extremes of the year</div><div class="rec five">${rec('Most read author', topAus.length ? topAus.map((a) => html`<a class="internal-link" href="${L.author(a)}" data-tip="${xsY.filter((x) => x.aus.includes(a)).map((x) => x.name).join('\n')}">${a}</a>`) : '—', topN ? `${topN} ${topN === 1 ? 'book' : 'books'} this year` : '')}${rec('Longest book', withPg.length ? aLink(L.book(withPg[withPg.length - 1].b), withPg[withPg.length - 1].name) : '—', withPg.length ? `${withPg[withPg.length - 1].tp} pages` : '')}${rec('Shortest book', withPg.length ? aLink(L.book(withPg[0].b), withPg[0].name) : '—', withPg.length ? `${withPg[0].tp} pages` : '')}${rec('Most read genre', gC ? aLink(L.genre(gC[0]), gC[0]) : '—', gC ? `${gC[1]} ${gC[1] === 1 ? 'book' : 'books'}` : '')}${rec('Most read trope', tC ? aLink(L.trope(tC[0]), tC[0]) : '—', tC ? `${tC[1]} ${tC[1] === 1 ? 'book' : 'books'}` : '')}</div>${five.length ? html`<div class="ct" data-s="margin-top:28px">Top rated</div><div class="sub">every 5★ read of ${Y}</div><div data-s="display:flex;flex-wrap:wrap;justify-content:center;gap:16px">${five.map((x) => html`<div data-s="width:160px"><div class="bc"><div class="fr">${hasPic(x.cover) ? img(x.cover) : none}</div><span class="bt">${aLink(L.book(x.b), x.name)}</span></div></div>`)}</div>` : none}</div>`));
 
   // series progress
-  const serY = uniq(xsY.map((x) => x.se).filter(Boolean));
+  // series you read in this year, plus series where you DNF'd a book this year
+  const dnfY = D.dnf.filter((x) => !xsY.includes(x));
+  const serY = uniq([...xsY, ...dnfY].map((x) => x.se).filter(Boolean));
   const ser = serY.map((name) => {
     const rs = seriesBooks(name); const s = seriesState(name, rs);
     const readY = rs.filter((x) => xsY.includes(x)).map((x) => Number.parseFloat(x.sn) || 0);
+    const dnfN = rs.filter((x) => dnfY.includes(x)).map((x) => Number.parseFloat(x.sn) || 0);
     const before = rs.some((x) => x.rgs.some((g) => g.e && g.e < `${Y}-01-01`));
     const done = rs.filter((x) => x.st === 'finished').length;
-    const kind = s.st === 'complete' || (done >= s.total && s.total > 0) ? 'completed' : before ? 'continued' : 'started';
-    const total = Math.max(s.total, ...readY);
-    return { name, au: uniq(rs.flatMap((x) => x.aus)), readY, kind, total, known: !!(s.sp.booksInSeries || rs.some((x) => x.b.booksInSeries)), done, tyL: s.tyL };
+    const kind = s.st === 'complete' || (done >= s.total && s.total > 0) ? 'completed' : dnfN.length ? 'dnf' : before ? 'continued' : 'started';
+    const total = Math.max(s.total, ...readY, ...dnfN);
+    return { name, au: uniq(rs.flatMap((x) => x.aus)), readY, dnfN, kind, total, known: !!(s.sp.booksInSeries || rs.some((x) => x.b.booksInSeries)), done, tyL: s.tyL };
   });
   if (ser.length) {
     const c = (k) => ser.filter((s) => s.kind === k).length;
-    add('series', panel(html`<div class="card"><div class="ct">Series progress</div><div class="sub">${c('started')} started · ${c('continued')} continued · ${c('completed')} completed · lit circles are the books read this year</div><div class="wa-ser" data-s="--c:${Math.min(3, ser.length)}">${ser.map((s) => html`<div class="wa-sl"><span class="wa-kind">${s.tyL || '-'}</span><div class="wa-sn">${aLink(L.series(s.name), s.name)}</div><div class="wa-au">${join(s.au.map((a) => aLink(L.author(a), a)), ', ')}</div><div class="wa-dots">${Array.from({ length: Math.max(1, s.total) }, (_, i) => (s.readY.includes(i + 1) ? html`<i class="on">${i + 1}</i>` : html`<i>${i + 1}</i>`))}</div><div class="wa-foot"><span class="wa-st ${s.kind}">${s.kind}</span><span class="wa-n">${s.done}/${s.known ? s.total : '?'}</span></div></div>`)}</div></div>`));
+    add('series', panel(html`<div class="card"><div class="ct">Series progress</div><div class="sub">${c('started')} started · ${c('continued')} continued · ${c('completed')} completed${c('dnf') ? ` · ${c('dnf')} DNF'd` : ''} · lit circles are the books read this year${ser.some((s) => s.dnfN.length) ? ', crossed ones the books you DNF\'d' : ''}</div><div class="wa-ser" data-s="--c:${Math.min(3, ser.length)}">${ser.map((s) => html`<div class="wa-sl"><span class="wa-kind">${s.tyL || '-'}</span><div class="wa-sn">${aLink(L.series(s.name), s.name)}</div><div class="wa-au">${join(s.au.map((a) => aLink(L.author(a), a)), ', ')}</div><div class="wa-dots">${Array.from({ length: Math.max(1, s.total) }, (_, i) => (s.readY.includes(i + 1) ? html`<i class="on">${i + 1}</i>` : s.dnfN.includes(i + 1) ? html`<i class="dnf" data-tip="DNF'd in ${Y}">${i + 1}</i>` : html`<i>${i + 1}</i>`))}</div><div class="wa-foot"><span class="wa-st ${s.kind}">${s.kind === 'dnf' ? "DNF'd" : s.kind}</span><span class="wa-n">${s.done}/${s.known ? s.total : '?'}</span></div></div>`)}</div></div>`));
   }
 
   // devoured + savoured
