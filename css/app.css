@@ -3470,3 +3470,24 @@ body.vault-enchanted .manhwa :is(.mh-lc-n, .mh-lc-g) { background: color-mix(in 
 /* coming up: the day ("tomorrow") never breaks across two lines */
 .manhwa .mh-soon-r { grid-template-columns: max-content 38px minmax(0, 1fr) auto; }
 .manhwa .mh-when { white-space: nowrap; min-width: 74px; }
+
+/* homepage, next in the stars: a soft row per release with a countdown ring */
+.witch-dash .wd-nxl { display: flex; flex-direction: column; gap: 10px; }
+.witch-dash a.wd-nx.internal-link { display: grid; grid-template-columns: 44px minmax(0, 1fr) 60px; gap: 14px; align-items: center; padding: 8px 12px; border-radius: 14px; text-decoration: none;
+  background: color-mix(in srgb, var(--acc) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 30%, transparent); transition: background .2s, transform .2s; }
+.witch-dash a.wd-nx.internal-link:hover { background: color-mix(in srgb, var(--acc) 16%, transparent); transform: translateY(-1px); }
+.witch-dash .wd-nx-c { width: 44px; height: 62px; border-radius: 5px; overflow: hidden; background: color-mix(in srgb, var(--acc) 22%, #1d1238); box-shadow: 0 6px 12px -6px rgba(0, 0, 0, .5); }
+.witch-dash .wd-nx-c img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.witch-dash .wd-nx-t { display: flex; flex-direction: column; gap: 3px; min-width: 0; text-align: left; }
+.witch-dash .wd-nx-t b { font-weight: 500; font-size: 15px; line-height: 1.25; color: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.witch-dash .wd-nx-t small { font-size: 12px; opacity: .72; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.witch-dash .wd-nx-r { position: relative; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--acc) calc(var(--p) * 1%), color-mix(in srgb, var(--acc) 16%, transparent) 0); }
+.witch-dash .wd-nx-r::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: #1d1238; }
+.witch-dash .wd-nx-r > span { position: relative; text-align: center; font-size: 17px; line-height: 1; color: inherit; }
+.witch-dash .wd-nx-r small { display: block; font-size: 10px; opacity: .7; margin-top: 2px; }
+body.vault-enchanted .witch-dash .wd-nx-c { background: color-mix(in srgb, var(--acc) 14%, #fff); }
+body.vault-enchanted .witch-dash .wd-nx-r::before { background: #fff; }
+body.vault-enchanted .witch-dash a.wd-nx.internal-link { background: color-mix(in srgb, var(--acc) 7%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 22%, transparent); color: var(--pal-5c1132, #5c1132); }
+body:not(.vault-enchanted) .witch-dash a.wd-nx.internal-link { color: #efe6ff !important; }
+body:not(.vault-enchanted) .witch-dash .wd-nx-t small { color: #b8a8d8; opacity: 1; }

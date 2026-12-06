@@ -271,9 +271,11 @@ function prophecy(yr, now, tdy) {
     : tDays >= 365 ? `about ${tY}${tY === 1 ? ' year' : ' years'}${tM > 0 ? ` ${tM}${tM === 1 ? ' month' : ' months'}` : ''}`
     : tDays >= 60 ? `about ${Math.round(tDays / 30.4)} months` : tDays >= 14 ? `about ${Math.round(tDays / 7)} weeks` : `${tDays}${tDays === 1 ? ' day' : ' days'}`;
   const ups = xs.filter(up).sort(by((x) => x.rel + '|' + x.name)).slice(0, 4);
+  // next in the stars (N2): a soft row per release, with a ring that fills as release day gets closer
   const upc = ups.map((x) => {
-    const rd = Math.round((parse(x.rel) - parse(tdy)) / dayMs);
-    return html`<div class="wd-lrow wd-tip" data-tip="${fmt.dMMMMy(x.rel)}"><a class="internal-link wd-bauth" href="${L.book(x.b)}">${x.name}</a><i class="wd-dots"></i><b>${rd <= 0 ? 'today' : rd === 1 ? 'tomorrow' : rd <= 60 ? `in ${rd} days` : `in ${Math.round(rd / 30.4)} months`}</b></div>`;
-  });
-  return B.table([' '], [[html`<div class="wd-card wd-reading"><div class="wd-duo"><div class="wd-half"><div class="wd-ct">The prophecy</div><div class="wd-bignum">${nTbr}</div><div class="wd-bigcap">${nTbr === 1 ? 'book' : 'books'} on the TBR pile</div><div class="wd-bigtime">${fore}</div><div class="wd-bigcap">${nRead > 0 ? `at your current pace of ${perMonth}${perMonth === 1 ? ' book' : ' books'} a month` : ''}</div></div><div class="wd-half"><div class="wd-ct">Next in the stars</div><div class="wd-ledger">${upc.length ? upc : html`<div class="wd-empty">Nothing on the horizon yet ✦</div>`}</div></div></div></div>`]]);
+    const rd = Math.max(0, Math.round((parse(x.rel) - parse(tdy)) / dayMs));
+    const fill = Math.max(6, Math.round(100 - Math.min(100, (rd / 90) * 100)));
+    const au = (x.aus || [])[0] || '';
+    return html`<a class="internal-link wd-nx" href="${L.book(x.b)}"><span class="wd-nx-c">${hasPic(x.b.cover) ? img(x.b.cover, html`alt=""`) : none}</span><span class="wd-nx-t"><b>${x.name}</b><small>${au ? `${au} · ` : ''}${fmt.dMMMMy(x.rel)}</small></span><span class="wd-nx-r" data-s="--p:${fill}"><span>${rd === 0 ? 'today' : rd}${rd === 0 ? none : html`<small>${rd === 1 ? 'day' : 'days'}</small>`}</span></span></a>`;
+  });  return B.table([' '], [[html`<div class="wd-card wd-reading"><div class="wd-duo"><div class="wd-half"><div class="wd-ct">The prophecy</div><div class="wd-bignum">${nTbr}</div><div class="wd-bigcap">${nTbr === 1 ? 'book' : 'books'} on the TBR pile</div><div class="wd-bigtime">${fore}</div><div class="wd-bigcap">${nRead > 0 ? `at your current pace of ${perMonth}${perMonth === 1 ? ' book' : ' books'} a month` : ''}</div></div><div class="wd-half"><div class="wd-ct">Next in the stars</div><div class="wd-nxl">${upc.length ? upc : html`<div class="wd-empty">Nothing on the horizon yet ✦</div>`}</div></div></div></div>`]]);
 }
