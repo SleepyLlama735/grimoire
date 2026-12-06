@@ -223,11 +223,13 @@ export function archivePage(Y) {
   // series progress
   // series you read in this year, plus series where you DNF'd a book this year
   const dnfY = D.dnf.filter((x) => !xsY.includes(x));
-  const serY = uniq([...xsY, ...dnfY].map((x) => x.se).filter(Boolean));
+  // a "Standalones" set isn't a series you can drop: a DNF there doesn't bring the set in or label it
+  const isSolo = (name) => seriesState(name, seriesBooks(name)).tyL === 'Standalones';
+  const serY = uniq([...xsY.map((x) => x.se), ...dnfY.map((x) => x.se).filter((n) => n && !isSolo(n))].filter(Boolean));
   const ser = serY.map((name) => {
     const rs = seriesBooks(name); const s = seriesState(name, rs);
     const readY = rs.filter((x) => xsY.includes(x)).map((x) => Number.parseFloat(x.sn) || 0);
-    const dnfN = rs.filter((x) => dnfY.includes(x)).map((x) => Number.parseFloat(x.sn) || 0);
+    const dnfN = s.tyL === 'Standalones' ? [] : rs.filter((x) => dnfY.includes(x)).map((x) => Number.parseFloat(x.sn) || 0);
     const before = rs.some((x) => x.rgs.some((g) => g.e && g.e < `${Y}-01-01`));
     const done = rs.filter((x) => x.st === 'finished').length;
     const kind = s.st === 'complete' || (done >= s.total && s.total > 0) ? 'completed' : dnfN.length ? 'dnf' : before ? 'continued' : 'started';

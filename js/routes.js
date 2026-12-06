@@ -34,7 +34,7 @@ export function route() {
     case 'upcoming': return upcomingPage();
     case 'archive': return a ? archivePage(a) : archiveHub();
     case 'quotes': return a === 'vault' ? quoteVault() : quoteDash(a === 'seals' ? 'seals' : 'sky');
-    case 'manhwa': return a === 'shelf' ? manhwaShelf() : (a === 'genre' || a === 'trope') && c ? manhwaTagPage(a, c, d) : a ? manhwaPage(a) : manhwaDash();
+    case 'manhwa': return a === 'shelf' ? manhwaShelf(c) : (a === 'genre' || a === 'trope') && c ? manhwaTagPage(a, c, d) : a ? manhwaPage(a) : manhwaDash();
     case 'settings': return settingsPage();
     case 'crowning': return crowningPage(a);
     case 'hearts': return heartsPage();

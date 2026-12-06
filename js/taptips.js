@@ -94,3 +94,10 @@ let gtRaf = 0;
 const gtCheck = () => { gtRaf = 0; document.querySelectorAll('.gt-head').forEach((h) => { const sc = h.closest('.markdown-preview-view'); const y = (sc ? sc.scrollTop : 0) || document.scrollingElement.scrollTop; h.classList.toggle('gt-stuck', y > 4 && h.getBoundingClientRect().top < 40); }); };
 addEventListener('scroll', () => { if (!gtRaf) gtRaf = requestAnimationFrame(gtCheck); }, true);
 addEventListener('hashchange', () => setTimeout(gtCheck, 300));
+
+// manhwa collection opened from a diary tab (#/manhwa/shelf/finished): glide to that shelf
+addEventListener('hashchange', () => {
+  const m = location.hash.match(/^#\/manhwa\/shelf\/([a-z]+)$/); if (!m) return;
+  let n = 0; const go = () => { const c = document.querySelector(`.callout[data-callout="mh-shelf"][data-callout-metadata="${m[1]}"]`); if (c) c.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); else if (n++ < 20) setTimeout(go, 100); };
+  setTimeout(go, 150);
+});

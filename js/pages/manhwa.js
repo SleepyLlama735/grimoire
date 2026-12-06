@@ -58,6 +58,9 @@ export function manhwaDash() {
   const reading = xs.filter((x) => x.shelf === 'reading').sort((a, b) => (b.last || '').localeCompare(a.last || '') || a.name.localeCompare(b.name));
   const wall = B.table(['c', 'i', 't'], reading.map((x) => [cov(x), html`${x.m.fave ? html`<span class="mh-fv"></span>` : none}<div class="mh-under"><b>ch ${x.cur}${x.L > 0 ? ` / ${x.L}` : ''}</b>${x.L > 0 ? html`<i><u data-s="width:${Math.min(100, Math.round((x.cur / Math.max(x.L, 1)) * 100))}%"></u></i><span>${x.L - x.cur} chapters to go</span>` : html`<span>add latest chapter to see how far</span>`}<span class="mh-quick">${[1, 5, 10].map((n) => html`<button type="button" data-act="mh-add:${x.id}:${n}" aria-label="Add ${n} ${n === 1 ? 'chapter' : 'chapters'} to ${x.name}">+${n}</button>`)}<button type="button" class="mh-upto" data-act="mh-upto:${x.id}">up to…</button></span></div>`, link(x)]));
   const faves = xs.filter((x) => x.m.fave).sort((a, b) => (Number(b.m.rating) || 0) - (Number(a.m.rating) || 0) || a.name.localeCompare(b.name));
+  // A: little cards with a cover, a line under the name and a small tag; a count in the corner of each box
+  const cards = (list, sub, tag, empty) => (list.length ? html`<div class="mh-lc">${list.sort(by((x) => x.name)).map((x) => html`<a class="internal-link mh-lc-r" href="${L.manhwa(x.m)}"><span class="mh-soon-c">${cov(x)}</span><span class="mh-lc-t"><b>${x.name}</b>${sub(x) ? html`<small>${sub(x)}</small>` : none}</span>${tag(x) ? html`<span class="mh-lc-g">${tag(x)}</span>` : none}</a>`)}</div>` : html`<div class="mh-lc-e"><span>${empty[0]}</span>${empty[1]}</div>`);
+  const ttl = (t, n) => html`${t}<em class="mh-lc-n">${n}</em>`;
   const names = (list, sub) => (list.length ? html`<div class="mh-names">${list.sort(by((x) => x.name)).map((x) => html`<div>${link(x)}${sub(x) ? html` <small>${sub(x)}</small>` : none}</div>`)}</div>` : html`<div class="mh-names empty">none right now</div>`);
   // tracker
   const LG = xs.flatMap((x) => x.LG.map((l) => ({ ...l, name: x.name })));
@@ -75,7 +78,7 @@ export function manhwaDash() {
   const maxM = Math.max(0, ...MS2), bestM = MS2.indexOf(maxM);
   const stat3 = html`<div class="mh-stats mh-stats3"><div><b>${tot((l) => l.date >= sow)}</b><span>chapters this week</span></div><div><b>${tot((l) => l.date >= som)}</b><span>chapters this month</span></div><div><b>${tot((l) => l.date >= soy)}</b><span>chapters this year</span></div></div>`;
   const trk = html`<div class="mh-trk"><div class="mh-lab mh-dayslab">last 14 days · hover a day to see what you read</div><div class="mh-days">${days14.map((d) => html`<i class="${d.n === 0 ? '' : d.n <= 5 ? 'l1' : d.n <= 15 ? 'l2' : 'l3'}" data-tip="${d.n === 0 ? `${d.lab}\nnothing read` : `${d.lab}\n${d.n} ${d.n === 1 ? 'chapter' : 'chapters'}\n${d.names}`}"></i>`)}</div><div class="mh-year"><div><span>series this year</span><b>${DR.filter((r) => r.start.startsWith(Y)).length} started · ${DR.filter((r) => (r.end || '').startsWith(Y)).length} finished</b></div><div><span>busiest day this year</span><b>${maxW === 0 ? '–' : WDL[bestW]}</b></div><div><span>busiest month this year</span><b>${maxM === 0 ? '–' : `${MONTHS[bestM]} · ${maxM} ch`}</b></div><div><span>chapters all time</span><b>${tot(() => true)}</b></div></div></div>`;
-  const head = html`<div class="mh-colhead mh-dhead"><div class="mh-coltitle">manhwa diary</div>${seal}<div class="mh-tabs">${[['reading', 'reading'], ['caught', 'caught up'], ['hiatus', 'on hiatus'], ['finished', 'finished'], ['dropped', 'dropped'], ['tbr', 'to read']].map(([k, t]) => html`<a class="internal-link mh-tab s-${k}" href="#/manhwa/shelf">${t} <b>${count(k)}</b></a>`)}</div>${stat3}</div>`;
+  const head = html`<div class="mh-colhead mh-dhead"><div class="mh-coltitle">manhwa diary</div>${seal}<div class="mh-tabs">${[['reading', 'reading'], ['caught', 'caught up'], ['hiatus', 'on hiatus'], ['finished', 'finished'], ['dropped', 'dropped'], ['tbr', 'to read']].map(([k, t]) => html`<a class="internal-link mh-tab s-${k}" href="#/manhwa/shelf/${k}">${t} <b>${count(k)}</b></a>`)}</div>${stat3}</div>`;
   return note({
     cls: 'manhwa',
     actions: [['Log chapters', 'log-chapters']],
@@ -84,14 +87,15 @@ export function manhwaDash() {
       B.callout('mh-go', { title: html`<a class="internal-link" href="#/manhwa/shelf">open the collection</a>` }),
       ...(live.length ? [B.callout('mh-card', { title: 'coming up', content: soonList })] : []),
       B.callout('mh-wall', { title: 'reading right now', content: wall }),
-      B.callout('mh-pair', { content: html`${B.callout('mh-list', { title: 'caught up', meta: 'caught', content: names(xs.filter((x) => x.shelf === 'caught'), (x) => (x.wd > 0 ? `new ${WD[x.wd - 1]}` : '')), wrap: false })}${B.callout('mh-list', { title: 'on hiatus', meta: 'hiatus', content: names(xs.filter((x) => x.shelf === 'hiatus'), () => ''), wrap: false })}${B.callout('mh-list', { title: 'favourites', meta: 'fave', content: names(faves, (x) => (x.m.rating ? `${x.m.rating}/10` : '')), wrap: false })}` }),
+      B.callout('mh-pair', { content: html`${B.callout('mh-list', { title: ttl('caught up', xs.filter((x) => x.shelf === 'caught').length), meta: 'caught', content: cards(xs.filter((x) => x.shelf === 'caught'), (x) => (x.wd > 0 ? `new chapter ${WDL[x.wd - 1]}` : `on ch ${x.cur}`), (x) => (x.wd > 0 ? WD[x.wd - 1] : ''), ['✓', 'nothing caught up yet']), wrap: false })}${B.callout('mh-list', { title: ttl('on hiatus', xs.filter((x) => x.shelf === 'hiatus').length), meta: 'hiatus', content: cards(xs.filter((x) => x.shelf === 'hiatus'), (x) => `paused at ch ${x.cur}`, () => '', ['☾', 'nothing paused right now']), wrap: false })}${B.callout('mh-list', { title: ttl('favourites', faves.length), meta: 'fave', content: cards(faves, (x) => `ch ${x.cur} · ${LBL[x.shelf] || x.shelf || ''}`, (x) => (x.m.rating ? `${x.m.rating}/10` : ''), ['♥', 'no favourites yet']), wrap: false })}` }),
       B.callout('mh-card', { title: 'tracker', content: B.table([' '], [[trk]]) }),
     ],
   });
 }
 
 // ---------------------------------------------------------------- the collection
-export function manhwaShelf() {
+// open = the shelf to show (from a tab on the diary): that one opens, the others fold away
+export function manhwaShelf(open = '') {
   const xs = all();
   const row = (x) => {
     const ud = x.m.updateDay || '';
@@ -103,7 +107,8 @@ export function manhwaShelf() {
     return [cov(x), html`${x.m.fave ? html`<span class="mh-fv"></span>` : none}<div class="mh-ov"><b>${LBL[x.shelf] || x.shelf}</b>${txt}${x.L > 0 && x.shelf !== 'tbr' ? html`<i><u data-s="width:${Math.min(100, Math.round((x.cur / Math.max(x.L, 1)) * 100))}%"></u></i>` : none}</div>${x.m.rating ? html`<span class="mh-sb">${x.m.rating}</span>` : none}`, link(x)];
   };
   const sorted = (f) => xs.filter(f).sort((a, b) => (b.m.fave ? 1 : 0) - (a.m.fave ? 1 : 0) || (Number(b.m.rating) || 0) - (Number(a.m.rating) || 0) || a.name.localeCompare(b.name));
-  const shelf = (meta, title, fold, f) => B.callout('mh-shelf', { meta, title, fold, content: B.table(['c', 'i', 't'], sorted(f).map(row)) });
+  const OPEN = ['fave', 'reading', 'caught', 'hiatus', 'finished', 'dropped', 'tbr'].includes(open) ? open : '';
+  const shelf = (meta, title, fold, f) => B.callout('mh-shelf', { meta, title, fold: OPEN ? (meta === OPEN ? '+' : '-') : fold, content: B.table(['c', 'i', 't'], sorted(f).map(row)) });
   return note({
     cls: 'manhwa',
     actions: [],
