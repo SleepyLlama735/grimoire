@@ -3491,3 +3491,34 @@ body.vault-enchanted .witch-dash .wd-nx-r::before { background: #fff; }
 body.vault-enchanted .witch-dash a.wd-nx.internal-link { background: color-mix(in srgb, var(--acc) 7%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 22%, transparent); color: var(--pal-5c1132, #5c1132); }
 body:not(.vault-enchanted) .witch-dash a.wd-nx.internal-link { color: #efe6ff !important; }
 body:not(.vault-enchanted) .witch-dash .wd-nx-t small { color: #b8a8d8; opacity: 1; }
+/* next in the stars: the days-left tile (R1) */
+.witch-dash a.wd-nx.internal-link { grid-template-columns: 44px minmax(0, 1fr) auto; }
+.witch-dash .wd-nx-d { min-width: 58px; border-radius: 10px; text-align: center; padding: 6px 6px 5px; background: #1d1238;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 35%, transparent), 0 6px 12px -8px rgba(0, 0, 0, .4); }
+.witch-dash .wd-nx-d b { display: block; font-size: 22px; line-height: 1.1; font-weight: 500; color: inherit; }
+.witch-dash .wd-nx-d small { display: block; font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; opacity: .75; margin-top: 2px; }
+body.vault-enchanted .witch-dash .wd-nx-d { background: #fff; }
+/* next in the stars: calendar page (R4): month strip, release day, days away */
+.witch-dash .wd-nx-d { min-width: 58px; padding: 0; overflow: hidden; border-radius: 8px; }
+.witch-dash .wd-nx-d i { display: block; font-style: normal; font-size: 9.5px; letter-spacing: .16em; padding: 4px 0; background: var(--acc); color: #fff; }
+.witch-dash .wd-nx-d b { font-size: 22px; line-height: 1.15; padding-top: 3px; }
+.witch-dash .wd-nx-d small { font-size: 9.5px; letter-spacing: 0; text-transform: none; padding: 0 5px 5px; margin-top: 0; white-space: nowrap; }
+/* Year in Bloom: Books read / Faves tiles carry the re-read and fave tooltips (moved from the "x of x books" line) */
+.wd-stat.wd-stip { position: relative; cursor: pointer; overflow: visible; }
+.wd-stat.wd-stip .wd-tipbox { top: calc(100% + 8px); z-index: 30; }
+.wd-stat.wd-stip:hover .wd-tipbox, .wd-stat.wd-stip:focus-visible .wd-tipbox, .wd-stat.wd-stip:focus-within .wd-tipbox { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.wd-stat.wd-stip:is(:hover, :focus-visible, :focus-within) { z-index: 40; }
+.wd-stat.wd-stip .wd-tipbox { top: auto !important; bottom: calc(100% + 8px); }
+
+/* the purse: "Subscriptions" stays on one line. With room, three columns; on a narrow purse,
+   the three stack as rows instead of squashing (the clamp picks 3 columns or 1, never 2). */
+.up-cats { grid-template-columns: repeat(auto-fit, minmax(clamp(33.3%, (350px - 100%) * 999, 100%), 1fr)) !important;
+  padding-top: 0 !important; overflow: hidden; }
+.up-cat { padding: 10px 6px 2px; }
+.up-cat + .up-cat { border-left: 0 !important; }
+.up-cat { box-shadow: -1px 0 0 rgba(var(--up-lav), .18), 0 -1px 0 rgba(var(--up-lav), .18); }
+.up-cat small { white-space: nowrap; letter-spacing: .08em; }
+/* a narrow purse: the two totals keep apart, the title breaks evenly, the "1st · paid" pills stay whole */
+.up-pbig { flex-wrap: wrap; gap: 6px 16px; }
+.up-plb { text-wrap: balance; }
+.up-srow2 em { white-space: nowrap; }
