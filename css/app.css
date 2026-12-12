@@ -3575,3 +3575,25 @@ body:not(.vault-enchanted) .witch-dash .wd-nx-d i { color: rgb(var(--vp-161)); f
 /* "Delete everything": white on a deeper shade of the theme, instead of pink on green/teal */
 body:not(.vault-enchanted) .v-btn.danger { color: #fff; background: color-mix(in srgb, var(--acc) 38%, #0b0614); border-color: color-mix(in srgb, var(--acc) 70%, transparent); }
 body:not(.vault-enchanted) .v-btn.danger:hover { background: color-mix(in srgb, var(--acc) 50%, #0b0614); }
+
+/* reading cards (back): author in bold Philosopher, tagline in Almendra. The tagline is always
+   shown in full; its size is worked out from its length and the card's width so it fits on two
+   lines where it can (never smaller than 12.5px, so a very long one simply takes a third line). */
+.wd-fb { container-type: inline-size; }
+html body .witch-dash .wd-fb :is(.wd-fby, .wd-fby a:not(#wd-x)) {
+  font-family: "Philosopher", serif !important; font-style: normal !important; font-weight: 700 !important;
+  font-size: 14.5px !important; letter-spacing: .03em;
+}
+html body .witch-dash .wd-fb .wd-ftl {
+  font-family: "Almendra", serif !important; font-style: normal !important; font-weight: 400 !important;
+  font-size: clamp(12.5px, calc(480cqi / var(--tl-n, 50)), 15.5px) !important; line-height: 1.35 !important;
+  overflow: visible; display: block; text-wrap: balance;
+}
+body:not(.vault-enchanted) .witch-dash .wd-fb :is(.wd-fby, .wd-fby a:not(#wd-x)) { color: #cdbff3 !important; }
+body:not(.vault-enchanted) .witch-dash .wd-fb .wd-fby a:hover { color: #fff !important; }
+body:not(.vault-enchanted) .witch-dash .wd-fb .wd-ftl { color: #f6dff2; }
+/* light themes: the tagline in Kurale, a curvy storybook serif that suits Enchanted Rose
+   (the dark themes keep Almendra) */
+html body.vault-enchanted .witch-dash .wd-fb .wd-ftl {
+  font-family: "Kurale", serif !important; font-size: clamp(12.5px, calc(450cqi / var(--tl-n, 50)), 16px) !important;
+}
