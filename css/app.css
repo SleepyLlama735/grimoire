@@ -3625,3 +3625,41 @@ body:not(.vault-enchanted) .witch-dash .wd-bigcap { color: #d8ccf4 !important; }
 .witch-dash .wd-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .witch-dash .wd-half { min-width: 0; }
 @container wdc (max-width: 700px) { .witch-dash .wd-duo { grid-template-columns: minmax(0, 1fr); } }
+/* "out in 23 days" sits under the date in pink; the calendar shows just the month and day */
+.witch-dash .wd-nx-in { display: block; font-style: normal; font-family: "Philosopher", serif; font-size: 14px; line-height: 1.3; margin-top: 1px; color: var(--acc); }
+body:not(.vault-enchanted) .witch-dash .wd-nx-in { color: #f58ad0; }
+body.vault-enchanted .witch-dash .wd-nx-in { color: var(--pal-b3264f, #b3264f); font-weight: 700; }
+.witch-dash .wd-nx-d b { padding: 4px 0 6px !important; }
+
+/* book page, upcoming books: release countdown in place of Started/Finished (dark: an hourglass,
+   light: a vine growing to a rose) */
+.bc-card.bc-upc .bc-prog, .bc-card.bc-upc .bc-dates-row { display: none; }
+.bc-rel { text-align: center; padding: 9px 0 11px; border-bottom: 1px dashed rgba(180, 150, 220, .22); }
+.bc-rel-dk { display: inline-flex; align-items: center; gap: 12px; margin-top: 4px; }
+.bc-rel-dk .bc-rel-tx { text-align: left; font-family: "Philosopher", serif; font-size: 14.5px; line-height: 1.3; color: #cdbff3; }
+.bc-rel-dk .bc-rel-tx b { font-family: "Cinzel Decorative", serif; font-weight: 700; font-size: 17px; color: #fff; text-shadow: 0 0 10px rgba(245, 138, 208, .8); }
+.bc-rel-dk .bc-rel-tx em { font-style: normal; color: #f58ad0; }
+.bc-hg { display: block; flex: none; }
+.bc-hg-sand { fill: #f58ad0; }
+.bc-hg-st { fill: #fff; }
+.bc-hg-glass { fill: none; stroke: #cdbff3; stroke-width: 1.3; }
+.bc-hg-cap { fill: #cdbff3; }
+.bc-rel-lt { display: none; }
+.bc-vine { display: block; margin: 2px auto 0; }
+.bc-vine .vn { fill: none; stroke: #6b8f5a; stroke-width: 1.6; }
+.bc-vine .vn.off { stroke: #cbb8c2; stroke-width: 1.3; }
+.bc-vine .lf { fill: #6b8f5a; }
+.bc-vine .lf.off { fill: #cbb8c2; }
+.bc-vine .rose .lf { fill: #6b8f5a; }
+.bc-vine .r0 { fill: #861636; } .bc-vine .r1 { fill: #a51f47; } .bc-vine .r2 { fill: #c9365f; }
+.bc-vine .r3 { fill: #e2668a; } .bc-vine .r4 { fill: #e2668a; }
+.bc-rel-lt .bc-rel-tx { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; font-size: 17px; color: #8a5a74; }
+.bc-rel-lt .bc-rel-tx b { font-style: normal; font-weight: 700; font-size: 20px; color: var(--pal-b3264f, #b3264f); }
+.bc-rel-lt .bc-rel-tx em { font-style: italic; color: var(--pal-5c1132, #5c1132); }
+body.vault-enchanted .bc-rel { border-bottom-color: rgba(179, 38, 79, .18); }
+body.vault-enchanted .bc-rel-dk { display: none; }
+body.vault-enchanted .bc-rel-lt { display: block; }
+.bc-rel-dk .bc-rel-tx b { font-family: "Philosopher", serif; font-size: 18px; }
+.bc-rel-lt .bc-rel-tx b { font-variant-numeric: lining-nums; }
+.bc-rel-lt .bc-rel-tx, .bc-rel-lt .bc-rel-tx em { font-variant-numeric: lining-nums; }
+.bc-rel-lt .bc-rel-tx { text-wrap: balance; padding: 0 6px; }
