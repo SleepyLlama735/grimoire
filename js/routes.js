@@ -1,7 +1,7 @@
 // Which page each address shows.
 import { dashboard } from './pages/dashboard.js?v=202612011845';
 import { shelfPage } from './pages/shelf.js?v=202612011845';
-import { bookPage } from './pages/book.js?v=202612011845';
+import { bookPage } from './pages/book.js?v=202612122215';
 import { authorsPage, authorPage } from './pages/people.js?v=202612011845';
 import { tagDash, tagPage } from './pages/tags.js?v=202612011845';
 import { seriesDash, seriesPage } from './pages/series.js?v=202612011845';

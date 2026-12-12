@@ -11,7 +11,7 @@ import { state, onChange, signIn, startDemo, hasUnsaved, isDemo, lib, commit, re
 import { CLIENT_ID } from './config.js?v=202612011845';
 import { mount } from './html.js?v=202612011845';
 import { clearMemo } from './rows.js?v=202612011845';
-import { route } from './routes.js?v=202612011845';
+import { route } from './routes.js?v=202612122215';
 import { THEMES, PALETTES } from './themes.js?v=202612011845';
 import { act } from './actions.js?v=202612011845';
 import { drawRail } from './rail.js?v=202612011845';
