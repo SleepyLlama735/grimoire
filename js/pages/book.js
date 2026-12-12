@@ -42,8 +42,21 @@ function releaseBox(x) {
   return html`<div class="bc-rel"><div class="bc-dbox-lbl">Release</div><div class="bc-rel-dk">${hourglass(p)}${darkTx}</div><div class="bc-rel-lt">${vine(p, rd)}${lightTx}</div></div>`;
 }
 function hourglass(p) {
-  const top = 18 * (1 - p), bot = 14 * p, f = (n) => n.toFixed(1);
-  return html`<svg class="bc-hg" width="34" height="46" viewBox="0 0 34 46" aria-hidden="true"><clipPath id="bc-hgt"><path d="M7 5h20c0 9-8 12-8 18 0-6-8-9-12-18z"/></clipPath><clipPath id="bc-hgb"><path d="M7 41h20c0-9-8-12-8-18 0 6-8 9-12 18z"/></clipPath><rect class="bc-hg-sand" x="0" y="${f(23 - top)}" width="34" height="${f(top)}" clip-path="url(#bc-hgt)"/><rect class="bc-hg-sand" x="0" y="${f(41 - bot)}" width="34" height="${f(bot)}" clip-path="url(#bc-hgb)"/><g class="bc-hg-st">${p < 1 ? html`<circle cx="17" cy="27" r=".8"/><circle cx="17" cy="31" r=".7"/>` : none}<circle cx="15" cy="${f(Math.min(40, 41 - bot + 3))}" r=".7"/><circle cx="20" cy="${f(Math.min(40, 41 - bot + 5))}" r=".6"/></g><path class="bc-hg-glass" d="M7 5h20c0 9-6 12-7 18c1 6 7 9 7 18H7c0-9 6-12 7-18c-1-6-7-9-7-18z"/><rect class="bc-hg-cap" x="4" y="2" width="26" height="3" rx="1.5"/><rect class="bc-hg-cap" x="4" y="41" width="26" height="3" rx="1.5"/></svg>`;
+  // the top bulb drains (its surface dips in the middle where it pours), the bottom builds a mound,
+  // and a thin stream of grains falls through the neck until release day
+  const f = (n) => n.toFixed(1);
+  const lt = 8 + 16 * p;            // top sand surface: y 8 (full) → 24 (empty)
+  const mt = 45 - 13 * p;           // bottom mound peak: y 45 (none) → 32 (full)
+  const dip = p < 1 ? 2.2 : 0;
+  const pour = p < 1;
+  return html`<svg class="bc-hg" width="38" height="54" viewBox="0 0 38 54" aria-hidden="true" data-s="--hg-fall:${f(Math.max(2, mt - 27))}px"><defs><clipPath id="bc-hgt"><path d="M9.5 6h19c0 10-7 13.5-8.4 19.5h-2.2C16.5 19.5 9.5 16 9.5 6z"/></clipPath><clipPath id="bc-hgb"><path d="M9.5 48h19c0-10-7-13.5-8.4-19.5h-2.2C16.5 34.5 9.5 38 9.5 48z"/></clipPath><linearGradient id="bc-hgl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient></defs>
+<path class="bc-hg-sand" clip-path="url(#bc-hgt)" d="M0 ${f(lt)}Q19 ${f(lt + dip * 2)} 38 ${f(lt)}V30H0z"/>
+<path class="bc-hg-sand" clip-path="url(#bc-hgb)" d="M4 48C10 48 14 ${f(mt + 3)} 19 ${f(mt)}C24 ${f(mt + 3)} 28 48 34 48z"/>
+${pour ? html`<line class="bc-hg-stream" x1="19" y1="25" x2="19" y2="${f(mt)}"/><g class="bc-hg-gr"><circle cx="19" cy="26" r=".75"/><circle cx="19" cy="26" r=".6"/><circle cx="19" cy="26" r=".7"/></g>` : none}
+<path class="bc-hg-glass" d="M9.5 6h19c0 10-7 13.5-8.4 21c1.4 7.5 8.4 11 8.4 21h-19c0-10 7-13.5 8.4-21C16.5 19.5 9.5 16 9.5 6z"/>
+<path d="M11.5 8c.4 6 3 9 5.5 12" class="bc-hg-shine"/><path d="M11.5 46c.4-6 3-9 5.5-12" class="bc-hg-shine"/>
+<rect class="bc-hg-post" x="6.2" y="5" width="1.6" height="44" rx=".8"/><rect class="bc-hg-post" x="30.2" y="5" width="1.6" height="44" rx=".8"/>
+<rect class="bc-hg-cap" x="3" y="2" width="32" height="4" rx="2"/><rect class="bc-hg-cap" x="3" y="48" width="32" height="4" rx="2"/></svg>`;
 }
 const ROSES = {
   bud: trusted`<path class="r1" d="M0 6C-5.5 3.5-6.5-5-0.5-12C5.8-5 5.2 3.5 0 6z"/><path class="r2" d="M0.3-11.5C3.6-7 3.8-1 0.6 4.6C4.6 1.8 5.4-5.2 0.3-11.5z"/><path class="r3" d="M-0.4-11.6C-1.8-7.4-1.2-3 1.4 0.6C-0.8-3.6-1.2-7.4-0.4-11.6z"/><path class="r0" d="M-4.6 1.4C-6.6-3.4-4.4-8.4-1.8-10.4C-3.4-6-3.6-1.8-1.2 3z"/><path class="lf" d="M0 6.2C-3 6.4-6.6 4.4-8.2 0.4C-5.4 2.2-3 2.8-0.6 3.6z"/><path class="lf" d="M0 6.2C3 6.4 6.4 4.2 7.6 0C5 2.2 2.8 2.8 0.6 3.6z"/>`,
