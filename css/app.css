@@ -3597,3 +3597,5 @@ body:not(.vault-enchanted) .witch-dash .wd-fb .wd-ftl { color: #f6dff2; }
 html body.vault-enchanted .witch-dash .wd-fb .wd-ftl {
   font-family: "Kurale", serif !important; font-size: clamp(12.5px, calc(450cqi / var(--tl-n, 50)), 16px) !important;
 }
+/* Almendra joins some letters (the curly "st" in "must"); keep every letter separate */
+.wd-ftl, .witch-archive .wa-au, .witch-archive .wa-ba { font-variant-ligatures: none; font-feature-settings: "liga" 0, "dlig" 0, "hlig" 0, "clig" 0; }

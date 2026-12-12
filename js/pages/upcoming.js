@@ -32,7 +32,7 @@ function bookEntry(x) {
   return {
     x, p: x.id, n: x.name, a: x.aus, an, age: x.age, c: x.cover, rk: x.rel, up: x.st === 'upcoming' && !!x.rel, ln,
     ph: html`<a class="internal-link up-ptt" href="${L.book(x.b)}">${x.name}</a><span class="up-pau">${auLinks(x.aus)} · ${ser}</span>`,
-    pt: x.tag ? html`<span class="up-ptl">“${x.tag.replace(/\*\*|__/g, '')}”</span>` : none,
+    pt: x.tag ? html`<span class="up-ptl">${x.tag.replace(/\*\*|__/g, '')}</span>` : none,
     pbot: html`<span class="up-pills">${x.gs.map((g) => html`<a class="internal-link up-pill g" href="${L.genre(g)}">${g}</a>`)}${x.ts.map((t) => html`<a class="internal-link up-pill" href="${L.trope(t)}">${t}</a>`)}</span><span class="up-pf">${x.age ? html`<b>Age</b><span>${x.age}</span>` : none}${x.pov ? html`<b>POV</b><span>${x.pov}</span>` : none}${x.tp > 0 ? html`<b>Pages</b><span>${x.tp}</span>` : none}</span><a class="internal-link up-open" href="${L.book(x.b)}">Open book</a>`,
     spp: html`${x.gs.slice(0, 1).map((g) => html`<span class="up-pill g">${g}</span>`)}${x.ts.slice(0, 2).map((t) => html`<span class="up-pill">${t}</span>`)}`,
   };
