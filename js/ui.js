@@ -193,12 +193,14 @@ export function datePicker(input) {
   // a date-and-time box (when a sale opens) gets the same calendar plus a time row
   const withTime = input.type === 'datetime-local';
   const dOf = (v) => String(v || '').slice(0, 10), tOf = (v) => (String(v || '').split('T')[1] || '').slice(0, 5);
+  // with a time it reads "24 Jan 2027 · 10:00" so it fits narrow boxes
+  const short = (d) => d ? `${Number(d.slice(8, 10))} ${MONTHS_L[Number(d.slice(5, 7)) - 1].slice(0, 3)} ${d.slice(0, 4)}` : '';
   input.type = 'hidden';
   const btn = h('button', { type: 'button', class: 'v-in v-datebtn', 'aria-haspopup': 'dialog' });
   const cal = h('div', { class: 'v-cal', role: 'dialog', 'aria-label': 'Choose a date', hidden: true });
   const wrap = h('div', { class: 'v-date' }, btn, cal);
   input.after(wrap);
-  const label = () => { const v = proto.get.call(input); btn.textContent = v ? nice(dOf(v)) + (withTime && tOf(v) ? ` · ${tOf(v)}` : '') : withTime ? 'Pick a date and time' : 'Pick a date'; btn.classList.toggle('empty', !v); };
+  const label = () => { const v = proto.get.call(input); btn.textContent = v ? (withTime ? short(dOf(v)) : nice(dOf(v))) + (withTime && tOf(v) ? ` · ${tOf(v)}` : '') : withTime ? 'Pick a date and time' : 'Pick a date'; btn.classList.toggle('empty', !v); };
   Object.defineProperty(input, 'value', { configurable: true, get() { return proto.get.call(this); }, set(v) { proto.set.call(this, v); label(); } });
   label();
   let vy, vm, mode = 'days';
