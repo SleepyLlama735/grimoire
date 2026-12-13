@@ -38,7 +38,26 @@ function bookEntry(x) {
   };
 }
 function editions(bk) {
-  return (bk.x.b.editions || []).map((e, i) => {
+  return (bk.x.b.editions || []).map((e, i) => edRow(bk, e, i, `edit-edition:${bk.p}:${i}`)).filter((e) => e.fk || e.del);
+}
+// a series sold together as a set: shown like any other sale, titled with the set's name
+function setEntries() {
+  return (lib().sets || []).map((st) => {
+    const nm = st.name || 'Series set';
+    const hasSer = books().some((b) => R(b).se === nm);
+    const ln = hasSer ? aLink(L.series(nm), nm) : html`<span class="up-setn">${nm}</span>`;
+    const cnt = Number(st.count) > 0 ? ` · ${st.count} books` : '';
+    const bk = {
+      x: null, p: `set:${st.id}`, n: nm, a: st.author ? [st.author] : [], an: st.author || '', age: '', c: st.cover, rk: '', up: false, ln, set: true,
+      ph: html`${hasSer ? html`<a class="internal-link up-ptt" href="${L.series(nm)}">${nm}</a>` : html`<span class="up-ptt">${nm}</span>`}<span class="up-pau">${st.author ? `${st.author} · ` : ''}Series set${cnt}</span>`,
+      pt: none, pbot: none, spp: html`<span class="up-pill">Series set${cnt}</span>`,
+    };
+    const e = edRow(bk, { ...st, type: 'set' }, 0, `edit-set:${st.id}`);
+    return { ...bk, eds: e.fk || e.del ? [e] : [] };
+  }).filter((b) => b.eds.length);
+}
+function edRow(bk, e, i, act) {
+  {
     const sc = e.shop === 'Waterstones' ? 'w' : 'f';
     const s = sc === 'w' ? 'Waterstones' : 'Fairyloot';
     const pr = Number(String(e.price ?? '').replace(/[^0-9.]/g, '')) || 0;
@@ -49,18 +68,19 @@ function editions(bk) {
     const cv = e.cover || bk.c;
     return {
       bk, i, s, sc, b: !!e.bought, del: e.delivery || '', fc: cv, pr, pd: pdRaw || pr, prs: priceS(pr), fk, ft: t.slice(0, 5), ds, de,
-      tyh: ty.includes('sequel') ? html`<span class="up-ty seq">Sub sequel</span>` : ty.includes('general') ? html`<span class="up-ty gen">General sale</span>` : none,
+      act,
+      tyh: ty === 'set' ? html`<span class="up-ty set">Series set${Number(e.count) > 0 ? ` · ${e.count} books` : ''}</span>` : ty.includes('sequel') ? html`<span class="up-ty seq">Sub sequel</span>` : ty.includes('general') ? html`<span class="up-ty gen">General sale</span>` : none,
       kind: sc === 'w' ? 'Waterstones' : ty.includes('sequel') ? 'sub sequel' : 'general',
       wsh: sc === 'w' ? html`<span class="up-shop w">Waterstones</span>` : none,
       rc: html`<span class="up-rc ${sc}">${hasPic(cv) ? img(cv) : none}</span>`,
     };
-  }).filter((e) => e.fk || e.del);
+  }
 }
 
 export function upcomingPage() {
   const tdy = todayISO();
   const tms = Date.now();
-  const all = books().map(R).filter((x) => x.st !== 'trash').map(bookEntry).map((bk) => ({ ...bk, eds: editions(bk) })).filter((bk) => bk.up || bk.eds.length);
+  const all = [...books().map(R).filter((x) => x.st !== 'trash').map(bookEntry).map((bk) => ({ ...bk, eds: editions(bk) })).filter((bk) => bk.up || bk.eds.length), ...setEntries()];
   const ups = all.filter((b) => b.up).sort(by((b) => b.rk + '|' + b.p));
   const fut = ups.filter((b) => b.rk >= tdy);
   const eda = all.flatMap((b) => b.eds);
@@ -85,7 +105,7 @@ export function upcomingPage() {
     const dim = new Date(md.getFullYear(), md.getMonth() + 1, 0).getDate();
     const ln = [
       ...subs.map((s) => ({ d: Number(s.day) || 1, t: `${s.box} box`, bx: s.box, k: '', p: Number(s.price) || 0, st: skipsAll.some((k) => k.box === s.box && k.month === ym) ? 'skip' : i === 0 && (Number(s.day) || 1) <= now.getDate() ? 'paid' : 'come' })),
-      ...fls.filter((e) => e.fk.startsWith(ym)).map((e) => ({ d: Number(e.fk.slice(8, 10)), t: e.bk.n, bx: '', k: e.kind, p: e.b ? e.pd : e.pr, st: e.b ? 'paid' : e.fk < tdy ? 'missed' : 'come' })),
+      ...fls.filter((e) => e.fk.startsWith(ym)).map((e) => ({ set: !!e.bk.set, d: Number(e.fk.slice(8, 10)), t: e.bk.n, bx: '', k: e.kind, p: e.b ? e.pd : e.pr, st: e.b ? 'paid' : e.fk < tdy ? 'missed' : 'come' })),
     ].sort(by((x) => String(x.d).padStart(2, '0') + '|' + x.t));
     return { i, ym, mi, lab: `${MONTHS[md.getMonth()]} ${md.getFullYear()}`, sh: `${MON[md.getMonth()]} ${String(md.getFullYear()).slice(2)}`, mname: MONTHS[md.getMonth()], lead: wdIdx(md), dim, ln, arr: eda.filter((x) => x.b && x.ds > 0 && x.ds <= mi && x.de >= mi) };
   });
@@ -115,7 +135,7 @@ export function upcomingPage() {
   const nx = coming[0];
   const nextHtml = nx ? (() => { const nxd = days(nx.fk); return html`<div class="up-next">${hasPic(nx.fc) ? img(nx.fc, html`class="up-ncv ${nx.sc}"`) : none}<span class="up-lb">Next sale opens ${nxd <= 0 ? 'today' : 'in'}</span>${nxd <= 0 ? none : html`<span class="up-big">${nxd}${nxd === 1 ? ' day' : ' days'}</span>`}<span class="up-nn">${nx.bk.ln}</span>${nx.wsh}${nx.tyh}<span class="up-nmeta"><span>${fmt.dMMM(nx.fk)}${nx.ft ? ` · ${nx.ft}` : ''}</span>${nx.prs ? html`<span class="pr">${nx.prs}</span>` : none}${nx.bk.age ? html`<span>${nx.bk.age}</span>` : none}</span></div>`; })() : html`<div class="up-next up-none"><span class="up-soft">No sales on the way yet ✦</span></div>`;
   const rowsHtml = [...coming.slice(1).map((x) => ({ x, m: '', st: html`<span class="up-st sc">${fmt.dMMM(x.fk)}</span>` })), ...preb.map((x) => ({ x, m: '', st: html`<span class="up-st sb">Bought</span>` })), ...past.map((x) => ({ x, m: x.b ? '' : ' missed', st: x.b ? html`<span class="up-st sb">Bought</span>` : html`<span class="up-st sx">Missed</span>` }))]
-    .map((r) => html`<div class="up-row${r.m}" data-act="edit-edition:${r.x.bk.p}:${r.x.i}">${r.x.rc}<span class="up-rn">${r.x.bk.ln}${r.x.wsh}${r.x.tyh}</span>${r.x.prs ? html`<span class="up-price ${r.x.sc}">${r.x.prs}</span>` : none}${r.st}</div>`);
+    .map((r) => html`<div class="up-row${r.m}" data-act="${r.x.act}">${r.x.rc}<span class="up-rn">${r.x.bk.ln}${r.x.wsh}${r.x.tyh}</span>${r.x.prs ? html`<span class="up-price ${r.x.sc}">${r.x.prs}</span>` : none}${r.st}</div>`);
 
   const m0 = mos[0].ln.filter((x) => x.k !== '');
   const toCome = m0.reduce((a, x) => a + x.p, 0), nMiss = m0.filter((x) => x.st === 'missed').length, spent = m0.filter((x) => x.st === 'paid').reduce((a, x) => a + x.p, 0);
@@ -126,7 +146,9 @@ export function upcomingPage() {
     const live = (x) => x.st === 'paid' || x.st === 'come';
     const S = sel((x) => live(x) && x.k === ''), G = sel((x) => live(x) && x.k === 'general'), Q = sel((x) => live(x) && x.k === 'sub sequel');
     const paid = sel((x) => x.st === 'paid');
-    const cat = (cls, name, L2, noun) => html`<div class="up-cat ${cls}"><small>${name}</small><b>${L2.length ? money(tot(L2)) : '—'}</b><i>${L2.length ? `${money(tot(L2.filter((x) => x.st === 'paid')))} spent · ${L2.length} ${L2.length === 1 ? noun : noun + 's'}` : 'none this month'}</i></div>`;
+    // "2 books · 1 set": a series sold as a set counts as a set, not a book
+    const counted = (L2, noun) => { const ns = L2.filter((x) => x.set).length, nb = L2.length - ns; const w = (n, s) => `${n} ${n === 1 ? s : s + 's'}`; return [nb ? w(nb, noun) : '', ns ? w(ns, 'set') : ''].filter(Boolean).join(' · '); };
+    const cat = (cls, name, L2, noun) => html`<div class="up-cat ${cls}"><small>${name}</small><b>${L2.length ? money(tot(L2)) : '—'}</b><i>${L2.length ? `${money(tot(L2.filter((x) => x.st === 'paid')))} spent · ${counted(L2, noun)}` : 'none this month'}</i></div>`;
     const boxes = sel((x) => x.k === '');
     return html`<div class="up-pm g${mo.i}"><div class="up-pcard"><div class="up-plb">✦ ${mo.mname} purse ✦</div><div class="up-pbig"><span><b>${money(tot(sel(live)))}</b><small>estimate</small></span><span class="sp"><b>${money(tot(paid))}</b><small>spent</small></span></div><div class="up-cats">${cat('s', 'Subscriptions', S, 'box')}${cat('g', 'General', G, 'book')}${cat('q', 'Sub sequels', Q, 'book')}</div>${paid.length ? html`<details class="up-bdp"><summary>✦ Breakdown</summary><div class="up-pop"><div class="up-pop-h">${mo.lab} · spent<small>click outside to close</small></div><div class="up-bdl"><div class="up-th2">Paid</div>${paid.map((x) => html`<div class="up-tr ${x.st}"><span><em>${ord(x.d)}</em>${x.t}${x.k ? html` <small>${x.k}</small>` : none}</span><b>${money(x.p)}</b></div>`)}<div class="up-bdt"><span>Total</span><b>${money(tot(paid))}</b></div></div></div></details>` : none}</div><div class="up-pcard up-scard"><div class="up-plb">✦ Subscriptions ✦</div>${boxes.length ? html`${boxes.map((x) => { const k = skips.find((s) => s.box === x.bx) || { left: 4, reset: '' }; return html`<div class="up-srow2" data-act="skip-box:${enc(x.bx)}:${mo.ym}"><span>${x.bx} <em class="${x.st}">${ord(x.d)} · ${x.st === 'paid' ? 'paid' : x.st === 'skip' ? 'skipped' : 'due'}</em></span><span class="up-dots" data-tip="${k.left} of 4 skips left${k.reset ? ` · resets ${k.reset}` : ''}">${[1, 2, 3, 4].map((n) => (n <= 4 - k.left ? html`<i class="u"></i>` : html`<i></i>`))}</span></div>`; })}<div class="up-skey">○ skip left · ● skip used</div>` : html`<span class="up-soft">No boxes listed for this month</span>`}</div></div>`;
   })}</div>`;

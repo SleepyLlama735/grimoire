@@ -3673,3 +3673,22 @@ body.vault-enchanted .bc-rel-lt { display: block; }
 .bc-rel-lt .bc-rel-tx b { font-variant-numeric: lining-nums; }
 .bc-rel-lt .bc-rel-tx, .bc-rel-lt .bc-rel-tx em { font-variant-numeric: lining-nums; }
 .bc-rel-lt .bc-rel-tx { text-wrap: balance; padding: 0 6px; }
+
+/* the themed calendar's time row (when a sale opens) */
+.v-caltime { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; margin-top: 8px; padding-top: 10px; border-top: 1px solid rgba(var(--lav), .18); }
+.v-caltl { font: 12px var(--f-title, Georgia, serif); letter-spacing: 1px; text-transform: uppercase; color: var(--acc-hi); margin-right: 4px; }
+.v-calbox { display: inline-flex; align-items: center; border-radius: 9px; box-shadow: inset 0 0 0 1px rgba(var(--lav), .3); }
+.v-calbox b { min-width: 26px; text-align: center; font: 700 17px "Philosopher", serif; font-variant-numeric: lining-nums; color: var(--ink); }
+.v-calstep, .v-calq { all: unset; box-sizing: border-box; cursor: pointer; text-align: center; }
+.v-calstep { width: 22px; height: 30px; line-height: 30px; font-size: 15px; color: rgb(var(--lav)); border-radius: 8px; }
+.v-calstep:hover, .v-calstep:focus-visible { background: color-mix(in srgb, var(--acc) 18%, transparent); color: var(--ink); }
+.v-caltime > i { font-style: normal; font-weight: 700; color: var(--ink); }
+.v-calqs { display: flex; gap: 6px; flex-basis: 100%; justify-content: center; }
+.v-calq { padding: 3px 10px; border-radius: 999px; font: 13px "Philosopher", serif; color: var(--acc-hi); box-shadow: inset 0 0 0 1px rgba(var(--lav), .3); }
+.v-calq:hover, .v-calq:focus-visible { background: color-mix(in srgb, var(--acc) 14%, transparent); }
+.v-calq.on { background: var(--acc); color: #fff; box-shadow: none; }
+/* "one book or a whole series?" */
+.v-salepick { justify-content: center; gap: 12px; }
+/* series sets on the horizon */
+.up .up-ty.set { color: inherit; }
+.up-setn { font: inherit; color: inherit; }

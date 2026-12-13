@@ -2,7 +2,7 @@
 import { lib, commit, book as getBook } from './store.js?v=202612011845';
 import { toast, todayISO } from './util.js?v=202612011845';
 import { bookForm, logForm, editLogForm, quoteForm, manhwaForm, chapterForm, addChapters, chapterNow, arcForm, goalForm, authorForm, seriesForm, pictureForm, pickBook, pickQuote } from './forms.js?v=202612011845';
-import { recapForm, charForm, loreForm, denForm, seriesQuoteForm, editionForm, subsForm, toggleSkip, heartForm } from './forms2.js?v=202612011845';
+import { recapForm, charForm, loreForm, denForm, seriesQuoteForm, editionForm, saleStart, setForm, subsForm, toggleSkip, heartForm } from './forms2.js?v=202612011845';
 import { search } from './uistate.js?v=202612011845';
 import { monthBooks } from './pages/crowning.js?v=202612011845';
 import { shutBell } from './pages/dashboard.js?v=202612011845';
@@ -71,7 +71,8 @@ export function act(key) {
     case 'den': denForm(a[0], idx(a[1])); break;
     case 'who': import('./pages/series.js?v=202612011845').then((m) => m.whoGo(a[0], a[1], a[2])); break;
     case 'squote': seriesQuoteForm(a[0], idx(a[1])); break;
-    case 'add-sale': editionForm(null); break;
+    case 'add-sale': saleStart(); break;
+    case 'edit-set': setForm(a[0]); break;
     case 'edit-edition': editionForm(a[0], a[1]); break;
     case 'edit-subs': subsForm(); break;
     case 'skip-box': toggleSkip(a[0], a[1]); break;

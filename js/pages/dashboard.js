@@ -42,6 +42,18 @@ export function bellSales(win, tdy) {
       if (ms > nowMs && dd <= win) out.push({ x, e, k, hm, ms, dd, sc: e.shop === 'Waterstones' ? 'w' : 'f' });
     }
   }
+  // series sold as a set ring the bell too; they link to the series (or the horizon if none of its books are in yet)
+  for (const st of lib().sets || []) {
+    if (st.bought || !st.sale) continue;
+    const [k, t = ''] = String(st.sale).split('T');
+    const hm = t.slice(0, 5);
+    const ms = new Date(`${k}T${hm || '23:59'}`).getTime();
+    const dd = Math.round((parse(k) - parse(tdy)) / dayMs);
+    const nm = st.name || 'Series set';
+    const href = books().some((b) => R(b).se === nm) ? L.series(nm) : '#/upcoming';
+    const x = { name: nm, aus: st.author ? [st.author] : [], cover: st.cover, href };
+    if (ms > nowMs && dd <= win) out.push({ x, e: { ...st, type: 'set' }, k, hm, ms, dd, sc: st.shop === 'Waterstones' ? 'w' : 'f' });
+  }
   return out.sort((a, b) => a.ms - b.ms);
 }
 // books you were waiting for that have come out: start reading, add to TBR, or hide for a week (only shows when there's one)
@@ -60,7 +72,7 @@ function bell(tdy) {
     const fav = x.aus.some(authorFave);
     const cv = e.cover || x.cover;
     const ty = lc(e.type);
-    return html`<div class="wd-bell-bk"><a class="internal-link wd-bell-cv" href="${L.book(x.b)}">${hasPic(cv) ? img(cv) : html`<i class="wd-bell-nocv">✦</i>`}${fav ? html`<span class="wd-seal">♡</span>` : none}</a><div class="wd-bell-in"><a class="internal-link wd-bell-t" href="${L.book(x.b)}">${x.name}</a><div class="wd-bell-au">${auL(x.aus)}${fav ? html` <i>♡</i>` : none}</div><span class="wd-bell-chip ${sc}">${e.shop || 'Fairyloot'}${ty.includes('sequel') ? ' · Sub sequel' : ty.includes('general') ? ' · General sale' : ''}</span></div><div class="wd-bell-cd"><b>${dd <= 0 ? '✦' : dd}</b><small>${dd <= 0 ? 'today' : dd === 1 ? 'day' : 'days'}</small><span>${fmt.cccdLLL(k).replace(/^(\w+) (\d+) (\w+)$/, '$1 $2 $3')}${hm ? ` · ${hm}` : ''}</span></div></div>`;
+    return html`<div class="wd-bell-bk"><a class="internal-link wd-bell-cv" href="${x.href || L.book(x.b)}">${hasPic(cv) ? img(cv) : html`<i class="wd-bell-nocv">✦</i>`}${fav ? html`<span class="wd-seal">♡</span>` : none}</a><div class="wd-bell-in"><a class="internal-link wd-bell-t" href="${x.href || L.book(x.b)}">${x.name}</a><div class="wd-bell-au">${auL(x.aus)}${fav ? html` <i>♡</i>` : none}</div><span class="wd-bell-chip ${sc}">${e.shop || 'Fairyloot'}${ty === 'set' ? ' · Series set' : ty.includes('sequel') ? ' · Sub sequel' : ty.includes('general') ? ' · General sale' : ''}</span></div><div class="wd-bell-cd"><b>${dd <= 0 ? '✦' : dd}</b><small>${dd <= 0 ? 'today' : dd === 1 ? 'day' : 'days'}</small><span>${fmt.cccdLLL(k).replace(/^(\w+) (\d+) (\w+)$/, '$1 $2 $3')}${hm ? ` · ${hm}` : ''}</span></div></div>`;
   });
   const h = html`<div class="wd-bellw">${n === 0 ? none : html`<div class="wd-bell"><details class="wd-bell-x"><summary></summary></details><div class="wd-bell-card"><div class="wd-bell-ico">☾</div><div class="wd-ct">The sale bell tolls</div><div class="wd-bell-sub">${n}${n === 1 ? ' sale opens' : ' sales open'} in the next ${win} days</div><div class="wd-bell-list">${items}</div><span class="wd-refresh wd-bell-ok" data-act="bell-ok" role="button" tabindex="0">I'm ready ☾</span></div></div>`}</div>`;
   return B.list([h]);

@@ -123,9 +123,9 @@ export function modal(title, build, { wide = false, icon = '☾' } = {}) {
     inp.removeAttribute('list'); inp.setAttribute('autocomplete', 'off'); dl?.remove();
     suggest(inp, () => items);
   });
-  card.querySelectorAll('input[type="date"]').forEach(datePicker);
+  card.querySelectorAll('input[type="date"], input[type="datetime-local"]').forEach(datePicker);
   // dates added later (an earlier read, a new edition…) get the themed calendar too
-  new MutationObserver(() => card.querySelectorAll('input[type="date"]').forEach(datePicker)).observe(card, { childList: true, subtree: true });
+  new MutationObserver(() => card.querySelectorAll('input[type="date"], input[type="datetime-local"]').forEach(datePicker)).observe(card, { childList: true, subtree: true });
   document.body.appendChild(wrap);
   document.addEventListener('keydown', key);
   setTimeout(() => (card.querySelector('input,select,textarea,button:not(.v-x)') || card).focus(), 30);
@@ -190,24 +190,43 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openCal)
 export function datePicker(input) {
   if (input.dataset.cal) return; input.dataset.cal = '1';
   const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  // a date-and-time box (when a sale opens) gets the same calendar plus a time row
+  const withTime = input.type === 'datetime-local';
+  const dOf = (v) => String(v || '').slice(0, 10), tOf = (v) => (String(v || '').split('T')[1] || '').slice(0, 5);
   input.type = 'hidden';
   const btn = h('button', { type: 'button', class: 'v-in v-datebtn', 'aria-haspopup': 'dialog' });
   const cal = h('div', { class: 'v-cal', role: 'dialog', 'aria-label': 'Choose a date', hidden: true });
   const wrap = h('div', { class: 'v-date' }, btn, cal);
   input.after(wrap);
-  const label = () => { const v = proto.get.call(input); btn.textContent = v ? nice(v) : 'Pick a date'; btn.classList.toggle('empty', !v); };
+  const label = () => { const v = proto.get.call(input); btn.textContent = v ? nice(dOf(v)) + (withTime && tOf(v) ? ` · ${tOf(v)}` : '') : withTime ? 'Pick a date and time' : 'Pick a date'; btn.classList.toggle('empty', !v); };
   Object.defineProperty(input, 'value', { configurable: true, get() { return proto.get.call(this); }, set(v) { proto.set.call(this, v); label(); } });
   label();
   let vy, vm, mode = 'days';
+  const emit = () => { input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })); };
   const set = (v) => {
+    if (withTime && v) v = `${v}T${tOf(proto.get.call(input)) || '10:00'}`;
     input.value = v;
     input.dispatchEvent(new Event('input', { bubbles: true }));
     input.dispatchEvent(new Event('change', { bubbles: true }));
     closeCal(); btn.focus();
   };
   const nav = (txt, lab, fn) => { const b = h('button', { type: 'button', class: 'v-calnav', 'aria-label': lab }, txt); b.addEventListener('click', fn); return b; };
+  // hour and minute steppers (minutes move in 5s) and a few quick times; changing the time keeps the calendar open
+  const timeRow = () => {
+    const cur = proto.get.call(input), t = tOf(cur) || '10:00';
+    let hh = Number(t.slice(0, 2)), mm = Number(t.slice(3, 5));
+    const put = () => { input.value = `${dOf(proto.get.call(input)) || todayIso()}T${pad2(hh)}:${pad2(mm)}`; emit(); draw(); };
+    const step = (lab, txt, fn) => { const b = h('button', { type: 'button', class: 'v-calstep', 'aria-label': lab }, txt); b.addEventListener('click', fn); return b; };
+    const quick = (lab, H) => { const b = h('button', { type: 'button', class: 'v-calq' + (hh === H && mm === 0 ? ' on' : '') }, lab); b.addEventListener('click', () => { hh = H; mm = 0; put(); }); return b; };
+    return h('div', { class: 'v-caltime' },
+      h('span', { class: 'v-caltl' }, 'Time'),
+      h('span', { class: 'v-calbox' }, step('Earlier hour', '‹', () => { hh = (hh + 23) % 24; put(); }), h('b', {}, pad2(hh)), step('Later hour', '›', () => { hh = (hh + 1) % 24; put(); })),
+      h('i', { 'aria-hidden': 'true' }, ':'),
+      h('span', { class: 'v-calbox' }, step('Earlier minutes', '‹', () => { mm = (mm + 55) % 60; put(); }), h('b', {}, pad2(mm)), step('Later minutes', '›', () => { mm = (mm + 5) % 60; put(); })),
+      h('span', { class: 'v-calqs' }, quick('9:00', 9), quick('Noon', 12), quick('6pm', 18)));
+  };
   const draw = () => {
-    const sel = proto.get.call(input), today = todayIso();
+    const sel = dOf(proto.get.call(input)), today = todayIso();
     if (mode === 'months') {
       const head = h('div', { class: 'v-calhead' },
         nav('‹', 'Previous year', () => { vy--; draw(); }),
@@ -239,12 +258,12 @@ export function datePicker(input) {
     const foot = h('div', { class: 'v-calfoot' },
       h('button', { type: 'button', class: 'v-callink', onclick: () => set('') }, 'Clear'),
       h('button', { type: 'button', class: 'v-callink', onclick: () => set(todayIso()) }, 'Today'));
-    cal.replaceChildren(head, wd, h('div', { class: 'v-caldays' }, cells), foot);
+    cal.replaceChildren(head, wd, h('div', { class: 'v-caldays' }, cells), ...(withTime ? [timeRow()] : []), foot);
   };
   btn.addEventListener('click', () => {
     if (!cal.hidden) { closeCal(); return; }
     closeCal();
-    const v = proto.get.call(input) || todayIso();
+    const v = dOf(proto.get.call(input)) || todayIso();
     vy = Number(v.slice(0, 4)); vm = Number(v.slice(5, 7)) - 1; mode = 'days';
     draw(); cal.hidden = false; wrap.classList.add('open');
     openCal = () => { cal.hidden = true; wrap.classList.remove('open'); };

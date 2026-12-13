@@ -4,6 +4,7 @@ import { h, uid, toast } from './util.js?v=202612011845';
 import { lib, commit, saveCover, book as getBook } from './store.js?v=202612011845';
 import { modal, field, textIn, area, chips, coverPick, confirmBox, tagInput } from './ui.js?v=202612011845';
 import { pickBook } from './forms.js?v=202612011845';
+import { seriesNames } from './rows.js?v=202612011845';
 import { ICONS, REL, seriesBooks } from './pages/series.js?v=202612011845';
 
 const err = (form, msg) => { let e = form.querySelector('.v-err'); if (!e) { e = h('div', { class: 'v-err', role: 'alert' }); form.prepend(e); } e.textContent = msg; };
@@ -166,6 +167,50 @@ export function editionForm(bookId, i) {
     form.addEventListener('submit', (e) => { e.preventDefault(); if (!sale.value && !del2.value.trim()) return err(form, 'Add when the sale opens or when it ships.');
       const n = { ...e0, shop: shop.get(), type: type.get(), sale: sale.value, delivery: del2.value.trim(), price: price.value === '' ? null : Number(price.value), paid: paid.value === '' ? null : Number(paid.value), bought: bought.get().length > 0, cover: cv.value ? { url: cv.value } : null };
       if (i == null) b.editions.push(n); else b.editions[Number(i)] = n; commit(); close(); toast('Saved ✦'); });
+    return form;
+  }, { wide: true });
+}
+
+// ---------------------------------------------------------------- series set sales
+// "Add a special edition sale" first asks whether it's for one book or a whole series sold together.
+export function saleStart() {
+  modal('A special edition sale', (close) => h('div', { class: 'v-form' },
+    h('p', { class: 'v-p' }, 'Is the sale for one book, or a whole series sold together as a set?'),
+    h('div', { class: 'v-actions v-salepick' },
+      h('button', { type: 'button', class: 'v-btn ghost', onclick: () => { close(); editionForm(null); } }, 'A single book'),
+      h('button', { type: 'button', class: 'v-btn', onclick: () => { close(); setForm(null); } }, 'A whole series ✦'))));
+}
+// a set of special editions sold together (e.g. The Ashen Series). It doesn't need any of the
+// books in your library; if you add them later with the same series name, the set links to that series.
+export function setForm(id) {
+  const L = lib(); L.sets = L.sets || [];
+  const at = id == null ? -1 : L.sets.findIndex((x) => x.id === id);
+  if (id != null && at < 0) return;
+  const e0 = at < 0 ? { id: uid(), name: '', author: '', count: null, shop: 'Fairyloot', sale: '', delivery: '', price: null, paid: null, bought: false, cover: null } : structuredClone(L.sets[at]);
+  modal(at < 0 ? 'A series set sale' : 'This series set', (close) => {
+    const names = seriesNames();
+    const name = textIn(e0.name, 'The Ashen Series', 'text', { list: 'v-setnames' });
+    const au = textIn(e0.author, 'Demi Winters');
+    const cnt = textIn(e0.count ?? '', 'How many books', 'number', { min: 1, step: 1 });
+    const shop = chips([['Fairyloot', 'Fairyloot'], ['Waterstones', 'Waterstones']], e0.shop || 'Fairyloot');
+    const sale = textIn(e0.sale, '', 'datetime-local'), del2 = textIn(e0.delivery, 'March-May 2027');
+    const price = textIn(e0.price ?? '', '£', 'number', { min: 0, step: '0.01' }), paid = textIn(e0.paid ?? '', 'If different', 'number', { min: 0, step: '0.01' });
+    const bought = chips([['yes', '✓ Bought it']], e0.bought ? ['yes'] : [], true);
+    const cv = textIn(e0.cover?.url || '', 'Link to the set\'s cover picture (optional)', 'url');
+    const form = h('form', { class: 'v-form', novalidate: true },
+      h('datalist', { id: 'v-setnames' }, names.map((n) => h('option', { value: n }))),
+      field('Name of the set', name), h('div', { class: 'v-grid2' }, field('Author', au), field('Books in the set', cnt)),
+      field('Shop', shop), h('div', { class: 'v-grid2' }, field('Sale opens', sale), field('Ships', del2), field('Price', price), field('Paid', paid)), field('', bought), field('Set cover', cv),
+      actions(at < 0 ? null : async () => { if (await confirmBox('Delete this sale?')) { L.sets.splice(at, 1); commit(); close(); } }, 'Save ✦'));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!name.value.trim()) return err(form, 'Give the set a name, like the series name.');
+      if (!sale.value && !del2.value.trim()) return err(form, 'Add when the sale opens or when it ships.');
+      const url = cv.value.trim();
+      const n = { ...e0, name: name.value.trim(), author: au.value.trim(), count: cnt.value === '' ? null : Math.max(1, Math.round(Number(cnt.value)) || 1), shop: shop.get(), sale: sale.value, delivery: del2.value.trim(),
+        price: price.value === '' ? null : Number(price.value), paid: paid.value === '' ? null : Number(paid.value), bought: bought.get().length > 0, cover: /^https:\/\//i.test(url) ? { url } : null };
+      if (at < 0) L.sets.push(n); else L.sets[at] = n; commit(); close(); toast('Saved ✦');
+    });
     return form;
   }, { wide: true });
 }
