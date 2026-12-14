@@ -80,19 +80,26 @@ function bell(tdy) {
 
 // ---------------------------------------------------------------- 2. title, index, elixir, arcana
 export function yearReads(yr) {
-  const xs = books().map(R);
+  const xs = books().map(R).filter((x) => x.st !== 'trash');
   const ey = (x) => (x.dE || x.dS || '').slice(0, 4);
+  // every read-through finished this year counts (a book read twice counts twice, like the Archive);
+  // the last read of a book you then DNF'd doesn't. `read` is each of those books once, for the shelf
+  const reads = [];
+  for (const x of xs) x.rgs.forEach((g, i) => { if (g.e && g.e.startsWith(yr) && !(x.st === 'dnf' && i === x.rgs.length - 1)) reads.push({ x, g, first: x.rgs.findIndex((h) => h.e) === i }); });
+  const lastEnd = new Map();
+  for (const r of reads) if (!lastEnd.has(r.x) || r.g.e > lastEnd.get(r.x)) lastEnd.set(r.x, r.g.e);
   return {
-    read: xs.filter((x) => x.st === 'finished' && x.dE && ey(x) === yr),
+    reads, lastEnd,
+    read: [...lastEnd.keys()],
     dnf: xs.filter((x) => x.st === 'dnf' && ey(x) === yr),
   };
 }
 function dash(yr, now) {
-  const { read, dnf } = yearReads(yr);
-  const nRead = read.length, nFave = read.filter((x) => x.fv).length, nDnf = dnf.length;
-  // re-reads: books finished this year that you'd also finished in an earlier year (and how many of those are faves)
-  const reread = read.filter((x) => x.rgs.some((g) => g.e && g.e.slice(0, 4) < yr));
-  const nRe = reread.length, nReFave = reread.filter((x) => x.fv).length;
+  const { reads, read, dnf } = yearReads(yr);
+  const nRead = reads.length, nFave = read.filter((x) => x.fv).length, nDnf = dnf.length;
+  // re-reads: reads this year that weren't the book's first finished read (and how many of those are faves)
+  const reread = reads.filter((r) => !r.first);
+  const nRe = reread.length, nReFave = reread.filter((r) => r.x.fv).length;
   const logs = allLogs((l) => l.date.startsWith(yr));
   const pages = sum(logs.map((l) => l.pages)), mins = sum(logs.map((l) => l.mins));
   const hrs = Math.floor(mins / 60), mm = mins - hrs * 60;
@@ -166,7 +173,7 @@ function rhythm(yr, now, tdy) {
   const lr = runs.find((r) => r.length === lng);
   const lrA = lr[0], lrB = lr[lr.length - 1];
   const last = DY[nDays - 1]; const lastDay = last.day;
-  const yIso = iso(new Date(now.getTime() - dayMs));
+  const yIso = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
   const cur = lastDay === tdy || lastDay === yIso ? runs[runs.length - 1].length : 0;
   const ago = dayNo - dayOfYear(parse(lastDay));
   const agoT = ago === 0 ? 'today' : ago === 1 ? 'yesterday' : `${ago} days ago`;
@@ -232,7 +239,7 @@ function constellation(pct) {
 const auLinks = (x) => join(x.aus.map((a) => aLink(L.author(a), a, 'wd-bauth')), ', ');
 const ftags = (x) => html`${x.gs.map((g) => aLink(L.genre(g), g, 'g'))}${x.ts.slice(0, 4).map((t) => aLink(L.trope(t), t))}`;
 function flipFront(x, name, extra) {
-  return html`<div class="wd-ff2"><details class="wd-ftog" name="${name}"><summary></summary></details><div class="wd-frame">${hasPic(x.cover) ? img(x.cover, html`class="wd-cover"`) : html`<div class="wd-cover wd-nocover">✦</div>`}</div><a class="internal-link wd-btitle" href="${L.book(x.b)}">${x.name}</a><div class="wd-auths">${auLinks(x)}</div>${extra}</div>`;
+  return html`<div class="wd-ff2"><details class="wd-ftog" name="${name}"><summary></summary></details><div class="wd-frame">${hasPic(x.cover) ? img(x.cover, html`class="wd-cover"`) : html`<div class="wd-cover wd-nocover">✦</div>`}</div><a class="internal-link wd-btitle" href="${L.book(x.b)}"><span class="wd-btx">${x.name}</span></a><div class="wd-auths">${auLinks(x)}</div>${extra}</div>`;
 }
 function flipBack(x, name, inner) {
   return html`<div class="wd-fb"><details class="wd-fback" name="${name}"><summary></summary></details><span class="wd-fbt"><a class="internal-link" href="${L.book(x.b)}">${x.name}</a></span><span class="wd-fby">${auLinks(x)}</span>${x.se ? html`<span class="wd-fser"><a class="internal-link" href="${L.series(x.se)}">${x.se}${x.sn ? ' #' + x.sn : ''}</a></span>` : none}<span class="wd-frule"></span>${inner}<span class="wd-ftags">${ftags(x)}</span>${bpop(x)}<a class="internal-link wd-fopen" href="${L.book(x.b)}">Open ✦</a></div>`;
@@ -240,7 +247,7 @@ function flipBack(x, name, inner) {
 const homeRibs = (x) => ribs(x, { status: false });
 function openGrimoires(tdy) {
   const yNow = tdy.slice(0, 4), yPrev = String(Number(yNow) - 1);
-  const wk = iso(new Date(parse(tdy).getTime() - 7 * dayMs));
+  const wk = (() => { const d = parse(tdy); return iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 7)); })();
   const xs = books().map(R).filter((x) => x.st === 'reading').sort(by((x) => -x.pct));
   const BK = xs.map((x) => {
     const E = x.log.filter((l) => l.date.startsWith(yNow) || l.date.startsWith(yPrev));
@@ -254,7 +261,7 @@ function openGrimoires(tdy) {
     const x = r.x;
     const m = r.etaMin > 0 ? r.etaMin : x.tp > x.cp && tp > 0 && tm > 0 ? Math.round(((x.tp - x.cp) * tm) / tp) : 0;
     const eta = x.tp > 0 && x.cp >= x.tp ? '✦ The last page is turned ✦' : m > 0 ? html`<span class="wd-etat">${Math.floor(m / 60) > 0 ? `${Math.floor(m / 60)}h ` : ''}${m - Math.floor(m / 60) * 60}m</span><span class="wd-etal">until the last page</span>` : none;
-    const dayN = x.dS ? Math.floor((parse(tdy) - parse(x.dS)) / dayMs) + 1 : 0;
+    const dayN = x.dS ? Math.round((parse(tdy) - parse(x.dS)) / dayMs) + 1 : 0;
     const back = html`${x.tag ? html`<span class="wd-ftl" data-s="--tl-n:${Math.max(20, Math.min(400, x.tag.length))}">${x.tag.replace(/\*\*|__/g, '')}</span>` : none}${x.rt > 0 || x.spc > 0 ? html`${stars(x.rt)}${flames(x.spc)}` : none}${x.dS ? html`<span class="wd-fsm">Started <b>${fmt.dMMM(x.dS)}</b> · day <b>${dayN}</b></span>` : none}${x.tp > x.cp ? html`<span class="wd-fsm"><b>${x.tp - x.cp}</b> ${x.tp - x.cp === 1 ? 'page' : 'pages'} to go</span>` : none}`;
     return html`<div class="wd-book wd-fbook">${homeRibs(x)}<div class="wd-fin">${flipFront(x, 'wd-flip-r', html`${constellation(x.pct)}<div class="wd-ppct">${x.pct}%</div><div class="wd-eta">${eta}</div><div class="wd-pace">${r.pace}</div>`)}${flipBack(x, 'wd-flip-r', back)}</div></div>`;
   });
@@ -263,17 +270,22 @@ function openGrimoires(tdy) {
 
 // ---------------------------------------------------------------- 7. the shelf (read this year)
 function theShelf(yr) {
-  const xs = yearReads(yr).read.sort(by((x) => x.dE, -1));
-  const n = xs.length;
+  const Y = yearReads(yr);
+  const xs = Y.read.sort(by((x) => Y.lastEnd.get(x), -1));
+  const n = Y.reads.length;
+  // books read more than once this year still get one card: say so under the count
+  const times = new Map(); for (const r of Y.reads) times.set(r.x, (times.get(r.x) || 0) + 1);
+  const multi = [...times.values()].filter((t) => t > 1), more = multi.length;
+  const howOften = multi.every((t) => t === 2) ? 'twice' : 'more than once';
   const cards = xs.map((x) => html`<div class="wd-book wd-fbook">${homeRibs(x)}<div class="wd-fin">${flipFront(x, 'wd-flip-s', html`<span class="bs-stars wd-fst" data-s="--r:${x.rt * 20}%"></span>`)}${flipBack(x, 'wd-flip-s', html`${stars(x.rt)}${flames(x.spc)}<span class="wd-fsm">Finished <b>${fmt.dMMMy(x.dE)}</b></span>`)}</div></div>`);
-  return B.table([' '], [[html`<div class="wd-card wd-reading wd-shelf wd-last"><div class="wd-ct">The shelf</div><div class="wd-sub">${n}${n === 1 ? ' book' : ' books'} read in ${yr}</div><div class="wd-books">${cards}</div></div>`]]);
+  return B.table([' '], [[html`<div class="wd-card wd-reading wd-shelf wd-last"><div class="wd-ct">The shelf</div><div class="wd-sub">${n}${n === 1 ? ' book' : ' books'} read in ${yr}${more > 0 ? ` · ${more} ${more === 1 ? 'book' : 'books'} read ${howOften}` : ''}</div><div class="wd-books">${cards}</div></div>`]]);
 }
 
 // ---------------------------------------------------------------- 8. the prophecy + next in the stars
 function prophecy(yr, now, tdy) {
   const xs = books().map(R);
   const up = (x) => x.rel && x.rel >= tdy;
-  const nRead = yearReads(yr).read.length;
+  const nRead = yearReads(yr).reads.length;
   const nTbr = xs.filter((x) => x.st === 'tbr' && !up(x)).length;
   const dayNo = dayOfYear(now);
   const tDays = nRead > 0 ? Math.ceil(nTbr / (nRead / dayNo)) : 0;

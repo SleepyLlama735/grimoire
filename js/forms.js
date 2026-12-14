@@ -337,15 +337,15 @@ export function logForm(id) {
 
 export function editLogForm(id, i) {
   const b = getBook(id); if (!b) return;
-  const log = (b.log || []).slice().sort((x, y) => (x.date < y.date ? -1 : 1));
-  const l = log[Number(i)]; if (!l) return;
+  // i is the session's place in the book's own log (as the book page lists it), not a sorted copy
+  const l = (b.log || [])[Number(i)]; if (!l) return;
   modal('A reading session', (close) => {
     const L = l.how === 'listen';
     const date = textIn(l.date, '', 'date'); const pages = textIn((L ? l.heard : l.pages) ?? 0, '0', 'number', { min: 0 }); const mins = timeIn(l.minutes ?? 0);
     const form = h('form', { class: 'v-form', novalidate: true }, h('p', { class: 'v-p' }, L ? `${b.title} · ∿ listened` : b.title), field('When', date), h('div', { class: 'v-grid2' }, field(L ? 'Pages it covered' : 'Pages read', pages), field(L ? 'Time listening' : 'Time read', mins.el)),
       h('div', { class: 'v-actions' }, h('button', { type: 'button', class: 'v-link danger', onclick: async () => { if (await confirmBox('Delete this reading session?')) { b.log = b.log.filter((x) => x !== l); commit(); close(); } } }, 'Delete'),
         h('button', { type: 'submit', class: 'v-go' }, 'Save ☾')));
-    form.addEventListener('submit', (e) => { e.preventDefault(); Object.assign(l, L ? { date: date.value || l.date, heard: Number(pages.value) || 0, minutes: mins.get() } : { date: date.value || l.date, pages: Number(pages.value) || 0, minutes: mins.get() }); commit(); close(); });
+    form.addEventListener('submit', (e) => { e.preventDefault(); Object.assign(l, L ? { date: date.value || l.date, heard: Number(pages.value) || 0, minutes: mins.get() } : { date: date.value || l.date, pages: Number(pages.value) || 0, minutes: mins.get() }); b.log.sort((x, y) => (x.date || '').localeCompare(y.date || '')); commit(); close(); });
     return form;
   });
 }
@@ -421,14 +421,41 @@ export function authorForm(name) {
 export function seriesForm(name) {
   const sInfo = structuredClone(lib().series[name] || {});
   modal(name, (close) => {
+    const nm = textIn(name, 'Series name');
     const total = textIn(sInfo.booksInSeries ?? '', 'Leave empty to count your books', 'number', { min: 1 });
     const read = textIn(sInfo.booksRead ?? '', 'Leave empty to count finished books', 'number', { min: 0 });
     const type = chips([['', 'Work it out'], ['standalones', 'Standalones'], ['duology', 'Duology'], ['trilogy', 'Trilogy'], ['quartet', 'Quartet'], ['series', 'Series']], sInfo.type || '');
     const st = chips([['', 'Work it out for me'], ['reading', 'Reading'], ['paused', 'Paused'], ['waiting', 'Bookless void'], ['tbr', 'TBR'], ['complete', 'Complete'], ['dnf', 'Dropped']], sInfo.status || '');
     const page = chips([['yes', 'Yes'], ['no', 'No, just the pop-up']], sInfo.noPage ? 'no' : 'yes');
-    const form = h('form', { class: 'v-form', novalidate: true }, h('div', { class: 'v-grid2' }, field('Books in the series', total), field('Books read', read)), field('Kind', type), field('Status', st), field('Its own page', page, 'Recaps, characters and the rest are kept, just hidden, while this is off'),
-      h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Save ✦')));
-    form.addEventListener('submit', (e) => { e.preventDefault(); lib().series[name] = { ...sInfo, booksInSeries: total.value ? Number(total.value) : null, booksRead: read.value ? Number(read.value) : null, type: type.get(), status: st.get(), noPage: page.get() === 'no' }; commit(); close(); toast('Saved ✦'); });
+    const err = h('p', { class: 'v-err', role: 'alert', hidden: true });
+    const form = h('form', { class: 'v-form', novalidate: true }, field('Name', nm, 'Renaming moves its recaps, characters and everything else across, and renames it on every book in it'),
+      h('div', { class: 'v-grid2' }, field('Books in the series', total), field('Books read', read)), field('Kind', type), field('Status', st), field('Its own page', page, 'Recaps, characters and the rest are kept, just hidden, while this is off'),
+      err, h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Save ✦')));
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const L = lib();
+      const info = { ...sInfo, booksInSeries: total.value ? Number(total.value) : null, booksRead: read.value ? Number(read.value) : null, type: type.get(), status: st.get(), noPage: page.get() === 'no' };
+      const to = nm.value.trim().replace(/\s+/g, ' ').slice(0, 200);
+      if (!to || to === name) { L.series[name] = info; commit(); close(); toast('Saved ✦'); return; }
+      if (['standalone', 'series'].includes(to.toLowerCase())) { err.hidden = false; err.textContent = 'That word is kept for books that aren\'t in a series. Pick another name.'; return; }
+      // a series by that name already: put the two together (lists joined, this form's choices win where set)
+      const there = L.series[to] || (L.books.some((b) => b.series === to) ? {} : null);
+      if (there && !(await confirmBox(`There's already a series called “${to}”. Put the two together?`, 'Put them together'))) return;
+      let out = info;
+      if (there) {
+        out = { ...there };
+        for (const [k, v] of Object.entries(info)) {
+          if (Array.isArray(v)) out[k] = [...(Array.isArray(there[k]) ? there[k] : []), ...v];
+          else if (v && typeof v === 'object') out[k] = { ...(there[k] && typeof there[k] === 'object' ? there[k] : {}), ...v };
+          else if (v !== null && v !== '' && v !== undefined && !(k === 'noPage' && v === false && there.noPage)) out[k] = v;
+        }
+      }
+      for (const b of L.books) if (b.series === name) b.series = to;
+      for (const st2 of L.sets || []) if (st2.name === name) st2.name = to;
+      L.series[to] = out; delete L.series[name];
+      commit(); close(); toast('Renamed ✦');
+      if (location.hash === `#/series/${encodeURIComponent(name)}`) location.hash = `#/series/${encodeURIComponent(to)}`;
+    });
     return form;
   });
 }
@@ -478,7 +505,7 @@ export function manhwaForm(existing) {
       e.preventDefault();
       if (!f.title.value.trim()) return err(form, 'Give it a title first.');
       Object.assign(m, { title: f.title.value.trim(), story: f.story.value.trim(), art: f.art.value.trim(), platform: f.platform.value.trim(), cover: f.cover.get(), caption: f.caption.value.trim(),
-        shelf: f.shelf.get(), rating: f.rating.value === '' ? null : Math.min(10, Math.max(0, Number(f.rating.value))), ratingWords: f.ratingWords.value.trim(), fave: f.fave.get().length > 0, faveOn: f.fave.get().length > 0 ? (m.faveOn || todayISO()) : '',   // faveOn: when it became a fave (for the archive's "new fave")
+        shelf: f.shelf.get(), rating: f.rating.value === '' ? null : Math.min(10, Math.max(0, Number(f.rating.value))), ratingWords: f.ratingWords.value.trim(), fave: f.fave.get().length > 0, faveOn: f.fave.get().length > 0 ? (m.faveOn || (m.fave ? '' : todayISO())) : '',   // faveOn: when it became a fave (for the archive's "new fave")
         pubStatus: f.pub.get(), updateDay: f.day.value, latestChapter: f.latest.value === '' ? null : Number(f.latest.value), genres: f.genres.get(), tropes: f.tropes.get(), leftOff: f.leftOff.value, notes: f.notes.value });
       { const rs = (m.reads || []).filter((r) => r.start); const r = rs[rs.length - 1] || (m.reads = [...(m.reads || []), { start: (m.log || []).map((l) => l.date).filter(Boolean).sort()[0] || todayISO(), end: '' }], m.reads[m.reads.length - 1]); const v = f.onCh.value === '' ? 0 : Math.max(0, Math.round(Number(f.onCh.value)) || 0); if (v) r.before = v; else delete r.before; }
       if (m.shelf === 'finished' || m.shelf === 'dropped') { const r = m.reads.find((x) => !x.end); if (r) r.end = todayISO(); }

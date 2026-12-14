@@ -3700,3 +3700,8 @@ body.vault-enchanted .bc-rel-lt { display: block; }
 .up .up-edit:hover, .up .up-edit:focus-visible { text-decoration-style: solid; }
 .up .up-qr[data-act] { cursor: pointer; }
 .up .up-spot .up-edit, .up .up-next .up-edit { display: block; }
+
+/* homepage cards: the title's box is bigger than its words (two whole lines on dark themes, the ribbon's ends on light),
+   so only the words themselves open the book; a click on the space around them turns the card */
+html body .witch-dash .wd-fbook a.wd-btitle { pointer-events: none !important; }
+html body .witch-dash .wd-fbook:not(:has(.wd-ftog[open])) a.wd-btitle .wd-btx { pointer-events: auto; cursor: pointer; }

@@ -198,7 +198,7 @@ function migrate(d) {
   const b = blank();
   const lib = { ...b, ...(d || {}) };
   lib.settings = { ...b.settings, ...(lib.settings || {}) };
-  for (const k of ['books', 'quotes', 'manhwa', 'hearts', 'looseLog']) if (!Array.isArray(lib[k])) lib[k] = [];
+  for (const k of ['books', 'quotes', 'manhwa', 'hearts', 'looseLog', 'sets', 'subs']) if (!Array.isArray(lib[k])) lib[k] = [];
   for (const k of ['authors', 'series', 'crowning']) if (!lib[k] || typeof lib[k] !== 'object') lib[k] = {};
   return lib;
 }
@@ -219,7 +219,16 @@ async function save() {
     const meta = await (await api(`${API}/files/${mainId}?fields=modifiedTime`)).json();
     const prev = await (await download(mainId)).text();
     await upload(`version-${new Date().toISOString().replace(/[:.]/g, '-')}.json`, prev, 'application/json');
-    if (meta.modifiedTime !== mainModified) emit('conflict');   // the other device's version was just kept in Versions
+    if (meta.modifiedTime !== mainModified) {
+      // another device saved since this one loaded: ask which to keep. Both are kept in Earlier versions either way.
+      const pick = askConflict ? await askConflict() : 'mine';
+      if (pick === 'theirs') {
+        await upload(`version-${new Date().toISOString().replace(/[:.]/g, '-')}-here.json`, JSON.stringify(state.lib), 'application/json');
+        state.lib = migrate(JSON.parse(prev)); mainModified = meta.modifiedTime; dirty = false;
+        emit('lib'); setStatus('saved');
+        return;
+      }
+    }
     const r = await upload(MAIN, JSON.stringify(state.lib), 'application/json', mainId);
     mainModified = r.modifiedTime;
     pruneVersions().catch(() => {});
@@ -242,6 +251,21 @@ async function pruneVersions() {
   for (const f of v) if (!keep.has(f.id)) await remove(f.id);
 }
 export const hasUnsaved = () => dirty || saving;
+// what to do when another device saved first: set by the app, answers 'mine' or 'theirs'
+let askConflict = null;
+export function onConflict(fn) { askConflict = fn; }
+// coming back to the app: if another device has saved since, bring its version in (only when nothing here is waiting
+// to be saved, the sign-in pass is still good, and canSwap() says no form is open)
+export async function checkForNewer(canSwap = () => true) {
+  if (demo || wiping || !mainId || dirty || saving || !token || Date.now() >= tokenExp) return false;
+  const meta = await (await api(`${API}/files/${mainId}?fields=modifiedTime`)).json();
+  if (!meta.modifiedTime || meta.modifiedTime === mainModified) return false;
+  const data = await (await download(mainId)).json();
+  if (dirty || saving || !canSwap()) return false;
+  state.lib = migrate(data); mainModified = meta.modifiedTime;
+  emit('lib');
+  return true;
+}
 
 // ---------------------------------------------------------------- versions
 export async function listVersions() {

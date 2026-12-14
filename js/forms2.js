@@ -189,8 +189,8 @@ export function setForm(id) {
   const e0 = at < 0 ? { id: uid(), name: '', author: '', count: null, shop: 'Fairyloot', sale: '', delivery: '', price: null, paid: null, bought: false, cover: null } : structuredClone(L.sets[at]);
   modal(at < 0 ? 'A series set sale' : 'This series set', (close) => {
     const names = seriesNames();
-    const name = textIn(e0.name, 'The Ashen Series', 'text', { list: 'v-setnames' });
-    const au = textIn(e0.author, 'Demi Winters');
+    const name = textIn(e0.name, 'Series name', 'text', { list: 'v-setnames' });
+    const au = textIn(e0.author, 'Author');
     const cnt = textIn(e0.count ?? '', 'How many books', 'number', { min: 1, step: 1 });
     const shop = chips([['Fairyloot', 'Fairyloot'], ['Waterstones', 'Waterstones']], e0.shop || 'Fairyloot');
     const sale = textIn(e0.sale, '', 'datetime-local'), del2 = textIn(e0.delivery, 'March-May 2027');

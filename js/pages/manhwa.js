@@ -8,6 +8,8 @@ import { lib } from '../store.js?v=202612011845';
 import { todayISO, parse, iso, dayMs, fmt, MONTHS, MON, WD, WDL, wdIdx, uniq, by, sum, lc } from '../rows.js?v=202612011845';
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+// move a YYYY-MM-DD date by whole calendar days (safe across the clock changes, unlike adding 24 hours)
+const addDays = (s, n) => { const d = parse(s); return iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)); };
 export function M(m) {
   const R = (m.reads || []).filter((r) => r.start);
   const nR = R.length;
@@ -23,7 +25,7 @@ export function M(m) {
   const wd = DAYS.findIndex((d) => lc(m.updateDay).startsWith(d)) + 1;
   const today = new Date();
   const dleft = wd ? (wd - (wdIdx(today) + 1) + 7) % 7 : 0;
-  const d28 = iso(new Date(today.getTime() - 28 * dayMs));
+  const d28 = iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 28));
   // chapters a week, averaged over the time you've actually been logging (at least a week, at most four)
   const recent = LG.filter((l) => l.date >= d28);
   const since = recent.length ? Math.max(7, Math.round((today - parse(recent[0].date)) / dayMs) + 1) : 28;
@@ -45,11 +47,11 @@ export function manhwaDash() {
   const tdy = todayISO();
   const DS = new Set(xs.flatMap((x) => x.LG.map((l) => l.date)));
   const off = DS.has(tdy) ? 0 : 1;
-  let streak = 0; while (streak < 100 && DS.has(iso(new Date(Date.now() - (streak + off) * dayMs)))) streak++;
+  let streak = 0; while (streak < 100 && DS.has(addDays(tdy, -(streak + off)))) streak++;
   const count = (s) => xs.filter((x) => x.shelf === s).length;
   // best run of reading days ever
   const sorted = [...DS].sort(); let best = 0, run = 0, prev = '';
-  for (const d of sorted) { run = prev && iso(new Date(parse(prev).getTime() + dayMs)) === d ? run + 1 : 1; best = Math.max(best, run); prev = d; }
+  for (const d of sorted) { run = prev && addDays(prev, 1) === d ? run + 1 : 1; best = Math.max(best, run); prev = d; }
   const readToday = DS.has(tdy);
   const seal = html`<div class="mh-sk-w"><div class="mh-sk${streak ? '' : ' none'}"><b>${streak}</b><span>${streak === 1 ? 'day' : 'days'}</span></div><div class="mh-sk-tx"><span class="mh-sk-h">${streak >= 2 ? 'on a roll ✦' : streak === 1 ? 'a streak begins ✦' : 'start a streak ✦'}</span><small>${streak === 0 ? 'log a chapter today to begin' : readToday ? `read today ✓${best > streak ? ` · best ${best}` : ' · your best yet'}` : `read today to make it ${streak + 1}${best > streak ? ` · best ${best}` : ''}`}</small></div></div>`;
   const live = xs.filter((x) => (x.shelf === 'reading' || x.shelf === 'caught') && x.wd > 0 && !['completed', 'hiatus', 'season break'].includes(x.ps)).sort((a, b) => a.dleft - b.dleft || a.name.localeCompare(b.name));

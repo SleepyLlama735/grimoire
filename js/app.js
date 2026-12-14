@@ -7,7 +7,9 @@ if (window.top !== window.self) {
 import './float.js?v=202612011845';
 import './taptips.js?v=202612011845';
 import { h, toast } from './util.js?v=202612011845';
+import { modal } from './ui.js?v=202612011845';
 import { state, onChange, signIn, startDemo, hasUnsaved, isDemo, lib, commit, remembered, resume, renew } from './store.js?v=202612011845';
+import * as store from './store.js?v=202612011845';   // the newer helpers are looked up softly, so an older cached store.js can't stop the app opening
 import { CLIENT_ID } from './config.js?v=202612011845';
 import { mount } from './html.js?v=202612011845';
 import { clearMemo } from './rows.js?v=202612011845';
@@ -133,6 +135,33 @@ const reconnect = () => { if (state.status === 'expired') renew().catch((e) => t
 saveNote.addEventListener('click', reconnect);
 saveNote.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); reconnect(); } });
 
+// ---------------------------------------------------------------- more than one device
+// coming back to this tab: bring in anything another device saved meanwhile (not while a form is open)
+const formOpen = () => !!document.querySelector('body > .v-back');
+let lastLook = 0;
+const lookForNewer = () => {
+  if (document.hidden || formOpen() || Date.now() - lastLook < 20000) return;
+  lastLook = Date.now();
+  if (!store.checkForNewer) return;
+  store.checkForNewer(() => !formOpen()).then((got) => { if (got) toast('Brought in the changes from your other device ☾'); }).catch(() => {});
+};
+addEventListener('focus', lookForNewer);
+document.addEventListener('visibilitychange', lookForNewer);
+// saving would replace changes another device made: ask. Closing the box keeps what's here (the other version is kept either way)
+store.onConflict?.(() => new Promise((res) => {
+  let done = false;
+  const pick = (v) => { if (!done) { done = true; res(v); } };
+  modal('Changed on another device', (close) => h('div', null,
+    h('p', { class: 'v-p' }, 'Your library was changed on another device after this one opened it. Which do you want to keep? The other one is saved in Settings › Earlier versions, so nothing is lost.'),
+    h('div', { class: 'v-row v-center' },
+      h('button', { type: 'button', class: 'v-btn ghost', onclick: () => { close(); pick('theirs'); } }, 'The other device\'s'),
+      h('button', { type: 'button', class: 'v-btn', onclick: () => { close(); pick('mine'); } }, 'What\'s here'))));
+  const back = [...document.querySelectorAll('body > .v-back')].at(-1);
+  if (!back) { pick('mine'); return; }
+  const watch = new MutationObserver(() => { if (!back.isConnected) { watch.disconnect(); pick('mine'); } });
+  watch.observe(document.body, { childList: true });
+}));
+
 // ---------------------------------------------------------------- sign in
 function gate(msg) {
   const notSet = CLIENT_ID.startsWith('PASTE');
@@ -162,7 +191,6 @@ function gate(msg) {
 
 onChange((kind) => {
   if (kind === 'lib') render();
-  else if (kind === 'conflict') toast('Your library was also changed on another device. That version is kept in Settings › Earlier versions.');
   else if (kind === 'status') { if (state.status === 'loading') view.replaceChildren(h('div', { class: 'v-gate' }, h('div', { class: 'v-loading' }, '☾ opening your grimoire…'))); else showSave(); }
 });
 // every fresh load (or refresh) opens on the homepage

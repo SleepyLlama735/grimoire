@@ -11,6 +11,8 @@ import { moodColour, DNF_WHY } from '../extras.js?v=202612011845';
 import { book as getBook } from '../store.js?v=202612011845';
 import { seriesBooks, seriesState } from './series.js?v=202612011845';
 
+// move a YYYY-MM-DD date by whole calendar days (safe across the clock changes, unlike adding 24 hours)
+const addDays = (s, n) => { const d = parse(s); return iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)); };
 const hmS = (m) => { m = Math.round(m || 0); return `${Math.floor(m / 60)}h ${m % 60}m`; };
 export function archiveYears() {
   const ys = new Set();
@@ -118,7 +120,7 @@ export function archivePage(Y) {
     if (run.length) runs.push(run);
     const lr = runs.reduce((a, r) => (r.length > a.length ? r : a), []);
     let dry = { n: 0, a: '', b: '' };
-    for (let i = 1; i < ds.length; i++) { const gap = Math.round((parse(ds[i]) - parse(ds[i - 1])) / dayMs) - 1; if (gap > dry.n) dry = { n: gap, a: iso(new Date(parse(ds[i - 1]).getTime() + dayMs)), b: iso(new Date(parse(ds[i]).getTime() - dayMs)) }; }
+    for (let i = 1; i < ds.length; i++) { const gap = Math.round((parse(ds[i]) - parse(ds[i - 1])) / dayMs) - 1; if (gap > dry.n) dry = { n: gap, a: addDays(ds[i - 1], 1), b: addDays(ds[i], -1) }; }
     const byDay = new Map(); for (const l of d.logs) { const k = l.date.slice(0, 10); if (!byDay.has(k)) byDay.set(k, { p: 0, m: 0, b: [] }); const r = byDay.get(k); r.p += l.pages; r.m += l.mins; r.b.push(l.name); }
     const arr = [...byDay.entries()];
     const mar = arr.reduce((a, e) => (e[1].m > (a?.[1].m ?? -1) ? e : a), null);
@@ -302,8 +304,8 @@ function manhwaYear(Y) {
   const started = R0.filter((r) => r.start.startsWith(Y)).length, finished = R0.filter((r) => (r.end || '').startsWith(Y)).length;
   // longest run of manhwa days this year
   let best = 0, bestEnd = '', run = 0, prev = '';
-  for (const d of [...mDays].sort()) { run = prev && iso(new Date(parse(prev).getTime() + dayMs)) === d ? run + 1 : 1; if (run > best) { best = run; bestEnd = d; } prev = d; }
-  const bestStart = best ? iso(new Date(parse(bestEnd).getTime() - (best - 1) * dayMs)) : '';
+  for (const d of [...mDays].sort()) { run = prev && addDays(prev, 1) === d ? run + 1 : 1; if (run > best) { best = run; bestEnd = d; } prev = d; }
+  const bestStart = best ? addDays(bestEnd, -(best - 1)) : '';
   const perM = mons.map((mm) => sum(LG.filter((l) => l.date.slice(5, 7) === mm).map((l) => l.chapters)));
   const bm = perM.indexOf(Math.max(...perM));
   const byM = new Map(); LG.forEach((l) => byM.set(l.m, (byM.get(l.m) || 0) + l.chapters));
