@@ -3705,3 +3705,7 @@ body.vault-enchanted .bc-rel-lt { display: block; }
    so only the words themselves open the book; a click on the space around them turns the card */
 html body .witch-dash .wd-fbook a.wd-btitle { pointer-events: none !important; }
 html body .witch-dash .wd-fbook:not(:has(.wd-ftog[open])) a.wd-btitle .wd-btx { pointer-events: auto; cursor: pointer; }
+/* the back's genre/trope row sat above the turn-back layer as one wide strip, so a click between or beside the tags
+   did nothing: the gaps now turn the card back, the tags themselves still open their pages */
+html body .witch-dash .wd-fbook .wd-fb .wd-ftags { pointer-events: none !important; }
+html body .witch-dash .wd-fbook:has(.wd-ftog[open]) .wd-fb .wd-ftags a { pointer-events: auto !important; }
