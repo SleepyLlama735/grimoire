@@ -3709,3 +3709,155 @@ html body .witch-dash .wd-fbook:not(:has(.wd-ftog[open])) a.wd-btitle .wd-btx { 
    did nothing: the gaps now turn the card back, the tags themselves still open their pages */
 html body .witch-dash .wd-fbook .wd-fb .wd-ftags { pointer-events: none !important; }
 html body .witch-dash .wd-fbook:has(.wd-ftog[open]) .wd-fb .wd-ftags a { pointer-events: auto !important; }
+
+/* =====================================================================
+   BOOKSHELF: the line at the top, the year menu and the "nothing here" note follow the filter pill that's on
+   (TBR, Faves and DNF pages start on their own pill). Every version is drawn; these rules show the right one.
+   ===================================================================== */
+html body .bs-page .bs > .bs-sum, html body .bs-page .bs > .bs-none { display: none; }
+html body .bs-page .bs > .bs-none { text-align: center; margin: 18px auto 6px; font-style: italic; opacity: .85; }
+html body .bs-page .bs-y > summary > small { display: none; }
+.bs:has(.s-all[open]) > .bs-sum.k-all,
+.bs-page:not(.bs-open-tbr, .bs-open-fave, .bs-open-dnf) .bs:not(:has(.bs-s[open])) > .bs-sum.k-all { display: block; }
+.bs:has(.s-all[open]) > .bs-none.k-all,
+.bs-page:not(.bs-open-tbr, .bs-open-fave, .bs-open-dnf) .bs:not(:has(.bs-s[open])) > .bs-none.k-all { display: block; }
+.bs:has(.s-all[open]) .bs-y > summary > small.c-all,
+.bs-page:not(.bs-open-tbr, .bs-open-fave, .bs-open-dnf) .bs:not(:has(.bs-s[open])) .bs-y > summary > small.c-all { display: inline; }
+.bs:has(.s-all[open]) :is(.bs-yr.x-all:not([open]), .bs-dbox.x-all:not(:has(.bs-yr[open]))),
+.bs-page:not(.bs-open-tbr, .bs-open-fave, .bs-open-dnf) .bs:not(:has(.bs-s[open])) :is(.bs-yr.x-all:not([open]), .bs-dbox.x-all:not(:has(.bs-yr[open]))) { display: none !important; }
+.bs:has(.s-all[open]):has(.bs-yr.x-all[open]) > .bs-none-y,
+.bs-page:not(.bs-open-tbr, .bs-open-fave, .bs-open-dnf) .bs:not(:has(.bs-s[open])):has(.bs-yr.x-all[open]) > .bs-none-y { display: block; }
+.bs:has(.s-finished[open]) > .bs-sum.k-finished { display: block; }
+.bs:has(.s-finished[open]) > .bs-none.k-finished { display: block; }
+.bs:has(.s-finished[open]) .bs-y > summary > small.c-finished { display: inline; }
+.bs:has(.s-finished[open]) :is(.bs-yr.x-finished:not([open]), .bs-dbox.x-finished:not(:has(.bs-yr[open]))) { display: none !important; }
+.bs:has(.s-finished[open]):has(.bs-yr.x-finished[open]) > .bs-none-y { display: block; }
+.bs:has(.s-reading[open]) > .bs-sum.k-reading { display: block; }
+.bs:has(.s-reading[open]) > .bs-none.k-reading { display: block; }
+.bs:has(.s-reading[open]) .bs-y > summary > small.c-reading { display: inline; }
+.bs:has(.s-reading[open]) :is(.bs-yr.x-reading:not([open]), .bs-dbox.x-reading:not(:has(.bs-yr[open]))) { display: none !important; }
+.bs:has(.s-reading[open]):has(.bs-yr.x-reading[open]) > .bs-none-y { display: block; }
+.bs:has(.s-tbr[open]) > .bs-sum.k-tbr,
+.bs-open-tbr .bs:not(:has(.bs-s[open])) > .bs-sum.k-tbr { display: block; }
+.bs:has(.s-tbr[open]) > .bs-none.k-tbr,
+.bs-open-tbr .bs:not(:has(.bs-s[open])) > .bs-none.k-tbr { display: block; }
+.bs:has(.s-tbr[open]) .bs-y > summary > small.c-tbr,
+.bs-open-tbr .bs:not(:has(.bs-s[open])) .bs-y > summary > small.c-tbr { display: inline; }
+.bs:has(.s-tbr[open]) :is(.bs-yr.x-tbr:not([open]), .bs-dbox.x-tbr:not(:has(.bs-yr[open]))),
+.bs-open-tbr .bs:not(:has(.bs-s[open])) :is(.bs-yr.x-tbr:not([open]), .bs-dbox.x-tbr:not(:has(.bs-yr[open]))) { display: none !important; }
+.bs:has(.s-upcoming[open]) > .bs-sum.k-upcoming { display: block; }
+.bs:has(.s-upcoming[open]) > .bs-none.k-upcoming { display: block; }
+.bs:has(.s-upcoming[open]) .bs-y > summary > small.c-upcoming { display: inline; }
+.bs:has(.s-upcoming[open]) :is(.bs-yr.x-upcoming:not([open]), .bs-dbox.x-upcoming:not(:has(.bs-yr[open]))) { display: none !important; }
+.bs:has(.s-dnf[open]) > .bs-sum.k-dnf,
+.bs-open-dnf .bs:not(:has(.bs-s[open])) > .bs-sum.k-dnf { display: block; }
+.bs:has(.s-dnf[open]) > .bs-none.k-dnf,
+.bs-open-dnf .bs:not(:has(.bs-s[open])) > .bs-none.k-dnf { display: block; }
+.bs:has(.s-dnf[open]) .bs-y > summary > small.c-dnf,
+.bs-open-dnf .bs:not(:has(.bs-s[open])) .bs-y > summary > small.c-dnf { display: inline; }
+.bs:has(.s-dnf[open]) :is(.bs-yr.x-dnf:not([open]), .bs-dbox.x-dnf:not(:has(.bs-yr[open]))),
+.bs-open-dnf .bs:not(:has(.bs-s[open])) :is(.bs-yr.x-dnf:not([open]), .bs-dbox.x-dnf:not(:has(.bs-yr[open]))) { display: none !important; }
+.bs:has(.s-dnf[open]):has(.bs-yr.x-dnf[open]) > .bs-none-y,
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-yr.x-dnf[open]) > .bs-none-y { display: block; }
+.bs:has(.s-fave[open]) > .bs-sum.k-fave,
+.bs-open-fave .bs:not(:has(.bs-s[open])) > .bs-sum.k-fave { display: block; }
+.bs:has(.s-fave[open]) > .bs-none.k-fave,
+.bs-open-fave .bs:not(:has(.bs-s[open])) > .bs-none.k-fave { display: block; }
+.bs:has(.s-fave[open]) .bs-y > summary > small.c-fave,
+.bs-open-fave .bs:not(:has(.bs-s[open])) .bs-y > summary > small.c-fave { display: inline; }
+.bs:has(.s-fave[open]) :is(.bs-yr.x-fave:not([open]), .bs-dbox.x-fave:not(:has(.bs-yr[open]))),
+.bs-open-fave .bs:not(:has(.bs-s[open])) :is(.bs-yr.x-fave:not([open]), .bs-dbox.x-fave:not(:has(.bs-yr[open]))) { display: none !important; }
+.bs:has(.s-fave[open]):has(.bs-yr.x-fave[open]) > .bs-none-y,
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-yr.x-fave[open]) > .bs-none-y { display: block; }
+.bs:has(.s-rr[open]) > .bs-sum.k-rr { display: block; }
+.bs:has(.s-rr[open]) > .bs-none.k-rr { display: block; }
+.bs:has(.s-rr[open]) .bs-y > summary > small.c-rr { display: inline; }
+.bs:has(.s-rr[open]) :is(.bs-yr.x-rr:not([open]), .bs-dbox.x-rr:not(:has(.bs-yr[open]))) { display: none !important; }
+.bs:has(.s-rr[open]):has(.bs-yr.x-rr[open]) > .bs-none-y { display: block; }
+.bs:has(.s-tbr[open]) .bs-pw,
+.bs-open-tbr .bs:not(:has(.bs-s[open])) .bs-pw,
+.bs:has(.s-upcoming[open]) .bs-pw { display: none !important; }
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o0[open]) .bs-card:not(.o0),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o1[open]) .bs-card:not(.o1),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o2[open]) .bs-card:not(.o2),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o3[open]) .bs-card:not(.o3),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o4[open]) .bs-card:not(.o4),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o5[open]) .bs-card:not(.o5),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o6[open]) .bs-card:not(.o6),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o7[open]) .bs-card:not(.o7),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o8[open]) .bs-card:not(.o8),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o9[open]) .bs-card:not(.o9),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o10[open]) .bs-card:not(.o10),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o11[open]) .bs-card:not(.o11),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o12[open]) .bs-card:not(.o12),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o13[open]) .bs-card:not(.o13),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o14[open]) .bs-card:not(.o14),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o15[open]) .bs-card:not(.o15),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o16[open]) .bs-card:not(.o16),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o17[open]) .bs-card:not(.o17),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o18[open]) .bs-card:not(.o18),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o19[open]) .bs-card:not(.o19),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o20[open]) .bs-card:not(.o20),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o21[open]) .bs-card:not(.o21),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o22[open]) .bs-card:not(.o22),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o23[open]) .bs-card:not(.o23),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o24[open]) .bs-card:not(.o24),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o25[open]) .bs-card:not(.o25),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o26[open]) .bs-card:not(.o26),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o27[open]) .bs-card:not(.o27),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o28[open]) .bs-card:not(.o28),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o29[open]) .bs-card:not(.o29),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o30[open]) .bs-card:not(.o30),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o31[open]) .bs-card:not(.o31),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o32[open]) .bs-card:not(.o32),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o33[open]) .bs-card:not(.o33),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o34[open]) .bs-card:not(.o34),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o35[open]) .bs-card:not(.o35),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o36[open]) .bs-card:not(.o36),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o37[open]) .bs-card:not(.o37),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o38[open]) .bs-card:not(.o38),
+.bs-open-fave .bs:not(:has(.bs-s[open])):has(.bs-y.o39[open]) .bs-card:not(.o39) { display: none; }
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o0[open]) .bs-card:not(.o0),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o1[open]) .bs-card:not(.o1),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o2[open]) .bs-card:not(.o2),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o3[open]) .bs-card:not(.o3),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o4[open]) .bs-card:not(.o4),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o5[open]) .bs-card:not(.o5),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o6[open]) .bs-card:not(.o6),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o7[open]) .bs-card:not(.o7),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o8[open]) .bs-card:not(.o8),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o9[open]) .bs-card:not(.o9),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o10[open]) .bs-card:not(.o10),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o11[open]) .bs-card:not(.o11),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o12[open]) .bs-card:not(.o12),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o13[open]) .bs-card:not(.o13),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o14[open]) .bs-card:not(.o14),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o15[open]) .bs-card:not(.o15),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o16[open]) .bs-card:not(.o16),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o17[open]) .bs-card:not(.o17),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o18[open]) .bs-card:not(.o18),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o19[open]) .bs-card:not(.o19),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o20[open]) .bs-card:not(.o20),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o21[open]) .bs-card:not(.o21),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o22[open]) .bs-card:not(.o22),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o23[open]) .bs-card:not(.o23),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o24[open]) .bs-card:not(.o24),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o25[open]) .bs-card:not(.o25),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o26[open]) .bs-card:not(.o26),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o27[open]) .bs-card:not(.o27),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o28[open]) .bs-card:not(.o28),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o29[open]) .bs-card:not(.o29),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o30[open]) .bs-card:not(.o30),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o31[open]) .bs-card:not(.o31),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o32[open]) .bs-card:not(.o32),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o33[open]) .bs-card:not(.o33),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o34[open]) .bs-card:not(.o34),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o35[open]) .bs-card:not(.o35),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o36[open]) .bs-card:not(.o36),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o37[open]) .bs-card:not(.o37),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o38[open]) .bs-card:not(.o38),
+.bs-open-dnf .bs:not(:has(.bs-s[open])):has(.bs-y.o39[open]) .bs-card:not(.o39) { display: none; }
+/* the closed year button shows just the year, no count */
+html body .bs-page .bs-pick:not([open]) ~ .bs-alm .bs-y > summary > small { display: none !important; }
+/* book page quotes: the heart gets a bigger tap area (same look), so a near-miss still favourites instead of missing */
+html body .q-card .q-info > .q-heart { padding: 7px 9px; margin: -7px -9px; cursor: pointer; }
