@@ -92,7 +92,7 @@ export function archivePage(Y) {
     const topY = base - nb * BK;
     const crown = ratio >= 2 ? html`<path class="crown" d="M50 ${topY - 3} L48 ${topY - 13} L54 ${topY - 8} L60 ${topY - 15} L66 ${topY - 8} L72 ${topY - 13} L70 ${topY - 3} Z"/>` : n === goal ? html`<text class="spark" x="60" y="${topY - 4}">✦</text>` : none;
     const line = met ? (n > goal ? `${n - goal} over` : 'Right on target') : going ? `${goal - n} to go, so far` : `${goal - n} short, so close`;
-    const svg = html`<svg class="wa-vow-stack${met ? ' met' : ''}" viewBox="0 0 120 130" role="img" aria-label="${n} of ${goal} books, ${pct}%"><line class="gl" x1="16" y1="${lineY}" x2="104" y2="${lineY}"/><text class="gn" x="107" y="${lineY + 3}">${goal}</text>${bks}${crown}</svg>`;
+    const svg = html`<svg class="wa-vow-stack${met ? ' met' : ''}" viewBox="0 0 120 130" role="img" aria-label="${n} of ${goal} books, ${pct}%"><line class="gl" x1="16" y1="${lineY}" x2="104" y2="${lineY}"/><text class="gn" x="108" y="${lineY + 4.5}">${goal}</text>${bks}${crown}</svg>`;
     return html`<div class="wa-vow${met ? ' met' : ''}"><div class="wa-vow-fig">${svg}<span class="wa-vow-pct">${pct}%</span><span class="wa-vow-of">${n} of ${goal}</span></div><div class="wa-vow-txt"><span class="wa-vow-h">The ${Y} vow</span><span class="wa-vow-line">${line}</span><span class="wa-vow-sub">${edit('change the goal')}</span></div></div>`;
   })();
 

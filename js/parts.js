@@ -58,18 +58,29 @@ export function bpop(x) {
 }
 
 // a bookshelf card (bookshelf, genre/trope pages, TBR/fave/trash dashes)
+// which years a read belongs to on the shelf: the year it was finished; a read still going counts in every year from
+// its start up to this one; one that stopped without an end date (a DNF, say) counts in the year it began
+const readYears = (x, ty) => x.rgs.map((g, i) => {
+  if (g.e) return [g.e.slice(0, 4)];
+  const s = Number(g.s.slice(0, 4));
+  const going = i === x.rgs.length - 1 && (x.st === 'reading' || x.st === 'paused');
+  return going ? Array.from({ length: Math.max(1, ty - s + 1) }, (_, k) => String(s + k)) : [g.s.slice(0, 4)];
+});
 export function shelfCard(x, { ty, fmtClass = '', search = null, withPop = true } = {}) {
   const tl = aLink(L.book(x.b), x.name);
-  const oCls = x.yrs.map((y) => 'o' + (ty - Number(y))).join(' ');
+  const rys = readYears(x, ty);
+  const oCls = [...new Set(rys.flat())].map((y) => 'o' + (ty - Number(y))).join(' ');
+  // a read that began in an earlier year than it ended: a small "started in 2025" stamp on the card's bottom edge,
+  // shown while you look at the year it ended
+  const fromTabs = x.rgs.filter((g) => g.e && g.s.slice(0, 4) < g.e.slice(0, 4)).map((g) => html`<span class="bs-from o${ty - Number(g.e.slice(0, 4))}">started in ${g.s.slice(0, 4)}</span>`);
   const rb = x.rt >= 5 ? '5' : x.rt >= 4 ? '4' : x.rt >= 3 ? '3' : x.rt > 0 ? '2' : '0';
   const cov = hasPic(x.cover) ? img(x.cover, html`class="bs-cover" alt=""`) : html`<span class="bs-cover bs-nocover">✦</span>`;
   const byline = html`<span class="bs-by">${join(x.aus.map((a) => aLink(L.author(a), a)), html`<i>&amp;</i>`)}</span>${x.se ? html`<span class="bs-ser"><a class="internal-link" href="${L.series(x.se)}">${x.se}${x.sn ? ' #' + x.sn : ''}</a></span>` : none}`;
   const rate = x.rt > 0 || x.spc > 0 ? html`${stars(x.rt)}${flames(x.spc)}` : none;
   const badge = html`${x.st === 'reading' ? html`<span class="bs-badge bs-pctb">${x.pct}% read</span>` : none}${x.st === 'finished' && x.pph > 0 ? html`<span class="bs-badge bs-fastb">${x.pph} pages/hr · ${hm(x.mins)}</span>` : none}`;
-  const dates = x.rgs.map((g) => {
-    const sy = Number(g.s.slice(0, 4)), ey = Number((g.e || g.s).slice(0, 4));
+  const dates = x.rgs.map((g, i) => {
     const start = g.e && g.s.slice(0, 4) !== g.e.slice(0, 4) ? fmt.dMMMy(g.s) : fmt.dMMM(g.s);
-    return html`<span class="bs-when bs-dr o${ty - sy} o${ty - ey}${g.s === x.dS ? ' last' : ''}">${start}${g.e ? ` – ${fmt.dMMMy(g.e)}` : ' → now'}</span>`;
+    return html`<span class="bs-when bs-dr ${rys[i].map((y) => 'o' + (ty - Number(y))).join(' ')}${g.s === x.dS ? ' last' : ''}">${start}${g.e ? ` – ${fmt.dMMMy(g.e)}` : ' → now'}</span>`;
   });
   const today = todayISO();
   const when = x.st === 'reading' ? html`<span class="bs-when">${x.dS ? `Started ${fmt.dMMM(x.dS)} · ` : ''}${x.pct}% read</span><span class="bs-prog"><i data-s="width:${x.pct}%"></i></span>`
@@ -80,7 +91,7 @@ export function shelfCard(x, { ty, fmtClass = '', search = null, withPop = true 
   const pg = x.tp > 0 ? html`<span class="bs-pg"><b>Pages</b>${x.tp}</span>` : none;
   const tags = html`<span class="bs-tags">${x.gs[0] ? html`<a class="internal-link bs-tag g" href="${L.genre(x.gs[0])}">${x.gs[0]}</a>` : none}${x.ts.slice(0, 2).map((t) => html`<a class="internal-link bs-tag" href="${L.trope(t)}">${t}</a>`)}</span>`;
   const mt = search == null ? true : search(x);
-  return html`<div class="bs-card st-${x.st}${x.fv ? ' fv' : ''}${x.rr ? ' rr' : ''} ${oCls}${mt ? '' : ' nm'} rb${rb} ${fmtClass}">${ribs(x)}<div class="bs-flip"><div class="bs-face bs-front">${cov}</div><div class="bs-face bs-back"><span class="bs-kin" data-act="kin:${x.id}" role="button" tabindex="0" data-tip="Kindred tomes" aria-label="Kindred tomes">⁂</span><span class="bs-bt">${tl}</span>${byline}<span class="bs-rule"></span>${rate}${badge}${when}${pg}${tags}${withPop ? bpop(x) : none}<a class="internal-link bs-open" href="${L.book(x.b)}">Open ✦</a></div></div><span class="bs-plaque">${tl}</span></div>`;
+  return html`<div class="bs-card st-${x.st}${x.fv ? ' fv' : ''}${x.rr ? ' rr' : ''} ${oCls}${mt ? '' : ' nm'} rb${rb} ${fmtClass}">${ribs(x)}${fromTabs}<div class="bs-flip"><div class="bs-face bs-front">${cov}</div><div class="bs-face bs-back"><span class="bs-kin" data-act="kin:${x.id}" role="button" tabindex="0" data-tip="Kindred tomes" aria-label="Kindred tomes">⁂</span><span class="bs-bt">${tl}</span>${byline}<span class="bs-rule"></span>${rate}${badge}${when}${pg}${tags}${withPop ? bpop(x) : none}<a class="internal-link bs-open" href="${L.book(x.b)}">Open ✦</a></div></div><span class="bs-plaque">${tl}</span></div>`;
 }
 
 // words that match: every word typed has to appear in title, authors, series, genres or tropes

@@ -95,7 +95,7 @@ export function bookPage(id) {
     content: log.length ? html`<ul>${log.map((l) => html`<li data-act="edit-log:${b.id}:${(b.log || []).indexOf(l)}">${l.how === 'listen' ? html`${field('listened', minsText(l.minutes))} ${field('covered', `${l.heard || 0} pages`)}` : html`${field('pages', l.pages || 0)} ${field('time', minsText(l.minutes))}`} ${field('logged', dvDate(l.date))}</li>`)}</ul>` : html`<p>Nothing logged yet. Use ☾ Log at the top to add a reading session.</p>`,
   });
 
-  const sr = html`<div class="summary-review-section"><div class="summary-box"><p class="box-title">✧Summary✧</p><div class="box-content">${brs(b.summary)}</div></div><div class="review-box"><p class="box-title">✧Review✧</p><div class="box-content">${brs(b.review)}</div></div></div>`;
+  const sr = html`<div class="summary-review-section"><div class="summary-box"><p class="box-title">✧Summary✧</p><div class="box-content">${brs(b.summary)}</div></div><div class="review-box"><p class="box-title">✧Review✧</p><div class="box-content">${brs(b.review)}</div>${b.review ? html`<details class="rv-all"><summary></summary></details>` : none}</div></div>`;
 
   const qs = lib().quotes.filter((q) => q.bookId === b.id).sort((a, c) => (parseInt(a.page, 10) || 0) - (parseInt(c.page, 10) || 0));
   const qcard = (q) => html`<div class="q-card"><div class="q-quote" data-act="edit-quote:${q.id}" title="Tap to edit this quote">${pl(q.text)}</div><div class="q-info">${q.page ? html`<span class="q-page">— Page ${q.page}</span>` : none}<span class="q-heart" data-act="fave-quote:${q.id}" title="Favourite">${q.fave ? html`<a>💘</a>` : '♡'}</span>${q.speaker ? html`<div class="q-speaker">${q.speaker}</div>` : none}${(q.tags || []).length ? html`<div class="q-tags">${q.tags.map((t) => html`<span class="q-tag"><a href="#/quotes" class="internal-link">${TAGS[t] || t}</a></span>`)}</div>` : none}</div>${q.comment ? html`<details class="q-comment"><summary>Comment</summary><div class="q-comment-content">${brs(q.comment)}</div></details>` : none}</div>`;
@@ -103,12 +103,32 @@ export function bookPage(id) {
   const pics = b.board || [];
   const board = pics.length ? [B.div(html`<div class="quote-title-wrapper"><div class="quote-title-back"></div><div class="quote-title-front">𓂃🖌 Mood Board </div></div>`), B.br(), B.div(html`<div class="wd-board"><div class="wd-vb">${pics.map((p, i) => html`<div class="wd-pol" data-zedit="edit-pic:${b.id}:${i}" title="Tap to enlarge">${img(p.pic, html`alt="${''}"`)}<span>${p.caption || ''}</span></div>`)}</div></div>`)] : [];
 
-  return note({
+  const page = note({
     cls: 'nightshade',
     actions: [['Edit this book', `edit-book:${b.id}`], ['Log a reading session', `log-book:${b.id}`], ['Add a quote', `quote-book:${b.id}`], ['Pin a mood board picture', `pic-book:${b.id}`], ['Add a book boyfriend or girlfriend', `add-heart:${b.id}`],
       ...(qs.length ? [[`Edit a quote (${qs.length})…`, `pick-quote:${b.id}`]] : [])],
     blocks: [B.div(card), logCallout, B.div(sr), ...quotes, ...board],
   });
+  // the summary always shows in full. A long review shows its first part, at least 10 lines or as tall as the summary
+  // beside it (whichever is more), then fades with "Read it all". This measures the real text once it's drawn.
+  const after = (v) => {
+    const sec = v.querySelector('.summary-review-section'), rb = sec?.querySelector('.review-box'), c = rb?.querySelector('.box-content');
+    const sc = sec?.querySelector('.summary-box .box-content');
+    if (!c || !rb.querySelector('.rv-all')) return;
+    let w = -1;
+    const fit = () => {
+      if (!sec.isConnected || sec.clientWidth === w) return;
+      w = sec.clientWidth;
+      rb.classList.remove('rv-long'); rb.style.removeProperty('--rv-cap');
+      const lh = parseFloat(getComputedStyle(c).lineHeight) || 30;
+      const sideBySide = sc && Math.abs(sc.getBoundingClientRect().top - c.getBoundingClientRect().top) < 8;
+      const cap = Math.max(10 * lh, sideBySide ? sc.scrollHeight : 0);
+      if (c.scrollHeight > cap + 1.5 * lh) { rb.style.setProperty('--rv-cap', Math.round(cap) + 'px'); rb.classList.add('rv-long'); }
+    };
+    requestAnimationFrame(fit);
+    new ResizeObserver(fit).observe(sec);
+  };
+  return { html: page, after };
 }
 
 const ST_LABEL = { reading: 'Reading', finished: 'Finished', tbr: 'TBR', dnf: 'DNF', paused: 'Paused', upcoming: 'Upcoming' };

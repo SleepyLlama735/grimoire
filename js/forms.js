@@ -11,7 +11,7 @@ import { modal, field, textIn, area, chips, starPick, tagInput, coverPick, confi
 
 export const BDK = [['plot', 'Plot'], ['characters', 'Characters'], ['writing', 'Writing'], ['world', 'World'], ['ending', 'Ending']];
 const STATUS_OPTS = STATUSES.map(([k, l, g]) => [k, `${g} ${l}`]);
-const FORMAT_SUGGEST = ['Hardcover', 'Paperback', 'Kindle', 'Kindle Unlimited', 'Ebook', 'Audiobook', 'Library', 'Fairyloot (Subscription)', 'Fairyloot (Sub Sequel)', 'Fairyloot (Non-Subscription)', 'Waterstones Exclusive'];
+const FORMAT_SUGGEST = ['Hardcover', 'Paperback', 'Kindle', 'Kindle Unlimited', 'Ebook', 'Audiobook', 'Library', 'Fairyloot', 'Waterstones Exclusive'];
 
 function err(form, msg) { let e = form.querySelector('.v-err'); if (!e) { e = h('div', { class: 'v-err', role: 'alert' }); form.prepend(e); } e.textContent = msg; e.scrollIntoView({ block: 'nearest' }); }
 
@@ -38,7 +38,7 @@ export function bookForm(existing, preset = {}) {
       fave: chips([['yes', '♡ Favourite']], b.fave ? ['yes'] : [], true),
       genres: tagInput(b.genres, allTags('genres'), 'Genre', 'g'),
       tropes: tagInput(b.tropes, allTags('tropes'), 'Trope'),
-      formats: tagInput(b.formats, uniq([...FORMAT_SUGGEST, ...allFormats()]), 'Format (Hardcover, Kindle…)'),
+      formats: tagInput(b.formats, uniq([...FORMAT_SUGGEST, ...allFormats().filter((x) => !/^fairyloot\s*\(/i.test(x))]), 'Format (Hardcover, Kindle…)'),
       cover: coverPick(b.cover, null, saveCover),
       alen: timeIn(b.audioLength || 0),
       narrator: textIn(b.narrator || '', 'Who reads it'),
@@ -48,7 +48,11 @@ export function bookForm(existing, preset = {}) {
       pov: textIn(b.pov, 'Single, Dual, Multi…'),
       summary: area(b.summary, 'What it\'s about'),
       review: area(b.review, 'What you thought'),
-      flType: chips([['', 'Work it out from the format'], ['sub', 'Subscription'], ['sequel', 'Sub sequel'], ['general', 'Special edition']], b.flType || ''),
+      flType: chips([['sub', 'Subscription'], ['sequel', 'Sub sequel'], ['general', 'Special edition']], b.flType || (() => {
+        // older books said it in the format ("Fairyloot (Sub Sequel)"): start on the ribbon that gives
+        const fm = (b.formats || []).join(' ').toLowerCase();
+        return fm.includes('sequel') ? 'sequel' : fm.includes('special') || fm.includes('non-sub') ? 'general' : 'sub';
+      })()),
       flBox: textIn(b.flBox || '', 'Young Adult, Adult…', 'text', { list: 'v-flbox-dl' }),
       bd: BDK.map(([k]) => starPick(b.breakdown?.[k] || 0, 'stars')),
       moods: chips(uniq([...moodList(), ...(b.moods || [])]).map((m) => [m, m]), b.moods || [], true, 3),
@@ -101,8 +105,16 @@ export function bookForm(existing, preset = {}) {
     f.seriesOf.addEventListener('input', () => { f.seriesOf.dataset.touched = '1'; });
     f.series.addEventListener('input', syncSeries); f.series.addEventListener('change', syncSeries);
     // the extra details live in tabs, one short page at a time
+    // the Fairyloot ribbon and box only show once a format says Fairyloot (even while you're still typing it)
+    const flRows = [field('Fairyloot ribbon', f.flType, 'Which ribbon its card wears'), field('Fairyloot box', f.flBox, 'Which subscription box it came in. Shows on the format pill')];
+    const fmtIn = f.formats.querySelector('input'), fmtBox = f.formats.querySelector('.v-tagbox');
+    const isFL = () => /fairyloot/i.test([...fmtBox.querySelectorAll('.bs-tag')].map((t) => t.firstChild?.textContent || '').join(' ') + ' ' + fmtIn.value);
+    const showFL = () => { const on = isFL(); for (const r of flRows) r.hidden = !on; };
+    new MutationObserver(showFL).observe(fmtBox, { childList: true });
+    fmtIn.addEventListener('input', showFL);
+    showFL();
     const TABS = [
-      ['copy', 'Your copy', [field('Format', f.formats), field('Fairyloot ribbon', f.flType, 'Only matters when a format says Fairyloot'), field('Fairyloot box', f.flBox, 'Which subscription box it came in. Shows on the format pill'), h('p', { class: 'v-hint v-audh' }, '∿ Only if you listen to it, all or part of the way'), field('Audiobook length', f.alen.el, 'Lets you log where you\'re up to in hours and minutes'), h('div', { class: 'v-grid2' }, field('Narrated by', f.narrator), field('Usual speed', f.speed, '1.25 for 1.25×')), h('datalist', { id: 'v-flbox-dl' }, uniq(['Adult', 'Young Adult', ...lib().books.map((x) => x.flBox)]).map((x) => h('option', { value: x })))]],
+      ['copy', 'Your copy', [field('Format', f.formats), ...flRows, h('p', { class: 'v-hint v-audh' }, '∿ Only if you listen to it, all or part of the way'), field('Audiobook length', f.alen.el, 'Lets you log where you\'re up to in hours and minutes'), h('div', { class: 'v-grid2' }, field('Narrated by', f.narrator), field('Usual speed', f.speed, '1.25 for 1.25×')), h('datalist', { id: 'v-flbox-dl' }, uniq(['Adult', 'Young Adult', ...lib().books.map((x) => x.flBox)]).map((x) => h('option', { value: x })))]],
       ['story', 'The story', [field('Tagline', f.tagline), h('div', { class: 'v-grid2' }, field('Age', f.age), field('POV', f.pov))]],
       ['words', 'In your words', [field('Summary', f.summary), field('Your review', f.review)]],
       ['bd', 'Breakdown', [h('div', { class: 'v-grid2 v-center' }, BDK.map(([, l], i) => field(l, f.bd[i])))]],
@@ -164,9 +176,9 @@ export function bookForm(existing, preset = {}) {
         title, authors: f.authors.get(), series: f.series.value.trim(), seriesNo: f.seriesNo.value.trim(), status: st,
         reads, release: st === 'upcoming' ? f.release.value : b.release || '', currentPage: current, totalPages: total,
         rating: f.rating.get(), spice: f.spice.get(), fave: f.fave.get().length > 0,
-        genres: f.genres.get(), tropes: f.tropes.get(), formats: f.formats.get(), cover: f.cover.get(),
+        genres: f.genres.get(), tropes: f.tropes.get(), formats: f.formats.get().map((x) => FORMAT_SUGGEST.find((y) => y.toLowerCase() === x.toLowerCase()) || x), cover: f.cover.get(),
         tagline: f.tagline.value.trim(), age: f.age.value.trim(), pov: f.pov.value.trim(),
-        summary: f.summary.value, review: f.review.value, editions: eds.filter((x) => x.sale || x.delivery), flType: f.flType.get(), flBox: f.flBox.value.trim(), audioLength: f.alen.get(), narrator: f.narrator.value.trim().slice(0, 120), speed: Math.min(4, Math.max(0, Number(f.speed.value) || 0)) || '', breakdown: Object.fromEntries(BDK.map(([k], i) => [k, f.bd[i].get()])),
+        summary: f.summary.value, review: f.review.value, editions: eds.filter((x) => x.sale || x.delivery), flType: isFL() ? f.flType.get() : (b.flType || ''), flBox: isFL() ? f.flBox.value.trim() : (b.flBox || ''), audioLength: f.alen.get(), narrator: f.narrator.value.trim().slice(0, 120), speed: Math.min(4, Math.max(0, Number(f.speed.value) || 0)) || '', breakdown: Object.fromEntries(BDK.map(([k], i) => [k, f.bd[i].get()])),
         moods: f.moods.get().slice(0, 3), dnfWhy: st === 'dnf' ? f.dnfWhy.get() : (b.dnfWhy || ''), dnfPage: st === 'dnf' && f.dnfPage.value !== '' ? Number(f.dnfPage.value) : (st === 'dnf' ? null : b.dnfPage ?? null),
       });
       const sn = b.series;
