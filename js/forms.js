@@ -416,7 +416,30 @@ export function authorForm(name) {
     const image = coverPick(a.image, null, saveCover);
     const genres = tagInput(a.genres || [], [], 'Dark Romantasy…');
     const bio = area(a.bio, 'A little about them. A blank line starts a new paragraph.', 6);
-    const quotes = area((a.quotes || []).map((q) => q.from ? `${q.text} | ${q.from}` : q.text).join('\n'), 'One quote per line. Add | Book Title at the end to say where it\'s from.', 4);
+    // quotes: a list (each quote kept whole, however many lines) with one box below to add a new one or change one
+    const qs = (a.quotes || []).map((q) => ({ ...q }));
+    const qText = area('', 'Type or paste a quote. It can run over several lines.', 3);
+    const qFrom = textIn('', 'Which book? (optional)', 'text', { list: 'v-aq-dl' });
+    const qAdd = h('button', { type: 'button', class: 'v-btn' }, 'Add ✦');
+    const qList = h('div', { class: 'v-qlist' });
+    let editing = -1;
+    const qReset = () => { editing = -1; qText.value = ''; qFrom.value = ''; qAdd.textContent = 'Add ✦'; };
+    const qDraw = () => qList.replaceChildren(...qs.map((q, i) => h('div', { class: 'v-qitem' + (i === editing ? ' on' : '') },
+      h('q', null, q.text), q.from ? h('small', null, q.from) : null,
+      h('span', { class: 'v-qact' },
+        h('button', { type: 'button', title: 'Change this quote', 'aria-label': 'Change this quote', onclick: () => { editing = i; qText.value = q.text; qFrom.value = q.from || ''; qAdd.textContent = 'Update ✦'; qDraw(); qText.focus(); } }, '✎'),
+        h('button', { type: 'button', title: 'Remove this quote', 'aria-label': 'Remove this quote', onclick: () => { qs.splice(i, 1); if (editing === i) qReset(); else if (editing > i) editing--; qDraw(); } }, '✕')))));
+    const qTake = () => {   // the box's quote goes into the list (a new one, or the one being changed)
+      const t = qText.value.trim(); if (!t) return;
+      const q = { text: t }; if (qFrom.value.trim()) q.from = qFrom.value.trim();
+      if (editing >= 0) qs[editing] = q; else qs.push(q);
+      qReset(); qDraw();
+    };
+    qAdd.addEventListener('click', qTake);
+    qDraw();
+    const theirBooks = uniq(lib().books.filter((x) => (x.authors || []).includes(name)).map((x) => x.title));
+    const quotes = h('div', { class: 'v-qwrap' }, qList, h('div', { class: 'v-qcomp' }, qText, h('div', { class: 'v-qrow' }, h('span', { class: 'v-qfrom' }, 'From'), qFrom, qAdd)),
+      h('datalist', { id: 'v-aq-dl' }, theirBooks.map((t) => h('option', { value: t }))));
     const link = textIn(a.goodreads, 'https://www.goodreads.com/…', 'url');
     const flags = chips([['fave', '♥ A favourite author'], ['rb', '☾ Read them before I started this']], [a.fave ? 'fave' : '', a.readBefore ? 'rb' : ''].filter(Boolean), true);
     const form = h('form', { class: 'v-form', novalidate: true },
@@ -425,8 +448,9 @@ export function authorForm(name) {
       h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Save ✦')));
     form.addEventListener('submit', (e) => {
       e.preventDefault();
+      qTake();   // a quote still in the box is kept, not lost
       lib().authors[name] = { ...a, image: image.get(), genres: genres.get(), bio: bio.value, goodreads: safeHref(link.value.trim()) === '#' ? '' : safeHref(link.value.trim()), fave: flags.get().includes('fave'), readBefore: flags.get().includes('rb'),
-        quotes: quotes.value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const i = l.lastIndexOf(' | '); return i > 0 ? { text: l.slice(0, i).trim(), from: l.slice(i + 3).trim() } : { text: l }; }) };
+        quotes: qs };
       commit(); close(); toast('Saved ✦');
     });
     return form;

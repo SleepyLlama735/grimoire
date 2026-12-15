@@ -3938,3 +3938,30 @@ html body .summary-review-section :is(.summary-box, .review-box),
 html body .summary-review-section .review-box:not(:has(.box-content:empty)) { align-self: start !important; }
 /* quotes page: only the quote's words open the editor (the book line, tags and note under it don't) */
 html body .qd-words[data-act] { cursor: pointer; }
+
+/* author form: quotes as a list, each kept whole, with one box to add a new one or change one */
+.v-qwrap { display: flex; flex-direction: column; gap: 8px; }
+.v-qlist { display: flex; flex-direction: column; gap: 8px; }
+.v-qlist:empty { display: none; }
+.v-qitem { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; align-items: start; padding: 9px 12px 10px; border-radius: 10px;
+  background: color-mix(in srgb, var(--vp-10, #140b33) 45%, transparent); border: 1px solid rgba(var(--lav), .25); }
+.v-qitem.on { border-color: color-mix(in srgb, var(--acc) 70%, transparent); }
+.v-qitem q { quotes: none; color: var(--ink); font: italic 15px/1.45 var(--f-serif); white-space: pre-line; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.v-qitem small { grid-column: 1; font: 600 11px/1.2 "Philosopher", Georgia, serif; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); opacity: .7; }
+.v-qact { grid-row: 1 / span 2; grid-column: 2; display: flex; gap: 2px; }
+.v-qact button { border: 0; background: none; color: var(--ink); opacity: .75; font-size: 15px; padding: 2px 6px; border-radius: 6px; cursor: pointer; }
+.v-qact button:hover { opacity: 1; background: color-mix(in srgb, var(--acc) 18%, transparent); }
+.v-qcomp { padding: 12px 14px; border-radius: 12px; border: 1px dashed rgba(var(--lav), .45); display: flex; flex-direction: column; gap: 8px; }
+.v-qrow { display: flex; gap: 10px; align-items: center; }
+.v-qrow .v-in { flex: 1; }
+.v-qfrom { font: 600 11px/1 "Philosopher", Georgia, serif; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); opacity: .75; }
+body.vault-enchanted .v-qitem { background: #fff; border-color: var(--pal-f0d4df, #f0d4df); }
+body.vault-enchanted .v-qitem q, body.vault-enchanted .v-qitem small, body.vault-enchanted .v-qfrom, body.vault-enchanted .v-qact button { color: var(--pal-4a1830, #4a1830); }
+body.vault-enchanted .v-qitem.on { border-color: var(--pal-b3264f, #b3264f); }
+body.vault-enchanted .v-qcomp { border-color: var(--pal-e3b9ca, #e3b9ca); }
+body.vault-enchanted .v-qact button:hover { background: var(--pal-fbe6ee, #fbe6ee); }
+
+/* authors page, light themes: "Load 24 more" in the same crimson as the cards' page buttons (it was still dark purple) */
+body.vault-enchanted.vault-enchanted .ad-m:not(.ad-mall) > summary { color: #fff; background: var(--pal-8a1c44, #8a1c44); box-shadow: 0 6px 16px -8px rgba(138, 28, 68, .45); }
+body.vault-enchanted.vault-enchanted .ad-m:not(.ad-mall) > summary:hover { background: var(--pal-b3264f, #b3264f); box-shadow: 0 10px 20px -8px rgba(138, 28, 68, .5); }
