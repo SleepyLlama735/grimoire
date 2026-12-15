@@ -280,7 +280,107 @@ export function archivePage(Y) {
     .filter(([, , ks]) => ks.some((k) => parts.some((x) => x[0] === k)));
   const jump = B.div(html`<nav class="wa-jump" aria-label="Jump to a part of the year">${GROUPS.map(([id, t]) => html`<button type="button" data-act="wa-jump:${id}" data-g="${id}">${t}</button>`)}</nav>`);
   const blocks = [jump, ...GROUPS.flatMap(([id, , ks]) => [B.div(html`<span class="wa-anchor" id="wa-g-${id}"></span>`), ...ks.flatMap((k) => parts.filter((x) => x[0] === k).map((x) => x[1]))])];
-  return note({ cls: 'witch-archive', blocks });
+  return { html: note({ cls: 'witch-archive', blocks }), after: mixStacks };
+}
+
+// the books lying flat on the shelf. The theme colours spines in a fixed cycle and the stylesheet nudges each stacked book
+// the same way, so every stack looked alike. Here each lying book gets one of the theme's own spine colours from its title
+// (and a lighter or darker shade of it; DNF books keep their faded look), and every book above the bottom one sits 3-7px
+// to the left or right (never more than 12px across a stack), in a pattern that differs from the stack before. Both come from the title, so a book looks the same every visit. Each stack
+// then sits 4px from the standing books either side.
+function mixStacks(v) {
+  const sps = [...v.querySelectorAll('.shelf.auto .sp')];
+  if (!sps.length) return;
+  const lying = sps.map((e) => getComputedStyle(e).writingMode === 'horizontal-tb');
+  const pal = [];
+  for (const e of sps) {
+    if (e.classList.contains('dnf')) continue;
+    const cs = getComputedStyle(e);
+    if (!pal.some((p) => p.bg === cs.backgroundColor)) pal.push({ bg: cs.backgroundColor, fg: cs.color });
+    if (pal.length === 7) break;
+  }
+  const hash = (t) => { let n = 7; for (const ch of t) n = (n * 31 + ch.charCodeAt(0)) >>> 0; return n; };
+  let lastPat = -1;
+  for (let n = 0; n < sps.length; n++) {
+    if (!lying[n] || lying[n - 1]) continue;
+    let j = n; while (lying[j + 1]) j++;
+    const st = sps.slice(n, j + 1);
+    // colours
+    // each book avoids every other colour in its stack and the standing books either side, and takes a slightly lighter
+    // or darker shade of it, so stacks don't come out in matching colours
+    if (pal.length > 1) {
+      const near = [sps[n - 1], sps[j + 1]].filter(Boolean).map((e) => getComputedStyle(e).backgroundColor);
+      const used = new Set(pal.map((p, i) => (near.includes(p.bg) ? i : -1)).filter((i) => i >= 0));
+      for (const e of st) {
+        if (e.classList.contains('dnf')) continue;
+        const h = hash(e.textContent || '');
+        let c = h % pal.length, tries = 0;
+        while (used.has(c) && tries++ < pal.length) c = (c + 1) % pal.length;
+        used.add(c);
+        const shade = (h >>> 8) % 3;   // 0 as it is, 1 a touch lighter, 2 a touch darker
+        const bg = shade === 0 ? pal[c].bg : `color-mix(in srgb, ${pal[c].bg} ${shade === 1 ? 86 : 84}%, ${shade === 1 ? '#fff' : '#000'})`;
+        e.style.setProperty('background-color', bg); e.style.setProperty('color', pal[c].fg);
+      }
+    }
+    // each stack gets one of six left/right patterns for the books above the bottom one, never the same pattern as the
+    // stack before it, and its own spread of how far they move
+    const PAT = [[1, -1, 1], [-1, 1, -1], [1, 1, -1], [-1, -1, 1], [-1, 1, 1], [1, -1, -1]];
+    const h0 = hash(st.map((e) => e.textContent || '').join('|'));
+    let pi = h0 % PAT.length;
+    if (pi === lastPat) pi = (pi + 1 + ((h0 >>> 4) % (PAT.length - 1))) % PAT.length;
+    lastPat = pi;
+    // books above the bottom one take up no room of their own (the stylesheet left the top one 7px, which could make it
+    // wrap onto the next row by itself; the gaps below make room for whatever they stick out). Then note where the
+    // stylesheet puts each one relative to the bottom book, since it nudges them a little itself
+    for (const e of st) e.style.setProperty('margin-right', 'calc(var(--lw) * -1 - 3px)', 'important');
+    st[0].style.removeProperty('margin-right');
+    const x0 = st[0].getBoundingClientRect().left;
+    const base = st.map((e) => e.getBoundingClientRect().left - x0);
+    let prev = 0, prevSide = 0; const want = st.map(() => 0);
+    st.forEach((e, k) => {
+      if (!k) return;
+      const h = hash(e.textContent || '');
+      const side = PAT[pi][(k - 1) % 3];
+      let m = 3 + ((h % 1000) / 1000) * 4;                                             // 3-7px
+      if (side === prevSide && Math.abs(m - Math.abs(prev)) < 2.5) m = Math.abs(prev) + (Math.abs(prev) > 5 ? -2.5 : 2.5);
+      const dx = side * m;
+      prev = dx; prevSide = side;
+      want[k] = dx;
+    });
+    // the whole stack never spreads more than 12px from its leftmost to its rightmost book
+    const spread = Math.max(...want) - Math.min(...want);
+    const fit = spread > 12 ? 12 / spread : 1;
+    st.forEach((e, k) => { if (k) e.style.setProperty('left', (want[k] * fit - base[k]).toFixed(1) + 'px'); });
+    // then set the gap either side to 4px (a touch more than the 3px between standing books). The shelf is worked through
+    // in order, so fixing one stack only moves books after it, never one already fitted
+    const GAP = 4;
+    const sameRow = (a, b) => a && b && Math.abs(a.getBoundingClientRect().bottom - b.getBoundingClientRect().bottom) < 3;
+    const edges = () => { let L = 1e9, R = -1e9; for (const e of st) { const b = e.getBoundingClientRect(); L = Math.min(L, b.left); R = Math.max(R, b.right); } return [L, R]; };
+    const pv = sps[n - 1];
+    if (sameRow(pv, st[0])) {
+      const g = edges()[0] - pv.getBoundingClientRect().right;
+      const ml = parseFloat(getComputedStyle(st[0]).marginLeft) || 0;
+      st[0].style.setProperty('margin-left', (ml + GAP - g).toFixed(1) + 'px');
+    }
+    const nx = sps[j + 1];
+    if (sameRow(nx, st[0])) {
+      const g = nx.getBoundingClientRect().left - edges()[1];
+      const m2 = parseFloat(getComputedStyle(nx).marginLeft) || 0;
+      nx.style.setProperty('margin-left', (m2 + GAP - g).toFixed(1) + 'px');
+    }
+    // a stack at the very start or end of a row: pull in any book that would hang past the shelf's edge
+    const shelf = st[0].parentElement, sb = shelf.getBoundingClientRect(), scs = getComputedStyle(shelf);
+    const lo = sb.left + (parseFloat(scs.paddingLeft) || 0) + 1, hi = sb.right - (parseFloat(scs.paddingRight) || 0) - 1;
+    // at the start of a row the whole stack moves in (keeping its shape); at the end, a book that would hang over the
+    // edge is tucked back in by the few pixels it hangs over
+    const over = edges()[0] - lo;
+    if (over < 0) { const ml = parseFloat(getComputedStyle(st[0]).marginLeft) || 0; st[0].style.setProperty('margin-left', (ml - over).toFixed(1) + 'px'); }
+    for (const e of st.slice(1)) {
+      const b = e.getBoundingClientRect();
+      if (b.right > hi) e.style.setProperty('left', ((parseFloat(e.style.left) || 0) - (b.right - hi)).toFixed(1) + 'px');
+    }
+    n = j;
+  }
 }
 
 // ---------------------------------------------------------------- the manhwa diary (a year's manhwa, kept apart from the books)

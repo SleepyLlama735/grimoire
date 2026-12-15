@@ -95,7 +95,7 @@ export function bookPage(id) {
     content: log.length ? html`<ul>${log.map((l) => html`<li data-act="edit-log:${b.id}:${(b.log || []).indexOf(l)}">${l.how === 'listen' ? html`${field('listened', minsText(l.minutes))} ${field('covered', `${l.heard || 0} pages`)}` : html`${field('pages', l.pages || 0)} ${field('time', minsText(l.minutes))}`} ${field('logged', dvDate(l.date))}</li>`)}</ul>` : html`<p>Nothing logged yet. Use ☾ Log at the top to add a reading session.</p>`,
   });
 
-  const sr = html`<div class="summary-review-section"><div class="summary-box"><p class="box-title">✧Summary✧</p><div class="box-content">${brs(b.summary)}</div></div><div class="review-box"><p class="box-title">✧Review✧</p><div class="box-content">${brs(b.review)}</div>${b.review ? html`<details class="rv-all"><summary></summary></details>` : none}</div></div>`;
+  const sr = html`<div class="summary-review-section"><div class="summary-box"><p class="box-title">✧Summary✧</p><div class="box-content">${brs(b.summary)}</div></div><div class="review-box"><p class="box-title">✧Review✧</p><div class="box-content">${brs(b.review)}</div></div></div>`;
 
   const qs = lib().quotes.filter((q) => q.bookId === b.id).sort((a, c) => (parseInt(a.page, 10) || 0) - (parseInt(c.page, 10) || 0));
   const qcard = (q) => html`<div class="q-card"><div class="q-quote" data-act="edit-quote:${q.id}" title="Tap to edit this quote">${pl(q.text)}</div><div class="q-info">${q.page ? html`<span class="q-page">— Page ${q.page}</span>` : none}<span class="q-heart" data-act="fave-quote:${q.id}" title="Favourite">${q.fave ? html`<a>💘</a>` : '♡'}</span>${q.speaker ? html`<div class="q-speaker">${q.speaker}</div>` : none}${(q.tags || []).length ? html`<div class="q-tags">${q.tags.map((t) => html`<span class="q-tag"><a href="#/quotes" class="internal-link">${TAGS[t] || t}</a></span>`)}</div>` : none}</div>${q.comment ? html`<details class="q-comment"><summary>Comment</summary><div class="q-comment-content">${brs(q.comment)}</div></details>` : none}</div>`;
@@ -109,21 +109,19 @@ export function bookPage(id) {
       ...(qs.length ? [[`Edit a quote (${qs.length})…`, `pick-quote:${b.id}`]] : [])],
     blocks: [B.div(card), logCallout, B.div(sr), ...quotes, ...board],
   });
-  // the summary always shows in full. A long review shows its first part, at least 10 lines or as tall as the summary
-  // beside it (whichever is more), then fades with "Read it all". This measures the real text once it's drawn.
+  // the summary shows up to 16 lines, then scrolls. The review does the same at the summary's height beside it (or 10
+  // lines when the summary is shorter, or stacked on a phone), so neither box grows taller than the other
   const after = (v) => {
     const sec = v.querySelector('.summary-review-section'), rb = sec?.querySelector('.review-box'), c = rb?.querySelector('.box-content');
     const sc = sec?.querySelector('.summary-box .box-content');
-    if (!c || !rb.querySelector('.rv-all')) return;
+    if (!c || !c.textContent.trim()) return;
     let w = -1;
     const fit = () => {
       if (!sec.isConnected || sec.clientWidth === w) return;
       w = sec.clientWidth;
-      rb.classList.remove('rv-long'); rb.style.removeProperty('--rv-cap');
       const lh = parseFloat(getComputedStyle(c).lineHeight) || 30;
       const sideBySide = sc && Math.abs(sc.getBoundingClientRect().top - c.getBoundingClientRect().top) < 8;
-      const cap = Math.max(10 * lh, sideBySide ? sc.scrollHeight : 0);
-      if (c.scrollHeight > cap + 1.5 * lh) { rb.style.setProperty('--rv-cap', Math.round(cap) + 'px'); rb.classList.add('rv-long'); }
+      rb.style.setProperty('--rv-cap', Math.round(Math.max(10 * lh, sideBySide ? sc.clientHeight : 0)) + 'px');
     };
     requestAnimationFrame(fit);
     new ResizeObserver(fit).observe(sec);

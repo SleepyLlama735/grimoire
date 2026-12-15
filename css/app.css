@@ -3914,10 +3914,11 @@ body.vault-enchanted.vault-enchanted .bs-card > .bs-from { color: var(--pal-8a1c
 .bs:has(.bs-yr.o39[open]) .bs-card > .bs-from.o39 { display: block; }
 
 /* =====================================================================
-   BOOK PAGE: summary + review. The summary always shows in full. A long review shows its first part (10 lines,
-   or the summary's height if that's taller; the page works that out) and fades into "Read it all"; nothing scrolls.
+   BOOK PAGE: summary + review. The summary shows up to 16 lines, then scrolls; the review scrolls past the summary's
+   height beside it (or 10 lines). Each box ends where its own text ends.
    ===================================================================== */
-html body .summary-review-section :is(.summary-box, .review-box) .box-content { max-height: none !important; overflow: visible !important; }
+/* the summary shows in full up to 16 lines (fewer on small screens), then scrolls inside its box, as it always did */
+html body .summary-review-section .summary-box .box-content { max-height: 16lh !important; max-height: min(16lh, round(down, 60vh, 1lh)) !important; overflow-y: auto !important; }
 @container (min-width: 618px) {
   /* the review is one ordinary card again, like the summary */
   html body .summary-review-section .review-box:not(:has(.box-content:empty)) {
@@ -3927,21 +3928,11 @@ html body .summary-review-section :is(.summary-box, .review-box) .box-content { 
   html body .summary-review-section .review-box:not(:has(.box-content:empty)) .box-title { border: none !important; border-bottom: 1px solid var(--bk-line) !important; border-radius: 0 !important; }
   html body .summary-review-section .review-box:not(:has(.box-content:empty)) .box-content { margin: 14px 16px 16px 22px !important; padding: 0 6px 0 0 !important; background: none !important; border: none !important; border-radius: 0 !important; }
 }
-html body .summary-review-section .review-box.rv-long:not(:has(.rv-all[open])) .box-content {
-  max-height: var(--rv-cap) !important; overflow: hidden !important; margin-bottom: 4px !important;
-  -webkit-mask: linear-gradient(#000 calc(100% - 2.6lh), transparent); mask: linear-gradient(#000 calc(100% - 2.6lh), transparent);
-}
-html body .summary-review-section .rv-all { display: none; }
-html body .summary-review-section .review-box.rv-long .rv-all { display: block; margin: 0 0 14px; text-align: center; }
-html body .summary-review-section .rv-all > summary {
-  display: inline-block; list-style: none; cursor: pointer; padding: 5px 16px 6px; border-radius: 999px;
-  border: 1px solid var(--bk-line); background: var(--bk-raise); color: var(--bk-rose);
-  font: italic 15px/1.2 var(--bk-quote);
-}
-html body .summary-review-section .rv-all > summary::-webkit-details-marker { display: none; }
-html body .summary-review-section .rv-all > summary::before { content: "Read it all ▾"; }
-html body .summary-review-section .rv-all[open] > summary::before { content: "Show less ▴"; }
-html body .summary-review-section .rv-all > summary:hover { border-color: var(--bk-rose); }
-body.vault-enchanted.vault-enchanted .summary-review-section .rv-all > summary { background: var(--pal-fbe9f0, #fbe9f0); border-color: var(--pal-e3b9ca, #e3b9ca); color: var(--pal-8a1c44, #8a1c44); }
+/* the review scrolls inside its box past the summary's height (or 10 lines); the page works out the height */
+html body .summary-review-section .review-box .box-content { max-height: var(--rv-cap, 10lh) !important; overflow-y: auto !important; }
 /* the Archive vow: the goal number at the end of the dashed line, big enough to read, digits all one height */
 html body .witch-archive .wa-vow-stack .gn { font: 700 13.5px "Philosopher", Georgia, serif; font-variant-numeric: lining-nums; fill: var(--acc-hi); }
+/* each box ends where its own text ends: a short review (or summary) is a short card, with no stretched blank space */
+html body .summary-review-section { align-items: start !important; }
+html body .summary-review-section :is(.summary-box, .review-box),
+html body .summary-review-section .review-box:not(:has(.box-content:empty)) { align-self: start !important; }
