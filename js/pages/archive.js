@@ -127,7 +127,7 @@ export function archivePage(Y) {
     const most = arr.reduce((a, e) => (e[1].p > (a?.[1].p ?? -1) ? e : a), null);
     const months = MONTHS.map((_, m) => { const L2 = d.logs.filter((l) => Number(l.date.slice(5, 7)) === m + 1); return { m, pages: sum(L2.map((l) => l.pages)), names: L2.map((l) => l.name), mins: sum(L2.map((l) => l.mins)), days: uniq(L2.map((l) => l.date.slice(0, 10))).length, books: d.fin.filter((r) => Number(r.g.e.slice(5, 7)) === m + 1).length }; });
     const busy = months.reduce((a, x) => (x.mins > a.mins ? x : a), months[0]);
-    const spans = d.fin.map((r) => ({ x: r.x, n: Math.round((parse(r.g.e) - parse(r.g.s)) / dayMs) + 1 }));
+    const spans = d.fin.filter((r) => !r.g.n).map((r) => ({ x: r.x, n: Math.round((parse(r.g.e) - parse(r.g.s)) / dayMs) + 1 }));
     return { byDay, lr, dry, mar, most, busy, ppd: ds.length ? Math.round(d.pages / ds.length) : 0, tpd: ds.length ? Math.round(d.mins / ds.length) : 0, quick: spans.reduce((a, s) => (!a || s.n < a.n ? s : a), null), long: spans.reduce((a, s) => (!a || s.n > a.n ? s : a), null) };
   };
   const rh = rhythm(D), rp = rhythm(P);
@@ -268,7 +268,7 @@ export function archivePage(Y) {
     const wi = wk.indexOf(Math.max(...wk));
     const perDay = new Map(); LS.forEach((l) => { const k = l.date.slice(0, 10); perDay.set(k, (perDay.get(k) || 0) + l.mins); });
     const longest = [...perDay].sort((a, b) => b[1] - a[1])[0];
-    const quick = D.fin.filter((r) => r.x.aud && r.g.s && r.g.e).map((r) => ({ x: r.x, n: Math.round((parse(r.g.e) - parse(r.g.s)) / dayMs) + 1 })).sort((a, b) => a.n - b.n)[0];
+    const quick = D.fin.filter((r) => r.x.aud && r.g.s && r.g.e && !r.g.n).map((r) => ({ x: r.x, n: Math.round((parse(r.g.e) - parse(r.g.s)) / dayMs) + 1 })).sort((a, b) => a.n - b.n)[0];
     add('listen', panel(html`<div class="card wa-lis"><div class="ct">The listening</div><div class="sub">your ${Y} in audiobooks · listening counts toward your time and days</div>
 <div class="wa-lis-bar" data-tip="${`read ${hmL(readM)}\nlistened ${hmL(lisM)}`}"><span class="wa-lis-r" data-s="--w:${100 - lp}"></span><span class="wa-lis-l" data-s="--w:${lp}"></span></div>
 <div class="wa-lis-leg"><span><i class="wa-lis-r"></i>read · ${hmL(readM)}</span><span><i class="wa-lis-l"></i>listened · ${hmL(lisM)}</span></div>

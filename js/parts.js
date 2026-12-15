@@ -72,13 +72,14 @@ export function shelfCard(x, { ty, fmtClass = '', search = null, withPop = true 
   const oCls = [...new Set(rys.flat())].map((y) => 'o' + (ty - Number(y))).join(' ');
   // a read that began in an earlier year than it ended: a small "started in 2025" stamp on the card's bottom edge,
   // shown while you look at the year it ended
-  const fromTabs = x.rgs.filter((g) => g.e && g.s.slice(0, 4) < g.e.slice(0, 4)).map((g) => html`<span class="bs-from o${ty - Number(g.e.slice(0, 4))}">started in ${g.s.slice(0, 4)}</span>`);
+  const fromTabs = x.rgs.filter((g) => g.e && !g.n && g.s.slice(0, 4) < g.e.slice(0, 4)).map((g) => html`<span class="bs-from o${ty - Number(g.e.slice(0, 4))}">started in ${g.s.slice(0, 4)}</span>`);
   const rb = x.rt >= 5 ? '5' : x.rt >= 4 ? '4' : x.rt >= 3 ? '3' : x.rt > 0 ? '2' : '0';
   const cov = hasPic(x.cover) ? img(x.cover, html`class="bs-cover" alt=""`) : html`<span class="bs-cover bs-nocover">✦</span>`;
   const byline = html`<span class="bs-by">${join(x.aus.map((a) => aLink(L.author(a), a)), html`<i>&amp;</i>`)}</span>${x.se ? html`<span class="bs-ser"><a class="internal-link" href="${L.series(x.se)}">${x.se}${x.sn ? ' #' + x.sn : ''}</a></span>` : none}`;
   const rate = x.rt > 0 || x.spc > 0 ? html`${stars(x.rt)}${flames(x.spc)}` : none;
   const badge = html`${x.st === 'reading' ? html`<span class="bs-badge bs-pctb">${x.pct}% read</span>` : none}${x.st === 'finished' && x.pph > 0 ? html`<span class="bs-badge bs-fastb">${x.pph} pages/hr · ${hm(x.mins)}</span>` : none}`;
   const dates = x.rgs.map((g, i) => {
+    if (g.n) return html`<span class="bs-when bs-dr ${rys[i].map((y) => 'o' + (ty - Number(y))).join(' ')}${g.s === x.dS ? ' last' : ''}">Finished ${fmt.dMMMy(g.e)}</span>`;
     const start = g.e && g.s.slice(0, 4) !== g.e.slice(0, 4) ? fmt.dMMMy(g.s) : fmt.dMMM(g.s);
     return html`<span class="bs-when bs-dr ${rys[i].map((y) => 'o' + (ty - Number(y))).join(' ')}${g.s === x.dS ? ' last' : ''}">${start}${g.e ? ` – ${fmt.dMMMy(g.e)}` : ' → now'}</span>`;
   });

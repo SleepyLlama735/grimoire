@@ -16,7 +16,7 @@ function subLine(q) {
   const author = q.author || (b ? (b.authors || [])[0] : '');
   return html`${b ? html`<a class="internal-link" href="${L.book(b)}">${b.title}</a>` : q.book || none} ${author ? html`<a class="internal-link" href="${L.author(author)}">${author}</a>` : none} ${(q.tags || []).map((t) => html`<a href="#${t}" class="tag" target="_blank" rel="noopener nofollow">#${t}</a> `)}`;
 }
-const quoteLi = (q) => html`<li data-line="0" dir="auto" data-act="edit-quote:${q.id}"><span class="list-bullet"></span>${lines(q.text)}<ul class="has-list-bullet"><li dir="auto"><span class="list-bullet"></span>${subLine(q)}</li>${q.comment ? html`<li dir="auto" class="qd-cmt" tabindex="0"><span class="list-bullet"></span>${md(q.comment)}</li>` : none}</ul></li>`;
+const quoteLi = (q) => html`<li data-line="0" dir="auto"><span class="list-bullet"></span><span class="qd-words" data-act="edit-quote:${q.id}" title="Tap to edit this quote">${lines(q.text)}</span><ul class="has-list-bullet"><li dir="auto"><span class="list-bullet"></span>${subLine(q)}</li>${q.comment ? html`<li dir="auto" class="qd-cmt" tabindex="0"><span class="list-bullet"></span>${md(q.comment)}</li>` : none}</ul></li>`;
 const vaultBlocks = (starred = false) => [
   B.div(html`<div class="qv"><div class="qd-ttl">The Quote Vault</div><div class="qd-moons">☾ ✦ ☽</div><div class="qd-sub">every quote lives here once; the dashboards show them</div></div>`),
   html`<div class="el-ul"><ul class="has-list-bullet">${lib().quotes.filter((q) => q.text && (!starred || (q.tags || []).some(Boolean))).map(quoteLi)}</ul></div>`,

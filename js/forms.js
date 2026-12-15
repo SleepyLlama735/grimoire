@@ -13,6 +13,8 @@ export const BDK = [['plot', 'Plot'], ['characters', 'Characters'], ['writing', 
 const STATUS_OPTS = STATUSES.map(([k, l, g]) => [k, `${g} ${l}`]);
 const FORMAT_SUGGEST = ['Hardcover', 'Paperback', 'Kindle', 'Kindle Unlimited', 'Ebook', 'Audiobook', 'Library', 'Fairyloot', 'Waterstones Exclusive'];
 
+// names the app's own code treats as built-in words: a series or author called exactly this would confuse it
+const SPECIAL = new Set(['__proto__', 'constructor', 'prototype']);
 function err(form, msg) { let e = form.querySelector('.v-err'); if (!e) { e = h('div', { class: 'v-err', role: 'alert' }); form.prepend(e); } e.textContent = msg; e.scrollIntoView({ block: 'nearest' }); }
 
 // ---------------------------------------------------------------- book
@@ -166,6 +168,7 @@ export function bookForm(existing, preset = {}) {
       const st = f.status.get();
       const start = f.start.value, end = st === 'reading' || st === 'paused' ? '' : f.end.value;
       if (start && end && end < start) return err(form, 'The finish date is before the start date.');
+      if ([f.series.value.trim(), ...f.authors.get()].some((n) => SPECIAL.has(n))) return err(form, 'That name is one of a few words the app keeps for itself. Add a word to it (like "The Constructor").');
       const total = f.total.value === '' ? null : Math.max(0, Number(f.total.value));
       let current = f.current.value === '' ? null : Math.max(0, Number(f.current.value));
       // finished books sit at the last page, unless you've typed a different page yourself
@@ -408,7 +411,7 @@ export function quoteForm(existing, bookId) {
 
 // ---------------------------------------------------------------- author details
 export function authorForm(name) {
-  const a = structuredClone(lib().authors[name] || {});
+  const a = structuredClone((Object.hasOwn(lib().authors, name) && lib().authors[name]) || {});
   modal(name, (close) => {
     const image = coverPick(a.image, null, saveCover);
     const genres = tagInput(a.genres || [], [], 'Dark Romantasy…');
@@ -431,7 +434,7 @@ export function authorForm(name) {
 }
 
 export function seriesForm(name) {
-  const sInfo = structuredClone(lib().series[name] || {});
+  const sInfo = structuredClone((Object.hasOwn(lib().series, name) && lib().series[name]) || {});
   modal(name, (close) => {
     const nm = textIn(name, 'Series name');
     const total = textIn(sInfo.booksInSeries ?? '', 'Leave empty to count your books', 'number', { min: 1 });
@@ -449,6 +452,7 @@ export function seriesForm(name) {
       const info = { ...sInfo, booksInSeries: total.value ? Number(total.value) : null, booksRead: read.value ? Number(read.value) : null, type: type.get(), status: st.get(), noPage: page.get() === 'no' };
       const to = nm.value.trim().replace(/\s+/g, ' ').slice(0, 200);
       if (!to || to === name) { L.series[name] = info; commit(); close(); toast('Saved ✦'); return; }
+      if (SPECIAL.has(to)) { err.hidden = false; err.textContent = 'That name is one of a few words the app keeps for itself. Add a word to it.'; return; }
       if (['standalone', 'series'].includes(to.toLowerCase())) { err.hidden = false; err.textContent = 'That word is kept for books that aren\'t in a series. Pick another name.'; return; }
       // a series by that name already: put the two together (lists joined, this form's choices win where set)
       const there = L.series[to] || (L.books.some((b) => b.series === to) ? {} : null);

@@ -3936,3 +3936,5 @@ html body .witch-archive .wa-vow-stack .gn { font: 700 13.5px "Philosopher", Geo
 html body .summary-review-section { align-items: start !important; }
 html body .summary-review-section :is(.summary-box, .review-box),
 html body .summary-review-section .review-box:not(:has(.box-content:empty)) { align-self: start !important; }
+/* quotes page: only the quote's words open the editor (the book line, tags and note under it don't) */
+html body .qd-words[data-act] { cursor: pointer; }

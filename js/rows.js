@@ -48,8 +48,10 @@ let memo = new WeakMap();
 export function R(b) {
   if (memo.has(b)) return memo.get(b);
   const st = b.status || 'tbr';
-  const reads = (b.reads || []).filter((r) => r.start);
-  const rgs = reads.map((r) => ({ s: r.start, e: r.end || '' }));
+  // a read with only a finish date (often from an import) still counts: it's treated as started that day, and n marks
+  // that its start isn't known, so it isn't shown or used for how long the read took
+  const reads = (b.reads || []).filter((r) => r.start || r.end);
+  const rgs = reads.map((r) => ({ s: r.start || r.end, e: r.end || '', n: !r.start }));
   const yrs = uniq(rgs.flatMap((g) => [g.s.slice(0, 4), g.e ? g.e.slice(0, 4) : null]));
   const last = rgs[rgs.length - 1] || null;
   const dS = last ? last.s : '';
@@ -114,11 +116,11 @@ export const finishedIn = (x, y) => x.st === 'finished' && x.dE && x.dE.slice(0,
 export const finishedEver = (x, y) => x.rgs.some((g) => g.e && g.e.slice(0, 4) === String(y)) && x.st !== 'dnf';
 
 // ---------------------------------------------------------------- authors, series, tags
-export const authorInfo = (n) => lib().authors[n] || {};
+export const authorInfo = (n) => (Object.hasOwn(lib().authors, n) && lib().authors[n]) || {};
 export function authorNames() {
   return uniq([...books().flatMap((b) => b.authors || []), ...Object.keys(lib().authors)]).sort((a, b) => a.localeCompare(b));
 }
-export const seriesInfo = (n) => lib().series[n] || {};
+export const seriesInfo = (n) => (Object.hasOwn(lib().series, n) && lib().series[n]) || {};
 export function seriesNames() { return uniq(books().map((b) => R(b).se)).sort((a, b) => a.localeCompare(b)); }
 export function tagNames(kind) { return uniq(books().flatMap((b) => b[kind] || [])).sort((a, b) => a.localeCompare(b)); }
 

@@ -8,7 +8,8 @@ import { seriesNames } from './rows.js?v=202612011845';
 import { ICONS, REL, seriesBooks } from './pages/series.js?v=202612011845';
 
 const err = (form, msg) => { let e = form.querySelector('.v-err'); if (!e) { e = h('div', { class: 'v-err', role: 'alert' }); form.prepend(e); } e.textContent = msg; };
-const ser = (name) => (lib().series[name] = lib().series[name] || {});
+// a series' own details (never a built-in word like "constructor", which would reach the app's own code)
+const ser = (name) => { const S = lib().series; if (!Object.hasOwn(S, name)) Object.defineProperty(S, name, { value: {}, writable: true, enumerable: true, configurable: true }); return S[name]; };
 const actions = (onDelete, label) => h('div', { class: 'v-actions' }, onDelete ? h('button', { type: 'button', class: 'v-link danger', onclick: onDelete }, 'Delete') : null, h('button', { type: 'submit', class: 'v-go' }, label));
 function save(list, i, item) { if (i == null) list.push(item); else list[i] = item; commit(); }
 function del(list, i, close, what) { return async () => { if (await confirmBox(`Delete ${what}?`)) { list.splice(i, 1); commit(); close(); } }; }
