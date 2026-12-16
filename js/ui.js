@@ -152,22 +152,12 @@ function wrapSel(ta, mk) {
   }
   ta.focus(); ta.dispatchEvent(new Event('input', { bubbles: true }));
 }
-// a line break where the cursor is, written as // so it works in one-line boxes (like author quotes) too
-function breakAt(ta) {
-  const { selectionStart: a, selectionEnd: z, value: v } = ta;
-  const before = v.slice(0, a).replace(/\s+$/, ''), after = v.slice(z).replace(/^\s+/, '');
-  ta.value = before + ' // ' + after;
-  const at = before.length + 4; ta.setSelectionRange(at, at);
-  ta.focus(); ta.dispatchEvent(new Event('input', { bubbles: true }));
-}
 export function fmtBar(ta) {
   if (ta.previousElementSibling?.classList.contains('v-fmt')) return;
   const bar = h('div', { class: 'v-fmt', role: 'toolbar', 'aria-label': 'Text style' },
     ...MARKS.map(([k, mk, tip, label]) => h('button', { type: 'button', class: 'v-fmtb v-fmt-' + k, title: tip, 'aria-label': tip,
       onmousedown: (e) => e.preventDefault(), onclick: () => wrapSel(ta, mk) }, label)),
-    h('button', { type: 'button', class: 'v-fmtb v-fmt-br', title: 'Line break: start a new line here', 'aria-label': 'Line break',
-      onmousedown: (e) => e.preventDefault(), onclick: () => breakAt(ta) }, '↵ Break'),
-    h('span', { class: 'v-fmth' }, 'Select words, then tap · ↵ puts a break where the cursor is'));
+    h('span', { class: 'v-fmth' }, 'Select words, then tap · press Enter for a new line'));
   ta.before(bar);
   ta.addEventListener('keydown', (e) => {
     if (!(e.ctrlKey || e.metaKey) || e.altKey) return;

@@ -7,16 +7,18 @@ export const stars = (rt, cls = 'bs-stars') => html`<span class="${cls}" data-s=
 export const flames = (sp, cls = 'bs-flames') => html`<span class="${cls}" data-s="--s:${sp * 20}%"></span>`;
 // **bold**  *italic*  ++underline++  ~~struck through~~  (also __bold__ and _italic_ from your vault)
 const FMT = /(\*\*\*|\*\*|__|~~|\+\+)([\s\S]+?)\1|(\*|_)([^*_\s](?:[^*_]*?[^*_\s])?)\3/;
+// pressing Enter in any box starts a new line where it's shown (an empty line gives a gap)
+const nl = (t) => (t.includes('\n') ? join(t.split(/\r?\n/), html`<br>`) : t);
 export function md(s, depth = 0) {
-  const t = String(s ?? ''); if (depth > 6) return t;
+  const t = String(s ?? ''); if (depth > 6) return nl(t);
   const out = []; let rest = t, m;
   while ((m = FMT.exec(rest))) {
-    if (m.index) out.push(rest.slice(0, m.index));
+    if (m.index) out.push(nl(rest.slice(0, m.index)));
     const inner = md(m[2] ?? m[4], depth + 1), k = m[1] || m[3];
     out.push(k === '***' ? html`<b class="md-b"><i class="md-i">${inner}</i></b>` : k === '**' || k === '__' ? html`<b class="md-b">${inner}</b>` : k === '~~' ? html`<s>${inner}</s>` : k === '++' ? html`<u>${inner}</u>` : html`<i class="md-i">${inner}</i>`);
     rest = rest.slice(m.index + m[0].length);
   }
-  if (rest) out.push(rest);
+  if (rest) out.push(nl(rest));
   return join(out);
 }
 /** the words without the formatting marks (for short labels) */
