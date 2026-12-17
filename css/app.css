@@ -3965,3 +3965,18 @@ body.vault-enchanted .v-qact button:hover { background: var(--pal-fbe6ee, #fbe6e
 /* authors page, light themes: "Load 24 more" in the same crimson as the cards' page buttons (it was still dark purple) */
 body.vault-enchanted.vault-enchanted .ad-m:not(.ad-mall) > summary { color: #fff; background: var(--pal-8a1c44, #8a1c44); box-shadow: 0 6px 16px -8px rgba(138, 28, 68, .45); }
 body.vault-enchanted.vault-enchanted .ad-m:not(.ad-mall) > summary:hover { background: var(--pal-b3264f, #b3264f); box-shadow: 0 10px 20px -8px rgba(138, 28, 68, .5); }
+
+/* Bindings: each format pill (and Any format) shows how many books it holds for the status that's picked, like the year pills */
+html body .bs-page .bs-fall > summary > small { display: none; }
+.bs:has(.s-all[open]) .bs-fall > summary > small.c-all,
+.bs-page:not(.bs-open-tbr, .bs-open-fave, .bs-open-dnf) .bs:not(:has(.bs-s[open])) .bs-fall > summary > small.c-all { display: inline; }
+.bs:has(.s-finished[open]) .bs-fall > summary > small.c-finished { display: inline; }
+.bs:has(.s-reading[open]) .bs-fall > summary > small.c-reading { display: inline; }
+.bs:has(.s-tbr[open]) .bs-fall > summary > small.c-tbr,
+.bs-open-tbr .bs:not(:has(.bs-s[open])) .bs-fall > summary > small.c-tbr { display: inline; }
+.bs:has(.s-upcoming[open]) .bs-fall > summary > small.c-upcoming { display: inline; }
+.bs:has(.s-dnf[open]) .bs-fall > summary > small.c-dnf,
+.bs-open-dnf .bs:not(:has(.bs-s[open])) .bs-fall > summary > small.c-dnf { display: inline; }
+.bs:has(.s-fave[open]) .bs-fall > summary > small.c-fave,
+.bs-open-fave .bs:not(:has(.bs-s[open])) .bs-fall > summary > small.c-fave { display: inline; }
+.bs:has(.s-rr[open]) .bs-fall > summary > small.c-rr { display: inline; }
