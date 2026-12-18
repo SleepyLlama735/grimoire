@@ -7,6 +7,36 @@ import { stars, flames, aLink, md, pl, plain, auLinks } from '../parts.js?v=2026
 import { search } from '../uistate.js?v=202612011845';
 import { searchCallout } from './shelf.js?v=202612011845';
 
+// a wheel anywhere over an open recap scrolls that recap's text, never the page: the browser keeps a scroll
+// that began on the page going to the page, and the margins beside the text column used to hand it over too
+if (!window.__gtRecapWheel) {
+  window.__gtRecapWheel = true;
+  let el = null; let goal = 0; let raf = 0;
+  const step = () => {
+    const d = goal - el.scrollTop;
+    if (Math.abs(d) < 1.5) { el.scrollTop = goal; raf = 0; return; }
+    el.scrollTop += d * 0.28;
+    raf = requestAnimationFrame(step);
+  };
+  document.addEventListener('wheel', (e) => {
+    if (e.ctrlKey) return;
+    // go by where the pointer is: mid-scroll the browser may report the page as the target
+    const inside = (n) => { const r = n.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
+    const panel = [...document.querySelectorAll('.nightshade .ns-recap[open]')].find(inside);
+    if (!panel || inside(panel.querySelector(':scope > summary'))) return;
+    const box = panel.querySelector('.ns-cp[open] .ns-cp-text');
+    if (!box || box.scrollHeight <= box.clientHeight + 1) return;
+    e.preventDefault();
+    const dy = e.deltaY * (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? box.clientHeight : 1);
+    const max = box.scrollHeight - box.clientHeight;
+    if (Math.abs(dy) < 40) { cancelAnimationFrame(raf); raf = 0; el = box; box.scrollTop = Math.max(0, Math.min(max, box.scrollTop + dy)); return; } // touchpads: follow the fingers
+    if (el !== box || !raf) { el = box; goal = box.scrollTop; }
+    goal = Math.max(0, Math.min(max, goal + dy));
+    if (!raf) step(); // first nudge right away, the rest eases in over the next frames
+  }, { passive: false });
+}
+
+
 const brs = (s) => join(splitParas(s, false).map((p) => md(p)), html`<br><br>`);
 const cnt = (sn) => { const m = /^\s*(\d+)\s*[-–]\s*(\d+)\s*$/.exec(sn || ''); return m ? Number(m[2]) - Number(m[1]) + 1 : 1; };
 const no = (x) => (Number.parseFloat(x.sn) || 99);

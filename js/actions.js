@@ -42,7 +42,7 @@ export function act(key) {
       commit(); if (slot === 'final' && c.final) toast('Crowned ♛'); break;
     }
     case 'crown-pick': {
-      const [Y, m] = a; const cand = new Set(monthBooks(Y, Number(m)).map((x) => x.id));
+      const [Y, m] = a; const cand = new Set(monthBooks(Y, Number(m), true).map((x) => x.id));
       pickBook(`${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][Number(m) - 1]}'s pick`, (id) => {
         const L0 = lib(); L0.crowning ||= {}; const c = (L0.crowning[Y] ||= {}); (c.picks ||= {})[m] = id; commit();
       }, (b) => cand.has(b.id), 'Finished that month');

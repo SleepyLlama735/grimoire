@@ -6,10 +6,14 @@ import { lib, book as getBook } from '../store.js?v=202612011845';
 import { R, books, MONTHS, MON } from '../rows.js?v=202612011845';
 import { archiveYears } from './archive.js?v=202612011845';
 
-// books you finished in a month (newest read counts), best rated first
-export function monthBooks(Y, m) {
+// books you finished in a month (newest read counts), best rated first; first reads only, unless all
+// a re-read: marked as one, or finished once already before this month
+const reread = (x, key) => !!x.b.reread || x.rgs.some((g) => g.e && g.e.slice(0, 7) < key);
+// all = true keeps re-reads in (the ✎ list, so one can still be chosen by hand)
+export function monthBooks(Y, m, all = false) {
   const key = `${Y}-${String(m).padStart(2, '0')}`;
   return books().map(R).filter((x) => x.st !== 'trash' && x.st !== 'dnf' && x.rgs.some((g) => g.e && g.e.startsWith(key)))
+    .filter((x) => all || !reread(x, key))
     .sort((a, b) => b.rt - a.rt || (b.fv ? 1 : 0) - (a.fv ? 1 : 0) || a.name.localeCompare(b.name));
 }
 export function crownState(Y) {
