@@ -4101,45 +4101,54 @@ html body .witch-archive.witch-archive .sky .star.f.f { --sc: var(--stf); }
 
 /* series page: the list scrolls with the page instead of inside its own short box, so far more series fit on screen */
 body .gt-series .gt-sgrid { height: auto; min-height: 0; overflow: visible; -webkit-mask: none; mask: none; }
-/* the pinned bar: search, every pill and a jump to the top, shown once the big ones scroll out of sight */
+/* the pinned bar: copies of your own search box and pills (so each theme dresses them as usual) in a frame that
+   matches the series cards, shown once the big ones scroll out of sight */
 .gt-pin {
-  position: fixed; top: 0; left: 0; z-index: 40; box-sizing: border-box;
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px 12px; padding: 9px 18px;
-  background: color-mix(in srgb, var(--background-primary, #140b24) 94%, transparent);
-  border-bottom: 1px solid rgba(var(--bs-lav), .35); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .8);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  opacity: 0; translate: 0 -100%; pointer-events: none; transition: opacity .2s, translate .2s;
+  position: fixed; top: 0; left: 0; z-index: 40; box-sizing: border-box; padding: 0 14px;
+  opacity: 0; translate: 0 -110%; pointer-events: none; transition: opacity .2s, translate .2s;
 }
 .gt-pin.on { opacity: 1; translate: 0 0; pointer-events: auto; }
-.gt-pin-s {
-  display: flex; align-items: center; gap: 8px; width: 270px; padding: 4px 14px; border-radius: 20px;
-  border: 1px solid rgba(var(--bs-lav), .55); background: rgba(var(--bs-lav), .08); color: rgb(var(--bs-pink, 240 140 190)); font-size: 12px;
+.gt-pin > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
+.gt-pin::before {
+  content: ""; position: absolute; inset: 0 14px; z-index: -1; border-radius: 0 0 18px 18px;
+  background: var(--bs-sky, #1f1233); border: 1px solid rgba(var(--bs-lav, 201, 164, 245), .5); border-top: 0;
+  outline: 1px solid rgba(var(--bs-lav, 201, 164, 245), .16); outline-offset: -6px;
+  box-shadow: 0 16px 30px -16px rgba(0, 0, 0, .85), 0 0 24px -10px rgba(var(--bs-violet, 160, 110, 230), .4);
 }
-.gt-pin-s input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: inherit; color: var(--text-normal, #f3e8ff); font: italic 15px "Cormorant Garamond", Georgia, serif; }
-.gt-pin-s:focus-within { border-color: rgb(var(--bs-pink, 240 140 190)); }
-.gt-pin-p { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
-.gt-pin-b, .gt-pin-up {
-  display: inline-flex; align-items: center; gap: 5px; padding: 2px 11px; border-radius: 20px; cursor: pointer;
-  border: 1px solid rgba(var(--bs-lav), .45); background: none; color: var(--text-normal, #f3e8ff);
-  font: 13px/1.5 "Philosopher", Georgia, serif;
+.gt-pin-row { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px 18px 0; }
+html body .markdown-preview-view .gt-pin .callout.gt-pin-search[data-callout] {
+  margin: 0 !important; padding: 0 !important; flex: 0 1 460px; min-width: 0; min-height: 0 !important; height: auto !important; max-width: none !important;
+  background: none !important; border: 0 !important; box-shadow: none !important; outline: 0 !important;
 }
-.gt-pin-b svg { width: 13px; height: 13px; }
-.gt-pin-b :is(small, s, b, i) { font-size: 11px; }
-.gt-pin-b.on { border-color: rgb(var(--bs-pink, 240 140 190)); box-shadow: inset 0 0 0 1px rgb(var(--bs-pink, 240 140 190)); }
-.gt-pin-b:hover, .gt-pin-up:hover { border-color: rgb(var(--bs-pink, 240 140 190)); }
-.gt-pin-up { border-color: rgb(var(--bs-pink, 240 140 190)); color: rgb(var(--bs-pink, 240 140 190)); }
-body.vault-enchanted.vault-enchanted .gt-pin { background: color-mix(in srgb, var(--pal-fdf3f7, #fdf3f7) 95%, transparent); border-bottom-color: var(--pal-e3b9ca, #e3b9ca); box-shadow: 0 10px 22px -16px rgba(90, 24, 48, .45); }
-body.vault-enchanted.vault-enchanted .gt-pin-s { background: #fff; border-color: var(--pal-e3b9ca, #e3b9ca); color: var(--pal-c4567e, #c4567e); }
-body.vault-enchanted.vault-enchanted .gt-pin-s input { color: var(--pal-8a1c44, #8a1c44); }
-body.vault-enchanted.vault-enchanted .gt-pin-b { background: #fff; border-color: var(--pal-e3b9ca, #e3b9ca); color: var(--pal-8a1c44, #8a1c44); }
-body.vault-enchanted.vault-enchanted .gt-pin-b.on { border-color: var(--pal-c4567e, #c4567e); box-shadow: inset 0 0 0 1px var(--pal-c4567e, #c4567e); background: var(--pal-fdf3f7, #fdf3f7); }
-body.vault-enchanted.vault-enchanted .gt-pin-up { border-color: var(--pal-8a1c44, #8a1c44); color: #fff; background: var(--pal-8a1c44, #8a1c44); }
-/* phones: one slim strip that scrolls sideways */
+html body .markdown-preview-view .gt-pin .callout.gt-pin-search[data-callout]::before,
+html body .markdown-preview-view .gt-pin .callout.gt-pin-search[data-callout]::after,
+html body .markdown-preview-view .gt-pin .callout.gt-pin-search[data-callout] .callout-content::before,
+html body .markdown-preview-view .gt-pin .callout.gt-pin-search[data-callout] .callout-content::after { display: none !important; }
+html body .markdown-preview-view .gt-pin .callout.gt-pin-search[data-callout] .callout-content { margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; min-height: 0 !important; }
+html body .markdown-preview-view .gt-pin .callout.gt-pin-search[data-callout] .callout-content > p { margin: 0 !important; }
+html body .markdown-preview-view .gt-pin .bs.gt-pin-pills { margin: 0 auto !important; padding: 6px 18px 12px !important; background: none !important; border: 0 !important; box-shadow: none !important; outline: 0 !important; min-height: 0 !important; }
+.gt-pin .gt-pin-pills::before, .gt-pin .gt-pin-pills::after { display: none !important; }
+.gt-pin .gt-pin-pills .gt-shead { margin: 0 !important; padding: 0 !important; }
+.gt-pin .gt-pin-pills .gt-types { margin: 4px 0 0 !important; }
+.gt-pin .gt-pin-pills .bs-bar { margin: 6px 0 0 !important; padding: 0 !important; }
+.gt-pin-up {
+  flex: none; padding: 5px 14px; border-radius: 20px; cursor: pointer; font: 14px/1.4 "Philosopher", Georgia, serif;
+  border: 1px solid rgb(var(--bs-pink, 240, 140, 190)); background: rgba(var(--bs-pink, 240, 140, 190), .12); color: #fff;
+}
+.gt-pin-up:hover { background: rgba(var(--bs-pink, 240, 140, 190), .25); }
+body.vault-enchanted.vault-enchanted .gt-pin::before {
+  background: #fff; border-color: var(--pal-e3b9ca, #e3b9ca); outline: 0;
+  box-shadow: 0 16px 28px -20px rgba(var(--pal-122-20-52, 122, 20, 52), .5);
+}
+body.vault-enchanted.vault-enchanted .gt-pin-up { background: var(--pal-8a1c44, #8a1c44); border-color: var(--pal-8a1c44, #8a1c44); color: #fff; font-family: "Philosopher", sans-serif; }
+/* phones: the rows scroll sideways so the bar stays slim */
 @media (max-width: 700px) {
-  .gt-pin { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding: 7px 10px; scrollbar-width: none; }
-  .gt-pin-s { width: 180px; flex: none; }
-  .gt-pin-p { flex-wrap: nowrap; flex: none; }
-  .gt-pin-b, .gt-pin-up { flex: none; white-space: nowrap; }
+  .gt-pin { padding: 0 6px; }
+  .gt-pin::before { inset: 0 6px; }
+  .gt-pin-row { padding: 8px 12px 0; gap: 8px; }
+  .gt-pin .gt-pin-pills { padding: 4px 12px 10px !important; }
+  .gt-pin .gt-pin-pills :is(.gt-types, .bs-st) { flex-wrap: nowrap !important; overflow-x: auto; justify-content: flex-start !important; scrollbar-width: none; }
+  .gt-pin .gt-pin-pills :is(.gt-types, .bs-st) > * { flex: none; }
 }
 
 /* archive shelf: slimmer upright spines (their height is fitted to the title in archive.js) */
@@ -4166,3 +4175,35 @@ body.vault-enchanted.vault-enchanted .witch-archive .card:has(.sky) .key span:fi
 /* archive shelf: the tallest a spine may grow, kept clear of the decoration hanging above each shelf */
 .witch-archive .shelf.auto { --sp-max: 156; }
 body.vault-enchanted.vault-enchanted .witch-archive .shelf.auto { --sp-max: 138; }
+
+/* light theme: the books lying flat used 9px text beside 12px on the standing spines; 11px still fits their height */
+body.vault-enchanted.vault-enchanted .witch-archive .shelf.auto .sp:is(.lie,:nth-child(47n+4),:nth-child(47n+5),:nth-child(47n+6),:nth-child(47n+7),:nth-child(47n+11),:nth-child(47n+12),:nth-child(47n+13),:nth-child(47n+14),:nth-child(47n+28),:nth-child(47n+29),:nth-child(47n+30),:nth-child(47n+31),:nth-child(47n+38),:nth-child(47n+39),:nth-child(47n+40),:nth-child(47n+41)) { font-size: 11px; }
+
+/* book page: every author gets the author look (links are #/author/…, so the old Authors/ rule missed the 2nd one) */
+.bc-band-meta a.bc-pill[href^="#/author/"] { padding: 0; background: none !important; border-radius: 0; font-family: var(--bk-title); font-style: normal; font-weight: 700; font-size: 15px; color: var(--bk-rose) !important; transform: none !important; transition: color .2s, text-shadow .2s; }
+.bc-band-meta a.bc-pill[href^="#/author/"]:hover { color: #fff !important; text-shadow: 0 0 10px rgba(224,138,168,.8); }
+body.vault-sapphire:not(.vault-enchanted) .bc-band-meta a.bc-pill[href^="#/author/"]:hover { text-shadow: 0 0 10px rgba(138,221,224,.8); }
+body.vault-borealis:not(.vault-enchanted) .bc-band-meta a.bc-pill[href^="#/author/"]:hover { text-shadow: 0 0 10px rgba(138,224,214,.8); }
+body.vault-crimson:not(.vault-enchanted) .bc-band-meta a.bc-pill[href^="#/author/"]:hover { text-shadow: 0 0 10px rgba(215,147,151,.8); }
+body.vault-burgundy:not(.vault-enchanted) .bc-band-meta a.bc-pill[href^="#/author/"]:hover { text-shadow: 0 0 10px rgba(215,147,201,.8); }
+body.vault-bloodmoon:not(.vault-enchanted) .bc-band-meta a.bc-pill[href^="#/author/"]:hover { text-shadow: 0 0 10px rgba(142,220,204,.8); }
+body.vault-raven:not(.vault-enchanted) .bc-band-meta a.bc-pill[href^="#/author/"]:hover { text-shadow: 0 0 10px rgba(151,171,211,.8); }
+body.vault-enchanted.vault-enchanted .bc-band-meta a.bc-pill[href^="#/author/"] { font-family: "Caveat", cursive !important; font-weight: 700; font-style: normal; font-size: 25px; letter-spacing: 0; text-transform: none; color: var(--pal-b3264f, #b3264f) !important; }
+body.vault-enchanted.vault-enchanted .bc-band-meta a.bc-pill[href^="#/author/"]:hover { color: var(--pal-6e1236, #6e1236) !important; text-shadow: none; }
+
+/* light Series page: softer blush tint (W1) */
+body.vault-enchanted.vault-enchanted .bs-page .bs.gt-series,
+body.vault-enchanted.vault-enchanted .bs-page .callout[data-callout="bs-search"] { background: var(--pal-f6e6ec, #f6e6ec) !important; }
+body.vault-enchanted.vault-enchanted .bs-page .gt-ser,
+body.vault-enchanted.vault-enchanted .bs-page .gt-popc { background: var(--pal-fdf3f7, #fdf3f7) !important; }
+body.vault-enchanted.vault-enchanted .bs-page .gt-pb { background: var(--pal-f6e6ec, #f6e6ec) !important; }
+/* light pop-up button: pill like the other light buttons, rose gradient, no moon/stars */
+body.vault-enchanted.vault-enchanted .gt-popc a.gt-sgo { font-size: 0 !important; font-family: "Marcellus", Georgia, serif !important; letter-spacing: .06em !important; background: linear-gradient(var(--pal-d27a98, #d27a98), var(--pal-c4567e, #c4567e)) !important; box-shadow: 0 6px 12px -8px rgba(138,28,68,.6) !important; padding: 9px 26px !important; border-radius: 999px !important; filter: none !important; }
+body.vault-enchanted.vault-enchanted .gt-popc a.gt-sgo::after { content: "Open the series page"; font-size: 14px; color: #fff; }
+body.vault-enchanted.vault-enchanted .gt-popc a.gt-sgo:hover { background: linear-gradient(var(--pal-c4567e, #c4567e), var(--pal-b3264f, #b3264f)) !important; }
+/* light book page: the "&" between authors in a softer rose so the names stand apart */
+body.vault-enchanted.vault-enchanted .bc-band-meta .bc-and { color: var(--pal-d27a98, #d27a98) !important; }
+/* series pop-up book pills: number sits level with the title (lining figures, same line box) */
+.gt-bk > summary b { font-variant-numeric: lining-nums; line-height: 1; }
+body.vault-enchanted.vault-enchanted .bs-page .gt-bk > summary { align-items: baseline; }
+body.vault-enchanted.vault-enchanted .bs-page .gt-bk > summary b { font-style: normal; font-size: 15px; }

@@ -191,10 +191,10 @@ export function whoGo(kind, a, b) {
 }
 
 // ---------------------------------------------------------------- the pinned bar
-// Once the big search box and pills scroll out of sight, a slim bar stays at the top of the screen with the search
-// box, every pill and a jump back to the top. Its buttons only press the real pills and its box types into the real
-// search box, so filtering, searching and the redraw keep working exactly as before. Built from DOM nodes (no HTML
-// strings): the pill labels are copies of the app's own pills.
+// Once the big search box and pills scroll out of sight, a bar stays at the top of the screen with copies of them and
+// a jump back to the top. The copies are clones of your own search box and pill rows, sat inside the same wrappers, so
+// every theme dresses them exactly like the real ones. They don't do anything themselves: a pill press presses the
+// real pill and typing goes into the real search box, so filtering, searching and the redraw work exactly as before.
 let pinCaret = null;   // where the caret was in the pinned search box, so it keeps focus through the redraw typing causes
 let pinPlace = null;
 window.addEventListener('resize', () => { if (pinPlace) pinPlace(); });
@@ -202,25 +202,22 @@ function pinBar(v) {
   const pv = v.querySelector('.markdown-preview-view');
   const sh = v.querySelector('.gt-series');
   const box = v.querySelector('input[data-search="series"]');
+  const call = box && box.closest('.callout');
   const anchor = sh && sh.querySelector('.bs-st');
-  if (!pv || !sh || !box || !anchor) { pinPlace = null; return; }
+  const types = sh && sh.querySelector('.gt-types');
+  if (!pv || !sh || !box || !call || !anchor) { pinPlace = null; return; }
   const bar = document.createElement('div');
   bar.className = 'gt-pin';
   bar.inert = true;
-  // the bar sits outside the shelf, so it borrows the shelf's own colours
-  const scs = getComputedStyle(sh);
-  for (const k of ['--bs-lav', '--bs-pink', '--bs-soft', '--bs-sky']) { const val = scs.getPropertyValue(k).trim(); if (val) bar.style.setProperty(k, val); }
-  // search
-  const lab = document.createElement('label');
-  lab.className = 'gt-pin-s';
-  const star = document.createElement('span');
-  star.textContent = '✦';
-  const inp = document.createElement('input');
-  inp.type = 'search';
-  inp.placeholder = box.placeholder || 'Search';
+  // the search box: a copy of the real callout; its input only passes what you type on to the real one
+  const sc = call.cloneNode(true);
+  sc.classList.add('gt-pin-search');
+  // keep just the search pill: the title and moons live in the same wrapper
+  for (const el of sc.querySelectorAll('.bs-ttl, .bs-moons, .callout-title')) el.remove();
+  const inp = sc.querySelector('input');
+  inp.removeAttribute('data-search');
+  inp.removeAttribute('id');
   inp.value = box.value;
-  inp.autocomplete = 'off';
-  inp.spellcheck = false;
   inp.setAttribute('aria-label', 'Search series');
   inp.addEventListener('input', () => {
     pinCaret = { s: inp.selectionStart, e: inp.selectionEnd };
@@ -235,44 +232,48 @@ function pinBar(v) {
   });
   // leaving the box on purpose forgets the caret; the redraw that typing causes swaps the box out, so check after it
   inp.addEventListener('blur', () => setTimeout(() => { if (inp.isConnected && document.activeElement !== inp) pinCaret = null; }, 0));
-  lab.append(star, inp);
-  bar.append(lab);
-  // the list's top edge, so a pill press brings you back to the start of what it shows
+  for (const b of sc.querySelectorAll('[data-seek]')) b.addEventListener('click', () => { pinCaret = null; });
+  // the pills: copies of the real rows inside the same wrappers as the real ones
+  const wrap = document.createElement('div');
+  wrap.className = 'bs gt-series gt-pin-pills';
+  const head = document.createElement('div');
+  head.className = 'gt-shead';
+  const barRow = document.createElement('div');
+  barRow.className = 'bs-bar';
+  const tCopy = types ? types.cloneNode(true) : null;
+  const sCopy = anchor.cloneNode(true);
+  barRow.append(sCopy);
+  if (tCopy) head.append(tCopy);
+  head.append(barRow);
+  wrap.append(head);
   const grid = sh.querySelector('.gt-sgrid');
   const toList = () => requestAnimationFrame(() => {
     if (!grid) return;
     const gap = grid.getBoundingClientRect().top - pv.getBoundingClientRect().top - bar.offsetHeight - 12;
     if (gap < 0) pv.scrollTop += gap;
   });
-  // pills: one group for the kinds, one for the statuses
-  for (const sel of ['.gt-types > details', '.bs-st > details']) {
-    const ds = [...sh.querySelectorAll(sel)];
-    if (!ds.length) continue;
-    const row = document.createElement('div');
-    row.className = 'gt-pin-p';
-    for (const d of ds) {
-      const sum = d.querySelector(':scope > summary');
-      if (!sum) continue;
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'gt-pin-b';
-      for (const n of sum.childNodes) b.append(n.cloneNode(true));
-      b.addEventListener('click', () => { sum.click(); toList(); });
-      const sync = () => b.classList.toggle('on', d.open);
-      d.addEventListener('toggle', sync);
-      sync();
-      row.append(b);
-    }
-    bar.append(row);
-  }
+  const realOf = [...(types ? types.querySelectorAll('details') : []), ...anchor.querySelectorAll('details')];
+  const copies = [...(tCopy ? tCopy.querySelectorAll('details') : []), ...sCopy.querySelectorAll('details')];
+  copies.forEach((c, i) => {
+    const real = realOf[i];
+    if (!real) return;
+    c.removeAttribute('name');   // so opening a copy never closes a real pill
+    c.open = real.open;
+    real.addEventListener('toggle', () => { c.open = real.open; });
+    const sum = c.querySelector(':scope > summary');
+    if (sum) sum.addEventListener('click', (e) => { e.preventDefault(); real.querySelector(':scope > summary')?.click(); toList(); });
+  });
   // back to the top of the page
   const up = document.createElement('button');
   up.type = 'button';
   up.className = 'gt-pin-up';
   up.textContent = '⇡ Top';
   up.setAttribute('aria-label', 'Back to the top of the page');
-  up.addEventListener('click', () => { inp.blur(); pv.scrollTo({ top: 0, behavior: 'smooth' }); });
-  bar.append(up);
+  up.addEventListener('click', () => { inp.blur(); pinCaret = null; pv.scrollTo({ top: 0, behavior: 'smooth' }); });
+  const row = document.createElement('div');
+  row.className = 'gt-pin-row';
+  row.append(sc, up);
+  bar.append(row, wrap);
   pv.append(bar);
   // keep the bar over the page's own column, and show it once the real pills have scrolled away
   pinPlace = () => {
