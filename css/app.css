@@ -4083,3 +4083,79 @@ html body .nightshade .ns-book a.ns-btitle { font-size: 1.12em; padding: 4px 16p
 body .nightshade .ns-book::after { font-size: 1.02em; }
 @media (max-width: 900px) { body .nightshade .ns-book { --ns-card-w: 205px; padding: 30px 10px 12px; } html body .nightshade .ns-book a.ns-btitle { font-size: 1em; padding: 3px 12px; } }
 @media (max-width: 520px) { body .nightshade .ns-book { --ns-card-w: 160px; } body .nightshade .ns-book :is(.ns-stars, .ns-flames), body .nightshade .ns-book .ns-num { font-size: 1em; } }
+
+/* archive star chart: only favourites are pink (a favourite author, or a book of theirs you favourited that year);
+   every other new author is one of the theme's non-pink star colours. Before, the colour just cycled by position. */
+.witch-archive { --stf: #ff9ad6; --stn1: var(--vp-23); --stn2: var(--vp-144); --stn3: var(--vp-136); }
+body.vault-raven .witch-archive { --stn3: var(--vp-143); }
+body.vault-plum .witch-archive { --stf: #ff9ad6; --stn1: #c9a4f5; --stn2: #b58cf0; --stn3: #fff4fb; }
+body.vault-crimson:not(.vault-enchanted) .witch-archive { --stf: #ff8fb0; --stn1: #fef5f6; --stn2: #cfadf3; --stn3: #f5e1fe; }
+body.vault-burgundy:not(.vault-enchanted) .witch-archive { --stf: #ff8fd8; --stn1: #d0b2ee; --stn2: #fef5fa; --stn3: #c09de8; }
+body.vault-enchanted.vault-enchanted .witch-archive { --stf: var(--pal-f91884, #f91884); --stn1: var(--pal-812ee3, #812ee3); --stn2: var(--pal-742bde, #742bde); --stn3: var(--pal-47002d, #47002d); }
+html body .witch-archive.witch-archive .sky .star:not(.f):nth-child(3n+1) { --sc: var(--stn1); }
+html body .witch-archive.witch-archive .sky .star:not(.f):nth-child(3n+2) { --sc: var(--stn2); }
+html body .witch-archive.witch-archive .sky .star:not(.f):nth-child(3n+3) { --sc: var(--stn3); }
+html body .witch-archive.witch-archive .sky .star.f.f { --sc: var(--stf); }
+.witch-archive .key .sk-f { color: var(--stf); }
+.witch-archive .key .sk-n { color: var(--stn1); }
+
+/* series page: the list scrolls with the page instead of inside its own short box, so far more series fit on screen */
+body .gt-series .gt-sgrid { height: auto; min-height: 0; overflow: visible; -webkit-mask: none; mask: none; }
+/* the pinned bar: search, every pill and a jump to the top, shown once the big ones scroll out of sight */
+.gt-pin {
+  position: fixed; top: 0; left: 0; z-index: 40; box-sizing: border-box;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px 12px; padding: 9px 18px;
+  background: color-mix(in srgb, var(--background-primary, #140b24) 94%, transparent);
+  border-bottom: 1px solid rgba(var(--bs-lav), .35); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .8);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  opacity: 0; translate: 0 -100%; pointer-events: none; transition: opacity .2s, translate .2s;
+}
+.gt-pin.on { opacity: 1; translate: 0 0; pointer-events: auto; }
+.gt-pin-s {
+  display: flex; align-items: center; gap: 8px; width: 270px; padding: 4px 14px; border-radius: 20px;
+  border: 1px solid rgba(var(--bs-lav), .55); background: rgba(var(--bs-lav), .08); color: rgb(var(--bs-pink, 240 140 190)); font-size: 12px;
+}
+.gt-pin-s input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: inherit; color: var(--text-normal, #f3e8ff); font: italic 15px "Cormorant Garamond", Georgia, serif; }
+.gt-pin-s:focus-within { border-color: rgb(var(--bs-pink, 240 140 190)); }
+.gt-pin-p { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.gt-pin-b, .gt-pin-up {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 11px; border-radius: 20px; cursor: pointer;
+  border: 1px solid rgba(var(--bs-lav), .45); background: none; color: var(--text-normal, #f3e8ff);
+  font: 13px/1.5 "Philosopher", Georgia, serif;
+}
+.gt-pin-b svg { width: 13px; height: 13px; }
+.gt-pin-b :is(small, s, b, i) { font-size: 11px; }
+.gt-pin-b.on { border-color: rgb(var(--bs-pink, 240 140 190)); box-shadow: inset 0 0 0 1px rgb(var(--bs-pink, 240 140 190)); }
+.gt-pin-b:hover, .gt-pin-up:hover { border-color: rgb(var(--bs-pink, 240 140 190)); }
+.gt-pin-up { border-color: rgb(var(--bs-pink, 240 140 190)); color: rgb(var(--bs-pink, 240 140 190)); }
+body.vault-enchanted.vault-enchanted .gt-pin { background: color-mix(in srgb, var(--pal-fdf3f7, #fdf3f7) 95%, transparent); border-bottom-color: var(--pal-e3b9ca, #e3b9ca); box-shadow: 0 10px 22px -16px rgba(90, 24, 48, .45); }
+body.vault-enchanted.vault-enchanted .gt-pin-s { background: #fff; border-color: var(--pal-e3b9ca, #e3b9ca); color: var(--pal-c4567e, #c4567e); }
+body.vault-enchanted.vault-enchanted .gt-pin-s input { color: var(--pal-8a1c44, #8a1c44); }
+body.vault-enchanted.vault-enchanted .gt-pin-b { background: #fff; border-color: var(--pal-e3b9ca, #e3b9ca); color: var(--pal-8a1c44, #8a1c44); }
+body.vault-enchanted.vault-enchanted .gt-pin-b.on { border-color: var(--pal-c4567e, #c4567e); box-shadow: inset 0 0 0 1px var(--pal-c4567e, #c4567e); background: var(--pal-fdf3f7, #fdf3f7); }
+body.vault-enchanted.vault-enchanted .gt-pin-up { border-color: var(--pal-8a1c44, #8a1c44); color: #fff; background: var(--pal-8a1c44, #8a1c44); }
+/* phones: one slim strip that scrolls sideways */
+@media (max-width: 700px) {
+  .gt-pin { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding: 7px 10px; scrollbar-width: none; }
+  .gt-pin-s { width: 180px; flex: none; }
+  .gt-pin-p { flex-wrap: nowrap; flex: none; }
+  .gt-pin-b, .gt-pin-up { flex: none; white-space: nowrap; }
+}
+
+/* archive shelf: slimmer upright spines (their height is fitted to the title in archive.js) */
+html body .witch-archive .shelf.auto .sp:nth-child(5n+1) { --w: 25px; }
+html body .witch-archive .shelf.auto .sp:nth-child(5n+2) { --w: 29px; }
+html body .witch-archive .shelf.auto .sp:nth-child(5n+3) { --w: 24px; }
+html body .witch-archive .shelf.auto .sp:nth-child(5n+4) { --w: 27px; }
+html body .witch-archive .shelf.auto .sp:nth-child(5n+5) { --w: 30px; }
+/* series page on a phone: a card was never allowed narrower than 380px, wider than the screen, so the right side was cut off */
+body .gt-series .gt-sgrid { grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); }
+@media (max-width: 520px) {
+  body .gt-series .gt-ser { gap: 10px; padding: 12px 10px 12px 8px; }
+  body .gt-series .gt-ser:has(> .gt-tab) { padding-top: 26px; }
+  body .gt-series .gt-ser .gt-stack { width: 66px !important; height: 76px !important; min-height: 76px !important; }
+  body .gt-series .gt-ser .gt-stack > .gt-scv { width: 46px !important; min-width: 46px !important; max-width: 46px !important; height: 69px !important; }
+  body .gt-series .gt-ser .gt-stack > .gt-scv + .gt-scv { margin-left: -36px !important; }
+  body .gt-series .gt-ser .gt-sh { flex-wrap: wrap; gap: 4px 8px; }
+  body .gt-series .gt-ser .gt-sr { flex-wrap: wrap; gap: 4px 10px; }
+}

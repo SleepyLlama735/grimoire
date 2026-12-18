@@ -168,7 +168,7 @@ export function archivePage(Y) {
   const newAus = [...firstSeen.entries()].filter(([a, y]) => y === Y && !authorInfo(a).readBefore).map(([a]) => a);
   const newP = [...firstSeen.entries()].filter(([, y]) => y === PY).length;
   const dN = newAus.length - newP;
-  add('stars', panel(html`<div class="card"><div class="ct">The star chart</div><div class="sub">authors new to you this year · hover a star to see what you read</div><div class="map"><div class="mc"><b>${newAus.length}</b><span>new stars</span><i><span data-s="color:${dN >= 0 ? '#C9B8F5' : '#F58AD0'}">${dN >= 0 ? '+' : ''}${dN} vs ${PY}</span></i></div><div class="sky auto">${newAus.map((a) => { const bs = books().map(R).filter((x) => x.aus.includes(a) && x.rgs.some((g) => doneRead(x, g) && (g.e || g.s).startsWith(Y))); return html`<a class="star internal-link${authorInfo(a).fave ? ' f' : ''}" href="${L.author(a)}" data-tip="${a}${authorInfo(a).fave ? ' ♡' : ''}\n${bs.map((x) => `• ${x.name}${x.st === 'dnf' ? ' [DNF]' : ''}`).join('\n')}"><i></i></a>`; })}</div></div><div class="key" data-s="margin-top:12px"><span data-s="color:#ffc2e6">● favourite author, lit brighter</span><span data-s="color:#cbbcf5">● first read this year</span></div></div>`));
+  add('stars', panel(html`<div class="card"><div class="ct">The star chart</div><div class="sub">authors new to you this year · hover a star to see what you read</div><div class="map"><div class="mc"><b>${newAus.length}</b><span>new stars</span><i><span data-s="color:${dN >= 0 ? '#C9B8F5' : '#F58AD0'}">${dN >= 0 ? '+' : ''}${dN} vs ${PY}</span></i></div><div class="sky auto">${newAus.map((a) => { const bs = books().map(R).filter((x) => x.aus.includes(a) && x.rgs.some((g) => doneRead(x, g) && (g.e || g.s).startsWith(Y))); const fv = authorInfo(a).fave || bs.some((x) => x.fv); return html`<a class="star internal-link${fv ? ' f' : ''}" href="${L.author(a)}" data-tip="${a}${fv ? ' ♡' : ''}\n${bs.map((x) => `• ${x.name}${x.st === 'dnf' ? ' [DNF]' : ''}`).join('\n')}"><i></i></a>`; })}</div></div><div class="key" data-s="margin-top:12px"><span class="sk-f">● favourite author or a favourite book, lit brighter</span><span class="sk-n">● new to you this year</span></div></div>`));
 
   // pies
   // each donut: the books you finished or DNF'd that year, sorted by what they are. Middle = how many books it covers
@@ -234,7 +234,9 @@ export function archivePage(Y) {
     const dnfN = s.tyL === 'Standalones' ? [] : rs.filter((x) => dnfY.includes(x)).map((x) => Number.parseFloat(x.sn) || 0);
     const before = rs.some((x) => x.rgs.some((g) => g.e && g.e < `${Y}-01-01`));
     const done = rs.filter((x) => x.st === 'finished').length;
-    const kind = s.st === 'complete' || (done >= s.total && s.total > 0) ? 'completed' : dnfN.length ? 'dnf' : before ? 'continued' : 'started';
+    const lastY = rs.flatMap((x) => x.rgs.map((g) => (g.e || g.s || '').slice(0, 4))).sort().pop();
+    // a series you marked as dropped shows as dropped in the last year you read any of it
+    const kind = s.st === 'dnf' && s.tyL !== 'Standalones' && lastY === String(Y) ? 'dnf' : s.st === 'complete' || (done >= s.total && s.total > 0) ? 'completed' : dnfN.length ? 'dnf' : before ? 'continued' : 'started';
     const total = Math.max(s.total, ...readY, ...dnfN);
     return { name, au: uniq(rs.flatMap((x) => x.aus)), readY, dnfN, kind, total, known: !!(s.sp.booksInSeries || rs.some((x) => x.b.booksInSeries)), done, tyL: s.tyL };
   });
@@ -288,10 +290,44 @@ export function archivePage(Y) {
 // (and a lighter or darker shade of it; DNF books keep their faded look), and every book above the bottom one sits 3-7px
 // to the left or right (never more than 12px across a stack), in a pattern that differs from the stack before. Both come from the title, so a book looks the same every visit. Each stack
 // then sits 4px from the standing books either side.
+// upright spines: each grows just tall enough for its title on one line, up to the tallest the shelf used before
+// (156px, clear of the fairy lights). A longer title goes onto two lines at the shortest height that keeps it to two,
+// so that spine is a little thicker instead. Measured with a canvas in the spine's own font, so the page doesn't have
+// to be laid out again and again.
+const SPINE_MAX = 156;
+function fitSpines(sps) {
+  const ctx = document.createElement('canvas').getContext('2d');
+  if (!ctx) return;
+  const unq = (c) => (c && c !== 'none' && c !== 'normal' ? c.replace(/^["']|["']$/g, '') : '');
+  for (const e of sps) {
+    const cs = getComputedStyle(e);
+    const base = Number.parseFloat(cs.getPropertyValue('--h'));
+    const txt = e.textContent.trim().replace(/\s+/g, ' ');
+    if (!base || !txt) continue;
+    ctx.font = cs.font;
+    if ('letterSpacing' in ctx) ctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+    const w = (t) => ctx.measureText(t).width;
+    const mark = unq(getComputedStyle(e, '::before').content);
+    const extra = mark ? w(mark) + 6 : 0;
+    const pad = Number.parseFloat(cs.paddingTop) + Number.parseFloat(cs.paddingBottom) + 6;
+    const one = w(txt) + extra;
+    let h;
+    if (one + pad <= SPINE_MAX) h = Math.max(base, Math.ceil(one + pad));
+    else {
+      const words = txt.split(' ');
+      let best = one;
+      for (let k = 1; k < words.length; k++) best = Math.min(best, Math.max(w(words.slice(0, k).join(' ')) + extra, w(words.slice(k).join(' '))));
+      h = Math.max(base, Math.min(SPINE_MAX, Math.ceil(best + pad + 2)));
+    }
+    if (h !== base) e.style.setProperty('--h', `${h}px`);
+  }
+}
+
 function mixStacks(v) {
   const sps = [...v.querySelectorAll('.shelf.auto .sp')];
   if (!sps.length) return;
   const lying = sps.map((e) => getComputedStyle(e).writingMode === 'horizontal-tb');
+  fitSpines(sps.filter((e, i) => !lying[i]));
   const pal = [];
   for (const e of sps) {
     if (e.classList.contains('dnf')) continue;

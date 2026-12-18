@@ -36,7 +36,9 @@ export function seriesState(name, rows = seriesBooks(name)) {
   const onlyUpcomingLeft = left.length > 0 && left.every((r) => r.st === 'upcoming') && (!total || total <= rows.length);
   const raw = lc(rows.map((r) => r.b.seriesStatus).find(Boolean) || sp.status || '');
   const chosen = raw === 'waiting' || raw === 'bookless void' ? 'waiting' : raw === 'completed' || raw === 'complete' ? 'complete' : raw === 'dnf' || raw === 'dropped' ? 'dnf' : raw;
-  const st = chosen && !(tyL === 'Standalones' && chosen === 'dnf') ? chosen : dropped ? 'dnf' : nowR ? 'reading' : endRead ? 'complete' : done === 0 ? 'tbr' : onlyUpcomingLeft ? 'waiting' : done < total ? 'paused' : 'waiting';
+  // a standalone collection has no last book to wait for: once you've read what you have, it's just 'read' (it shows under
+  // All and Standalones, never Waiting or Paused, and doesn't count towards the bookless void)
+  const st = chosen && !(tyL === 'Standalones' && chosen === 'dnf') ? chosen : tyL === 'Standalones' ? (nowR ? 'reading' : done === 0 ? 'tbr' : 'read') : dropped ? 'dnf' : nowR ? 'reading' : endRead ? 'complete' : done === 0 ? 'tbr' : onlyUpcomingLeft ? 'waiting' : done < total ? 'paused' : 'waiting';
   const label = tyL === 'Standalones' ? (st === 'reading' ? 'Reading' : done > 0 ? `${done} read` : '') : { tbr: 'TBR', reading: 'Reading', paused: 'Paused', waiting: 'Waiting', complete: 'Complete', dnf: 'Dropped' }[st] || st;
   const tip = tyL === 'Standalones' && st !== 'reading' ? `${done}${done === 1 ? ' standalone' : ' standalones'} read ✦` : { tbr: 'Not started yet, it is waiting on the shelf', reading: `Currently reading ${nowR || 'this series'}`, paused: 'Go read the rest of the series!', waiting: 'In the bookless void, waiting for the next book…', complete: 'All done, the series is finished ✦', dnf: 'Not finishing this one' }[st] || '';
   return { sp, total, tyL, done, nowR, st, label, tip, hasPage: !!lib().series[name] };
@@ -69,7 +71,7 @@ export function seriesDash(openPop = '') {   // openPop: a series whose pop-up s
   const nHit = rows.filter((r) => r.hit).length;
   const c = (t) => rows.filter((r) => r.tyL === t).length;
   const shelf = html`<div class="bs gt-series"><div class="gt-shead"><div class="gt-stats"><span class="gt-stat s1"><b></b><i>${SR.length}</i><u>series</u></span><span class="gt-stat s2"><b></b><i>${SR.reduce((a, r) => a + r.done, 0)}<small> / ${SR.reduce((a, r) => a + r.total, 0)}</small></i><u>books read</u></span><span class="gt-stat s3"><b></b><i>${SR.filter((r) => r.st === 'reading').length}</i><u>on the go</u></span><span class="gt-stat s4"><b></b><i>${SR.filter((r) => r.st === 'waiting').length}</i><u>in the bookless void</u></span><span class="gt-stat s5"><b></b><i>${avgAll.length ? String(r1(avg(avgAll))) : '—'}</i><u>average</u></span><span class="gt-stat s6"><b></b><i>${SA.reduce((a, r) => a + r.done, 0)}</i><u>standalones read</u></span></div>${q ? html`<div class="bs-hit">${nHit ? html`<b>${nHit}</b> ${nHit === 1 ? 'series matches' : 'series match'}` : 'No series match'} “${search.series}” · clear the box to see everything</div>` : none}<div class="gt-types"><details class="gt-tp ty-standalones" name="gt-type"><summary>Standalones<small>${c('Standalones')}</small></summary></details><details class="gt-tp ty-duology" name="gt-type"><summary>Duologies<small>${c('Duology')}</small></summary></details><details class="gt-tp ty-trilogy" name="gt-type"><summary>Trilogies<small>${c('Trilogy')}</small></summary></details><details class="gt-tp ty-series" name="gt-type"><summary>Series<small>${c('Series') + c('Quartet')}</small></summary></details></div><div class="bs-bar"><div class="bs-st"><details class="bs-s s-all" name="bs-status"><summary>All</summary></details><details class="bs-s s-reading" name="bs-status"><summary>☾ Reading</summary></details><details class="bs-s s-paused" name="bs-status"><summary>‖ Paused</summary></details><details class="bs-s s-waiting" name="bs-status"><summary>⧖ Waiting</summary></details><details class="bs-s s-tbr" name="bs-status"><summary>✧ TBR</summary></details><details class="bs-s s-complete" name="bs-status"><summary>✦ Complete</summary></details><details class="bs-s s-dnf" name="bs-status"><summary>✘ Dropped</summary></details></div></div></div><div class="gt-sgrid">${rows.map(card)}</div></div>`;
-  return note({ cls: 'bs-page', blocks: [searchCallout('The Series', 'series', 'Search series · author'), B.list([shelf])] });
+  return { html: note({ cls: 'bs-page', blocks: [searchCallout('The Series', 'series', 'Search series · author'), B.list([shelf])] }), after: pinBar };
 }
 
 // ---------------------------------------------------------------- one series' page
@@ -186,4 +188,112 @@ export function whoGo(kind, a, b) {
   den.setAttribute('open', '');
   const m = den.querySelector(`details.ns-drg[data-mi="${Number(b)}"]`); if (m) m.setAttribute('open', '');
   (m || den).scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// ---------------------------------------------------------------- the pinned bar
+// Once the big search box and pills scroll out of sight, a slim bar stays at the top of the screen with the search
+// box, every pill and a jump back to the top. Its buttons only press the real pills and its box types into the real
+// search box, so filtering, searching and the redraw keep working exactly as before. Built from DOM nodes (no HTML
+// strings): the pill labels are copies of the app's own pills.
+let pinCaret = null;   // where the caret was in the pinned search box, so it keeps focus through the redraw typing causes
+let pinPlace = null;
+window.addEventListener('resize', () => { if (pinPlace) pinPlace(); });
+function pinBar(v) {
+  const pv = v.querySelector('.markdown-preview-view');
+  const sh = v.querySelector('.gt-series');
+  const box = v.querySelector('input[data-search="series"]');
+  const anchor = sh && sh.querySelector('.bs-st');
+  if (!pv || !sh || !box || !anchor) { pinPlace = null; return; }
+  const bar = document.createElement('div');
+  bar.className = 'gt-pin';
+  bar.inert = true;
+  // the bar sits outside the shelf, so it borrows the shelf's own colours
+  const scs = getComputedStyle(sh);
+  for (const k of ['--bs-lav', '--bs-pink', '--bs-soft', '--bs-sky']) { const val = scs.getPropertyValue(k).trim(); if (val) bar.style.setProperty(k, val); }
+  // search
+  const lab = document.createElement('label');
+  lab.className = 'gt-pin-s';
+  const star = document.createElement('span');
+  star.textContent = '✦';
+  const inp = document.createElement('input');
+  inp.type = 'search';
+  inp.placeholder = box.placeholder || 'Search';
+  inp.value = box.value;
+  inp.autocomplete = 'off';
+  inp.spellcheck = false;
+  inp.setAttribute('aria-label', 'Search series');
+  inp.addEventListener('input', () => {
+    pinCaret = { s: inp.selectionStart, e: inp.selectionEnd };
+    box.value = inp.value;
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  inp.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    pinCaret = { s: inp.selectionStart, e: inp.selectionEnd };
+    box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  });
+  // leaving the box on purpose forgets the caret; the redraw that typing causes swaps the box out, so check after it
+  inp.addEventListener('blur', () => setTimeout(() => { if (inp.isConnected && document.activeElement !== inp) pinCaret = null; }, 0));
+  lab.append(star, inp);
+  bar.append(lab);
+  // the list's top edge, so a pill press brings you back to the start of what it shows
+  const grid = sh.querySelector('.gt-sgrid');
+  const toList = () => requestAnimationFrame(() => {
+    if (!grid) return;
+    const gap = grid.getBoundingClientRect().top - pv.getBoundingClientRect().top - bar.offsetHeight - 12;
+    if (gap < 0) pv.scrollTop += gap;
+  });
+  // pills: one group for the kinds, one for the statuses
+  for (const sel of ['.gt-types > details', '.bs-st > details']) {
+    const ds = [...sh.querySelectorAll(sel)];
+    if (!ds.length) continue;
+    const row = document.createElement('div');
+    row.className = 'gt-pin-p';
+    for (const d of ds) {
+      const sum = d.querySelector(':scope > summary');
+      if (!sum) continue;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'gt-pin-b';
+      for (const n of sum.childNodes) b.append(n.cloneNode(true));
+      b.addEventListener('click', () => { sum.click(); toList(); });
+      const sync = () => b.classList.toggle('on', d.open);
+      d.addEventListener('toggle', sync);
+      sync();
+      row.append(b);
+    }
+    bar.append(row);
+  }
+  // back to the top of the page
+  const up = document.createElement('button');
+  up.type = 'button';
+  up.className = 'gt-pin-up';
+  up.textContent = '⇡ Top';
+  up.setAttribute('aria-label', 'Back to the top of the page');
+  up.addEventListener('click', () => { inp.blur(); pv.scrollTo({ top: 0, behavior: 'smooth' }); });
+  bar.append(up);
+  pv.append(bar);
+  // keep the bar over the page's own column, and show it once the real pills have scrolled away
+  pinPlace = () => {
+    const r = pv.getBoundingClientRect();
+    bar.style.setProperty('left', `${r.left}px`);
+    bar.style.setProperty('width', `${pv.clientWidth}px`);
+    bar.style.setProperty('top', `${Math.max(0, r.top)}px`);
+  };
+  const update = () => {
+    const away = anchor.getBoundingClientRect().bottom < pv.getBoundingClientRect().top + 4;
+    const show = away || bar.contains(document.activeElement);
+    bar.classList.toggle('on', show);
+    bar.inert = !show;
+  };
+  pv.addEventListener('scroll', update, { passive: true });
+  pinPlace();
+  if (pinCaret) {
+    bar.classList.add('on');
+    bar.inert = false;
+    inp.focus({ preventScroll: true });
+    try { inp.setSelectionRange(pinCaret.s, pinCaret.e); } catch {}
+  }
+  requestAnimationFrame(() => { pinPlace(); update(); });
 }
