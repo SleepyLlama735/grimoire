@@ -3862,16 +3862,19 @@ html body .bs-page .bs-pick:not([open]) ~ .bs-alm .bs-y > summary > small { disp
 /* book page quotes: the heart gets a bigger tap area (same look), so a near-miss still favourites instead of missing */
 html body .q-card .q-info > .q-heart { padding: 7px 9px; margin: -7px -9px; cursor: pointer; }
 
-/* bookshelf: a read that began in an earlier year shows a small "started in 2025" stamp sitting on the card's
-   bottom edge, while you're looking at the year it was finished */
+/* bookshelf: a read that began in an earlier year shows "✦ started in 2025 ✦" in small italic under the title,
+   while you're looking at a later year it belongs to (the title lifts a little to make room) */
 html body .bs-card > .bs-from {
-  position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); z-index: 6; display: none;
-  white-space: nowrap; padding: 2px 10px 3px; border-radius: 999px;
-  font: italic 11px/1.2 "Philosopher", Georgia, serif; letter-spacing: .05em; font-variant-numeric: lining-nums;
-  color: rgb(var(--bs-lav)); background: var(--background-primary, #140b24); border: 1px solid rgba(var(--bs-lav), .5);
-  pointer-events: none;
+  position: absolute; bottom: 9px; left: 50%; transform: translateX(-50%); z-index: 6; display: none;
+  white-space: nowrap; padding: 0; border: 0; background: none;
+  font: italic 12.5px/1 "Philosopher", Georgia, serif; letter-spacing: .06em; font-variant-numeric: lining-nums;
+  color: rgb(var(--bs-lav)); opacity: .9; pointer-events: none;
 }
-body.vault-enchanted.vault-enchanted .bs-card > .bs-from { color: var(--pal-8a1c44, #8a1c44); background: var(--pal-fdf3f7, #fdf3f7); border-color: var(--pal-e3b9ca, #e3b9ca); }
+html body .bs-card > .bs-from::before, html body .bs-card > .bs-from::after { content: "✦"; font-style: normal; font-size: 9px; color: rgb(var(--bs-pink, 240 140 190)); }
+html body .bs-card > .bs-from::before { margin-right: 5px; }
+html body .bs-card > .bs-from::after { margin-left: 5px; }
+body.vault-enchanted.vault-enchanted .bs-card > .bs-from { color: var(--pal-8a1c44, #8a1c44); background: none; }
+body.vault-enchanted.vault-enchanted .bs-card > .bs-from::before, body.vault-enchanted.vault-enchanted .bs-card > .bs-from::after { color: var(--pal-c4567e, #c4567e); }
 .bs:has(.bs-yr.o0[open]) .bs-card > .bs-from.o0,
 .bs:has(.bs-yr.o1[open]) .bs-card > .bs-from.o1,
 .bs:has(.bs-yr.o2[open]) .bs-card > .bs-from.o2,
@@ -3980,3 +3983,103 @@ html body .bs-page .bs-fall > summary > small { display: none; }
 .bs:has(.s-fave[open]) .bs-fall > summary > small.c-fave,
 .bs-open-fave .bs:not(:has(.bs-s[open])) .bs-fall > summary > small.c-fave { display: inline; }
 .bs:has(.s-rr[open]) .bs-fall > summary > small.c-rr { display: inline; }
+
+.bs:has(.bs-yr.o0[open]) .bs-card:has(> .bs-from.o0) > .bs-plaque,
+.bs:has(.bs-yr.o1[open]) .bs-card:has(> .bs-from.o1) > .bs-plaque,
+.bs:has(.bs-yr.o2[open]) .bs-card:has(> .bs-from.o2) > .bs-plaque,
+.bs:has(.bs-yr.o3[open]) .bs-card:has(> .bs-from.o3) > .bs-plaque,
+.bs:has(.bs-yr.o4[open]) .bs-card:has(> .bs-from.o4) > .bs-plaque,
+.bs:has(.bs-yr.o5[open]) .bs-card:has(> .bs-from.o5) > .bs-plaque,
+.bs:has(.bs-yr.o6[open]) .bs-card:has(> .bs-from.o6) > .bs-plaque,
+.bs:has(.bs-yr.o7[open]) .bs-card:has(> .bs-from.o7) > .bs-plaque,
+.bs:has(.bs-yr.o8[open]) .bs-card:has(> .bs-from.o8) > .bs-plaque,
+.bs:has(.bs-yr.o9[open]) .bs-card:has(> .bs-from.o9) > .bs-plaque,
+.bs:has(.bs-yr.o10[open]) .bs-card:has(> .bs-from.o10) > .bs-plaque,
+.bs:has(.bs-yr.o11[open]) .bs-card:has(> .bs-from.o11) > .bs-plaque,
+.bs:has(.bs-yr.o12[open]) .bs-card:has(> .bs-from.o12) > .bs-plaque,
+.bs:has(.bs-yr.o13[open]) .bs-card:has(> .bs-from.o13) > .bs-plaque,
+.bs:has(.bs-yr.o14[open]) .bs-card:has(> .bs-from.o14) > .bs-plaque,
+.bs:has(.bs-yr.o15[open]) .bs-card:has(> .bs-from.o15) > .bs-plaque,
+.bs:has(.bs-yr.o16[open]) .bs-card:has(> .bs-from.o16) > .bs-plaque,
+.bs:has(.bs-yr.o17[open]) .bs-card:has(> .bs-from.o17) > .bs-plaque,
+.bs:has(.bs-yr.o18[open]) .bs-card:has(> .bs-from.o18) > .bs-plaque,
+.bs:has(.bs-yr.o19[open]) .bs-card:has(> .bs-from.o19) > .bs-plaque,
+.bs:has(.bs-yr.o20[open]) .bs-card:has(> .bs-from.o20) > .bs-plaque,
+.bs:has(.bs-yr.o21[open]) .bs-card:has(> .bs-from.o21) > .bs-plaque,
+.bs:has(.bs-yr.o22[open]) .bs-card:has(> .bs-from.o22) > .bs-plaque,
+.bs:has(.bs-yr.o23[open]) .bs-card:has(> .bs-from.o23) > .bs-plaque,
+.bs:has(.bs-yr.o24[open]) .bs-card:has(> .bs-from.o24) > .bs-plaque,
+.bs:has(.bs-yr.o25[open]) .bs-card:has(> .bs-from.o25) > .bs-plaque,
+.bs:has(.bs-yr.o26[open]) .bs-card:has(> .bs-from.o26) > .bs-plaque,
+.bs:has(.bs-yr.o27[open]) .bs-card:has(> .bs-from.o27) > .bs-plaque,
+.bs:has(.bs-yr.o28[open]) .bs-card:has(> .bs-from.o28) > .bs-plaque,
+.bs:has(.bs-yr.o29[open]) .bs-card:has(> .bs-from.o29) > .bs-plaque,
+.bs:has(.bs-yr.o30[open]) .bs-card:has(> .bs-from.o30) > .bs-plaque,
+.bs:has(.bs-yr.o31[open]) .bs-card:has(> .bs-from.o31) > .bs-plaque,
+.bs:has(.bs-yr.o32[open]) .bs-card:has(> .bs-from.o32) > .bs-plaque,
+.bs:has(.bs-yr.o33[open]) .bs-card:has(> .bs-from.o33) > .bs-plaque,
+.bs:has(.bs-yr.o34[open]) .bs-card:has(> .bs-from.o34) > .bs-plaque,
+.bs:has(.bs-yr.o35[open]) .bs-card:has(> .bs-from.o35) > .bs-plaque,
+.bs:has(.bs-yr.o36[open]) .bs-card:has(> .bs-from.o36) > .bs-plaque,
+.bs:has(.bs-yr.o37[open]) .bs-card:has(> .bs-from.o37) > .bs-plaque,
+.bs:has(.bs-yr.o38[open]) .bs-card:has(> .bs-from.o38) > .bs-plaque,
+.bs:has(.bs-yr.o39[open]) .bs-card:has(> .bs-from.o39) > .bs-plaque { transform: translateY(-8px); }
+
+/* Bookshelf / Bindings: with a year picked, the line up top counts that year against its vow (see .bs-yline) */
+html body .bs-page .bs > .bs-yline { display: none; text-align: center; }
+.bs-yline .bs-ybar { width: 260px; max-width: 70%; height: 6px; margin: 7px auto 3px; border-radius: 9px; background: rgba(var(--bs-lav), .22); overflow: hidden; }
+.bs-yline .bs-ybar > span { display: block; height: 100%; width: var(--p, 0%); border-radius: 9px; background: linear-gradient(90deg, rgb(var(--bs-lav)), rgb(var(--bs-pink, 240 140 190))); }
+.bs-yline .bs-ysub { font-size: .86em; opacity: .8; margin-top: 4px; }
+body.vault-enchanted.vault-enchanted .bs-yline .bs-ybar { background: var(--pal-f2d3df, #f2d3df); }
+body.vault-enchanted.vault-enchanted .bs-yline .bs-ybar > span { background: linear-gradient(90deg, var(--pal-d27a98, #d27a98), var(--pal-8a1c44, #8a1c44)); }
+html body .bs-page .bs:has(.bs-yr[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-sum { display: none !important; }
+html body .bs-page .bs:has(.bs-yr.o0[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o0,
+html body .bs-page .bs:has(.bs-yr.o1[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o1,
+html body .bs-page .bs:has(.bs-yr.o2[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o2,
+html body .bs-page .bs:has(.bs-yr.o3[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o3,
+html body .bs-page .bs:has(.bs-yr.o4[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o4,
+html body .bs-page .bs:has(.bs-yr.o5[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o5,
+html body .bs-page .bs:has(.bs-yr.o6[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o6,
+html body .bs-page .bs:has(.bs-yr.o7[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o7,
+html body .bs-page .bs:has(.bs-yr.o8[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o8,
+html body .bs-page .bs:has(.bs-yr.o9[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o9,
+html body .bs-page .bs:has(.bs-yr.o10[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o10,
+html body .bs-page .bs:has(.bs-yr.o11[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o11,
+html body .bs-page .bs:has(.bs-yr.o12[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o12,
+html body .bs-page .bs:has(.bs-yr.o13[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o13,
+html body .bs-page .bs:has(.bs-yr.o14[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o14,
+html body .bs-page .bs:has(.bs-yr.o15[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o15,
+html body .bs-page .bs:has(.bs-yr.o16[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o16,
+html body .bs-page .bs:has(.bs-yr.o17[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o17,
+html body .bs-page .bs:has(.bs-yr.o18[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o18,
+html body .bs-page .bs:has(.bs-yr.o19[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o19,
+html body .bs-page .bs:has(.bs-yr.o20[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o20,
+html body .bs-page .bs:has(.bs-yr.o21[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o21,
+html body .bs-page .bs:has(.bs-yr.o22[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o22,
+html body .bs-page .bs:has(.bs-yr.o23[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o23,
+html body .bs-page .bs:has(.bs-yr.o24[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o24,
+html body .bs-page .bs:has(.bs-yr.o25[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o25,
+html body .bs-page .bs:has(.bs-yr.o26[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o26,
+html body .bs-page .bs:has(.bs-yr.o27[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o27,
+html body .bs-page .bs:has(.bs-yr.o28[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o28,
+html body .bs-page .bs:has(.bs-yr.o29[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o29,
+html body .bs-page .bs:has(.bs-yr.o30[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o30,
+html body .bs-page .bs:has(.bs-yr.o31[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o31,
+html body .bs-page .bs:has(.bs-yr.o32[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o32,
+html body .bs-page .bs:has(.bs-yr.o33[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o33,
+html body .bs-page .bs:has(.bs-yr.o34[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o34,
+html body .bs-page .bs:has(.bs-yr.o35[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o35,
+html body .bs-page .bs:has(.bs-yr.o36[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o36,
+html body .bs-page .bs:has(.bs-yr.o37[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o37,
+html body .bs-page .bs:has(.bs-yr.o38[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o38,
+html body .bs-page .bs:has(.bs-yr.o39[open]):not(:has(.s-tbr[open], .s-upcoming[open])):not(.bs-open-tbr .bs:not(:has(.bs-s[open]))) > .bs-yline.o39 { display: block; }
+
+/* series page: bigger book cards (265px: four across on a laptop-sized screen), with the title, number, stars and
+   flames scaled to match; they step down on narrower screens so two still fit side by side */
+body .nightshade .ns-book { --ns-card-w: 265px; padding: 36px 14px 14px; }
+body .nightshade .ns-book .ns-num { font-size: 1.35em; }
+body .nightshade .ns-book :is(.ns-stars, .ns-flames) { font-size: 1.2em; }
+html body .nightshade .ns-book a.ns-btitle { font-size: 1.12em; padding: 4px 16px; }
+body .nightshade .ns-book::after { font-size: 1.02em; }
+@media (max-width: 900px) { body .nightshade .ns-book { --ns-card-w: 205px; padding: 30px 10px 12px; } html body .nightshade .ns-book a.ns-btitle { font-size: 1em; padding: 3px 12px; } }
+@media (max-width: 520px) { body .nightshade .ns-book { --ns-card-w: 160px; } body .nightshade .ns-book :is(.ns-stars, .ns-flames), body .nightshade .ns-book .ns-num { font-size: 1em; } }
