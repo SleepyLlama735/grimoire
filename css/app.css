@@ -4159,3 +4159,10 @@ body .gt-series .gt-sgrid { grid-template-columns: repeat(auto-fill, minmax(min(
   body .gt-series .gt-ser .gt-sh { flex-wrap: wrap; gap: 4px 8px; }
   body .gt-series .gt-ser .gt-sr { flex-wrap: wrap; gap: 4px 10px; }
 }
+
+/* author garden key (light theme): every flower is a new author, so the key only explains the crimson favourites */
+body.vault-enchanted.vault-enchanted .witch-archive .card:has(.sky) .key span:first-child::after { content: "favourite author or a favourite book"; }
+
+/* archive shelf: the tallest a spine may grow, kept clear of the decoration hanging above each shelf */
+.witch-archive .shelf.auto { --sp-max: 156; }
+body.vault-enchanted.vault-enchanted .witch-archive .shelf.auto { --sp-max: 138; }

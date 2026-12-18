@@ -168,7 +168,7 @@ export function archivePage(Y) {
   const newAus = [...firstSeen.entries()].filter(([a, y]) => y === Y && !authorInfo(a).readBefore).map(([a]) => a);
   const newP = [...firstSeen.entries()].filter(([, y]) => y === PY).length;
   const dN = newAus.length - newP;
-  add('stars', panel(html`<div class="card"><div class="ct">The star chart</div><div class="sub">authors new to you this year · hover a star to see what you read</div><div class="map"><div class="mc"><b>${newAus.length}</b><span>new stars</span><i><span data-s="color:${dN >= 0 ? '#C9B8F5' : '#F58AD0'}">${dN >= 0 ? '+' : ''}${dN} vs ${PY}</span></i></div><div class="sky auto">${newAus.map((a) => { const bs = books().map(R).filter((x) => x.aus.includes(a) && x.rgs.some((g) => doneRead(x, g) && (g.e || g.s).startsWith(Y))); const fv = authorInfo(a).fave || bs.some((x) => x.fv); return html`<a class="star internal-link${fv ? ' f' : ''}" href="${L.author(a)}" data-tip="${a}${fv ? ' ♡' : ''}\n${bs.map((x) => `• ${x.name}${x.st === 'dnf' ? ' [DNF]' : ''}`).join('\n')}"><i></i></a>`; })}</div></div><div class="key" data-s="margin-top:12px"><span class="sk-f">● favourite author or a favourite book, lit brighter</span><span class="sk-n">● new to you this year</span></div></div>`));
+  add('stars', panel(html`<div class="card"><div class="ct">The star chart</div><div class="sub">authors new to you this year · hover a star to see what you read</div><div class="map"><div class="mc"><b>${newAus.length}</b><span>new stars</span><i><span data-s="color:${dN >= 0 ? '#C9B8F5' : '#F58AD0'}">${dN >= 0 ? '+' : ''}${dN} vs ${PY}</span></i></div><div class="sky auto">${newAus.map((a) => { const bs = books().map(R).filter((x) => x.aus.includes(a) && x.rgs.some((g) => doneRead(x, g) && (g.e || g.s).startsWith(Y))); const fv = authorInfo(a).fave || bs.some((x) => x.fv); return html`<a class="star internal-link${fv ? ' f' : ''}" href="${L.author(a)}" data-tip="${a}${fv ? ' ♡' : ''}\n${bs.map((x) => `• ${x.name}${x.st === 'dnf' ? ' [DNF]' : ''}`).join('\n')}"><i></i></a>`; })}</div></div><div class="key" data-s="margin-top:12px"><span class="sk-f">● favourite author or a favourite book, lit brighter</span></div></div>`));
 
   // pies
   // each donut: the books you finished or DNF'd that year, sorted by what they are. Middle = how many books it covers
@@ -227,7 +227,10 @@ export function archivePage(Y) {
   const dnfY = D.dnf.filter((x) => !xsY.includes(x));
   // a "Standalones" set isn't a series you can drop: a DNF there doesn't bring the set in or label it
   const isSolo = (name) => seriesState(name, seriesBooks(name)).tyL === 'Standalones';
-  const serY = uniq([...xsY.map((x) => x.se), ...dnfY.map((x) => x.se).filter((n) => n && !isSolo(n))].filter(Boolean));
+  // standalone collections have no end to work towards, so they're left out here and just counted in the summary
+  const soloY = uniq(xsY.map((x) => x.se).filter((n) => n && isSolo(n)));
+  const soloBooks = xsY.filter((x) => x.se && soloY.includes(x.se)).length;
+  const serY = uniq([...xsY.map((x) => x.se), ...dnfY.map((x) => x.se)].filter((n) => n && !isSolo(n)));
   const ser = serY.map((name) => {
     const rs = seriesBooks(name); const s = seriesState(name, rs);
     const readY = rs.filter((x) => xsY.includes(x)).map((x) => Number.parseFloat(x.sn) || 0);
@@ -235,14 +238,17 @@ export function archivePage(Y) {
     const before = rs.some((x) => x.rgs.some((g) => g.e && g.e < `${Y}-01-01`));
     const done = rs.filter((x) => x.st === 'finished').length;
     const lastY = rs.flatMap((x) => x.rgs.map((g) => (g.e || g.s || '').slice(0, 4))).sort().pop();
+    // how long the series is: only trusted when you've set it (or it's a duology / trilogy / quartet), so reading the
+    // one book you own of a series of unknown length doesn't count as finishing it
+    const known = !!(s.sp.booksInSeries || rs.some((x) => x.b.booksInSeries)) || ['Duology', 'Trilogy', 'Quartet'].includes(s.tyL);
     // a series you marked as dropped shows as dropped in the last year you read any of it
-    const kind = s.st === 'dnf' && s.tyL !== 'Standalones' && lastY === String(Y) ? 'dnf' : s.st === 'complete' || (done >= s.total && s.total > 0) ? 'completed' : dnfN.length ? 'dnf' : before ? 'continued' : 'started';
+    const kind = s.st === 'dnf' && lastY === String(Y) ? 'dnf' : s.st === 'complete' || (known && done >= s.total && s.total > 0) ? 'completed' : dnfN.length ? 'dnf' : before ? 'continued' : 'started';
     const total = Math.max(s.total, ...readY, ...dnfN);
-    return { name, au: uniq(rs.flatMap((x) => x.aus)), readY, dnfN, kind, total, known: !!(s.sp.booksInSeries || rs.some((x) => x.b.booksInSeries)), done, tyL: s.tyL };
+    return { name, au: uniq(rs.flatMap((x) => x.aus)), readY, dnfN, kind, total, known, done, tyL: s.tyL };
   });
   if (ser.length) {
     const c = (k) => ser.filter((s) => s.kind === k).length;
-    add('series', panel(html`<div class="card"><div class="ct">Series progress</div><div class="sub">${c('started')} started · ${c('continued')} continued · ${c('completed')} completed${c('dnf') ? ` · ${c('dnf')} DNF'd` : ''} · lit circles are the books read this year${ser.some((s) => s.dnfN.length) ? ', crossed ones the books you DNF\'d' : ''}</div><div class="wa-ser" data-s="--c:${Math.min(3, ser.length)}">${ser.map((s) => html`<div class="wa-sl"><span class="wa-kind">${s.tyL || '-'}</span><div class="wa-sn">${aLink(L.series(s.name), s.name)}</div><div class="wa-au">${join(s.au.map((a) => aLink(L.author(a), a)), ', ')}</div><div class="wa-dots">${Array.from({ length: Math.max(1, s.total) }, (_, i) => (s.readY.includes(i + 1) ? html`<i class="on">${i + 1}</i>` : s.dnfN.includes(i + 1) ? html`<i class="dnf" data-tip="DNF'd in ${Y}">${i + 1}</i>` : html`<i>${i + 1}</i>`))}</div><div class="wa-foot"><span class="wa-st ${s.kind}">${s.kind === 'dnf' ? "DNF'd" : s.kind}</span><span class="wa-n">${s.done}/${s.known ? s.total : '?'}</span></div></div>`)}</div></div>`));
+    add('series', panel(html`<div class="card"><div class="ct">Series progress</div><div class="sub">${c('started')} started · ${c('continued')} continued · ${c('completed')} completed${c('dnf') ? ` · ${c('dnf')} DNF'd` : ''}${soloBooks ? ` · plus ${soloBooks} ${soloBooks === 1 ? 'standalone' : 'standalones'} from ${soloY.length} ${soloY.length === 1 ? 'collection' : 'collections'}` : ''} · lit circles are the books read this year${ser.some((s) => s.dnfN.length) ? ', crossed ones the books you DNF\'d' : ''}</div><div class="wa-ser" data-s="--c:${Math.min(3, ser.length)}">${ser.map((s) => html`<div class="wa-sl"><span class="wa-kind">${s.tyL || '-'}</span><div class="wa-sn">${aLink(L.series(s.name), s.name)}</div><div class="wa-au">${join(s.au.map((a) => aLink(L.author(a), a)), ', ')}</div><div class="wa-dots">${Array.from({ length: Math.max(1, s.total) }, (_, i) => (s.readY.includes(i + 1) ? html`<i class="on">${i + 1}</i>` : s.dnfN.includes(i + 1) ? html`<i class="dnf" data-tip="DNF'd in ${Y}">${i + 1}</i>` : html`<i>${i + 1}</i>`))}</div><div class="wa-foot"><span class="wa-st ${s.kind}">${s.kind === 'dnf' ? "DNF'd" : s.kind}</span><span class="wa-n">${s.done}/${s.known ? s.total : '?'}</span></div></div>`)}</div></div>`));
   }
 
   // devoured + savoured
@@ -297,7 +303,9 @@ export function archivePage(Y) {
 const SPINE_MAX = 156;
 function fitSpines(sps) {
   const ctx = document.createElement('canvas').getContext('2d');
-  if (!ctx) return;
+  if (!ctx || !sps.length) return;
+  // each theme can set its own limit (--sp-max on the shelf): the light theme's vines hang lower than the dark lights
+  const cap = Number.parseFloat(getComputedStyle(sps[0].closest('.shelf') || sps[0]).getPropertyValue('--sp-max')) || SPINE_MAX;
   const unq = (c) => (c && c !== 'none' && c !== 'normal' ? c.replace(/^["']|["']$/g, '') : '');
   for (const e of sps) {
     const cs = getComputedStyle(e);
@@ -312,12 +320,12 @@ function fitSpines(sps) {
     const pad = Number.parseFloat(cs.paddingTop) + Number.parseFloat(cs.paddingBottom) + 6;
     const one = w(txt) + extra;
     let h;
-    if (one + pad <= SPINE_MAX) h = Math.max(base, Math.ceil(one + pad));
+    if (one + pad <= cap) h = Math.min(cap, Math.max(base, Math.ceil(one + pad)));
     else {
       const words = txt.split(' ');
       let best = one;
       for (let k = 1; k < words.length; k++) best = Math.min(best, Math.max(w(words.slice(0, k).join(' ')) + extra, w(words.slice(k).join(' '))));
-      h = Math.max(base, Math.min(SPINE_MAX, Math.ceil(best + pad + 2)));
+      h = Math.min(cap, Math.max(base, Math.ceil(best + pad + 2)));
     }
     if (h !== base) e.style.setProperty('--h', `${h}px`);
   }
