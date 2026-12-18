@@ -269,7 +269,7 @@ function pinBar(v) {
   up.className = 'gt-pin-up';
   up.textContent = '⇡ Top';
   up.setAttribute('aria-label', 'Back to the top of the page');
-  up.addEventListener('click', () => { inp.blur(); pinCaret = null; pv.scrollTo({ top: 0, behavior: 'smooth' }); });
+  up.addEventListener('click', () => { if (bar.contains(document.activeElement)) document.activeElement.blur(); pinCaret = null; pv.scrollTo({ top: 0, behavior: 'smooth' }); });
   const row = document.createElement('div');
   row.className = 'gt-pin-row';
   row.append(sc, up);
@@ -284,7 +284,7 @@ function pinBar(v) {
   };
   const update = () => {
     const away = anchor.getBoundingClientRect().bottom < pv.getBoundingClientRect().top + 4;
-    const show = away || bar.contains(document.activeElement);
+    const show = away || document.activeElement === inp;
     bar.classList.toggle('on', show);
     bar.inert = !show;
   };

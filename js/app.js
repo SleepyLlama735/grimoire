@@ -43,14 +43,18 @@ export function applyTheme() {
 // ---------------------------------------------------------------- drawing a page
 // keep what's open (pills, dropdowns, flips), the scroll spot and the search box
 // when the same page is drawn again after a change
-function keyOf(el, root) {
-  const all = [...root.querySelectorAll(el.tagName)];
-  return `${el.tagName}|${el.className}|${el.getAttribute('name') || ''}|${all.filter((x) => x.className === el.className).indexOf(el)}`;
+// one pass: each details gets tag|class|name|its index among same-class details (same keys as before)
+function keysOf(root) {
+  const seen = new Map();
+  return [...root.querySelectorAll('details')].map((el) => {
+    const n = seen.get(el.className) || 0; seen.set(el.className, n + 1);
+    return [`${el.tagName}|${el.className}|${el.getAttribute('name') || ''}|${n}`, el];
+  });
 }
 function snapshot() {
   const pv = view.querySelector('.markdown-preview-view');
   if (!pv) return null;
-  const open = [...pv.querySelectorAll('details')].map((d) => [keyOf(d, pv), d.open]);
+  const open = keysOf(pv).map(([k, d]) => [k, d.open]);
   const a = document.activeElement;
   const focus = a && pv.contains(a) && a.matches('input[data-search]') ? { key: a.dataset.search, s: a.selectionStart, e: a.selectionEnd } : null;
   return { open, top: pv.scrollTop, focus };
@@ -58,9 +62,10 @@ function snapshot() {
 function restore(snap) {
   const pv = view.querySelector('.markdown-preview-view');
   if (!pv || !snap) return;
+  const now = new Map(keysOf(pv));
   for (const [k, o] of snap.open) {
-    const d = [...pv.querySelectorAll('details')].find((x) => keyOf(x, pv) === k);
-    if (d) d.open = o;
+    const d = now.get(k);
+    if (d && d.open !== o) d.open = o;
   }
   pv.scrollTop = snap.top;
   if (snap.focus) { const i = pv.querySelector(`input[data-search="${snap.focus.key}"]`); if (i) { i.focus(); try { i.setSelectionRange(snap.focus.s, snap.focus.e); } catch {} } }
