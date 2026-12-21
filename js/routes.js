@@ -36,7 +36,7 @@ export function route() {
     case 'trope': return pinned(tagPage(true, a), 'tag');
     case 'series': return a ? seriesPage(a) : seriesDash();
     case 'upcoming': return upcomingPage();
-    case 'archive': return a ? archivePage(a) : archiveHub();
+    case 'archive': return a ? archivePage(a, c) : archiveHub();
     case 'quotes': return a === 'vault' ? pinned(quoteVault(), 'vault') : a === 'seals' ? quoteDash('seals') : pinned(quoteDash('sky'), 'quotes');
     case 'manhwa': return a === 'shelf' ? manhwaShelf(c) : (a === 'genre' || a === 'trope') && c ? manhwaTagPage(a, c, d) : a ? manhwaPage(a) : manhwaDash();
     case 'settings': return settingsPage();

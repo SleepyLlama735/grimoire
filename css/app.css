@@ -4401,3 +4401,48 @@ body.vault-enchanted .v-rshelf-box { background: #fff7fb; }
 @media (max-width: 600px) { .v-rshelf-sub { left: 24px; top: 100%; padding: 4px 0 0; } }
 .v-rail.v-open { z-index: 1100; }
 .v-rshelf-row > a:hover, .v-rshelf-row > a:focus-visible { background: none; }
+
+/* ---- the year page: Books | Manhwa switch at the start of the jump bar ---- */
+.witch-archive .wa-jump .wa-sw { display: inline-flex; padding: 2px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent); }
+html body .witch-archive .wa-jump .wa-sw a.internal-link { font: 11px var(--f-display, serif); letter-spacing: .16em; text-transform: uppercase; padding: 4px 14px; border-radius: 999px; text-decoration: none; color: inherit; opacity: .85; }
+.witch-archive .wa-jump .wa-sw a:hover, .witch-archive .wa-jump .wa-sw a:focus-visible { opacity: 1; outline: none; background: color-mix(in srgb, var(--acc) 16%, transparent); }
+html body .witch-archive .wa-jump .wa-sw a.internal-link.on { opacity: 1; color: #2a1240 !important; -webkit-text-fill-color: #2a1240; background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 50%, #fff), color-mix(in srgb, rgb(var(--lav)) 75%, #fff)) !important; text-shadow: none !important; }
+.witch-archive .wa-jump .wa-sw-bar { width: 1px; align-self: stretch; margin: 3px 4px; background: color-mix(in srgb, var(--acc) 40%, transparent); }
+html body.vault-enchanted .witch-archive .wa-jump .wa-sw a.internal-link { color: var(--pal-8a1c44, #8a1c44) !important; -webkit-text-fill-color: var(--pal-8a1c44, #8a1c44); }
+html body.vault-enchanted .witch-archive .wa-jump .wa-sw a.internal-link.on { color: #fff !important; -webkit-text-fill-color: #fff; background: var(--pal-8a1c44, #8a1c44) !important; }
+
+/* ---- the manhwa side of the year ---- */
+.mz-year .mz-hero { display: flex; justify-content: center; gap: 56px; margin: 10px 0 4px; text-align: center; }
+.mz-year .mz-hero b { display: block; font: 42px/1.05 var(--f-num, Metamorphous, serif); color: #fff; text-shadow: 0 0 20px color-mix(in srgb, var(--acc) 45%, transparent); }
+.mz-year .mz-hero span { font: italic 15px var(--f-serif, "IM Fell English", serif); color: color-mix(in srgb, var(--acc) 55%, #fff); }
+.mz-year .mz-hline { text-align: center; margin: 6px 0 14px; font: italic 14px var(--f-serif, "IM Fell English", serif); color: color-mix(in srgb, rgb(var(--lav)) 80%, #fff); }
+.mz-year .mz-cal .mz-hline { margin: 10px 0 0; }
+body.vault-enchanted .mz-year .mz-hero b { color: var(--pal-8a1c44, #8a1c44); text-shadow: none; }
+body.vault-enchanted .mz-year .mz-hero span, body.vault-enchanted .mz-year .mz-hline { color: var(--pal-8e5f75, #8e5f75); }
+/* the calendar: --zc is the manhwa shade, stronger for more chapters */
+.mz-year .heat .h.z1 { --zc: color-mix(in srgb, rgb(var(--lav)) 38%, transparent); }
+.mz-year .heat .h.z2 { --zc: color-mix(in srgb, rgb(var(--lav)) 60%, transparent); }
+.mz-year .heat .h.z3 { --zc: color-mix(in srgb, rgb(var(--lav)) 82%, transparent); }
+.mz-year .heat .h.z4 { --zc: rgb(var(--lav)); }
+.mz-year .heat .h.zm, .mz-year .mz-leg .h.zm { background: var(--zc) !important; }
+.mz-year .heat .h.zx, .mz-year .mz-leg .h.zx { background: linear-gradient(135deg, var(--acc) 50%, var(--zc) 50%) !important; }
+.mz-year .heat .h.zk, .mz-year .mz-leg .h.zk { background: color-mix(in srgb, var(--acc) 26%, transparent) !important; }
+.mz-year .heat .h.z4 { box-shadow: 0 0 6px color-mix(in srgb, rgb(var(--lav)) 70%, transparent); }
+.mz-year .mz-leg .h.z1 { --zc: color-mix(in srgb, rgb(var(--lav)) 38%, transparent); } .mz-year .mz-leg .h.z2 { --zc: color-mix(in srgb, rgb(var(--lav)) 60%, transparent); }
+.mz-year .mz-leg .h.z3 { --zc: color-mix(in srgb, rgb(var(--lav)) 82%, transparent); } .mz-year .mz-leg .h.z4 { --zc: rgb(var(--lav)); }
+body.vault-enchanted .mz-year :is(.heat, .mz-leg) .h.z1 { --zc: var(--pal-c9b6e4, #c9b6e4); }
+body.vault-enchanted .mz-year :is(.heat, .mz-leg) .h.z2 { --zc: var(--pal-b49ae0, #b49ae0); }
+body.vault-enchanted .mz-year :is(.heat, .mz-leg) .h.z3 { --zc: var(--pal-9a5cb5, #9a5cb5); }
+body.vault-enchanted .mz-year :is(.heat, .mz-leg) .h.z4 { --zc: var(--pal-7b4ea9, #7b4ea9); box-shadow: none; }
+body.vault-enchanted .mz-year :is(.heat, .mz-leg) .h.zk { background: var(--pal-e8c3cf, #e8c3cf) !important; }
+.mz-year .mz-leg { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 26px; margin-top: 12px; font: 13.5px var(--f-serif, "IM Fell English", serif); }
+.mz-year .mz-leg > span { display: inline-flex; align-items: center; gap: 6px; }
+.mz-year .mz-leg em { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; font-size: 12px; opacity: .8; }
+.mz-year .mz-leg .h { display: inline-block; width: 11px; height: 11px; border-radius: 3px; flex: none; }
+/* where you left off: a progress line in place of the book dots */
+.mz-year .mz-prog { height: 6px; border-radius: 9px; margin: 10px 8px 6px; overflow: hidden; background: color-mix(in srgb, rgb(var(--lav)) 18%, transparent); }
+.mz-year .mz-prog i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, rgb(var(--lav)), var(--acc)); }
+body.vault-enchanted .mz-year .mz-prog { background: var(--pal-e8c3cf, #e8c3cf); }
+body.vault-enchanted .mz-year .mz-prog i { background: linear-gradient(90deg, var(--pal-b49ae0, #b49ae0), var(--acc)); }
+.mz-year .leg a.internal-link { color: inherit; text-decoration: none; }
+.mz-year .leg a.internal-link:hover { text-decoration: underline; }
