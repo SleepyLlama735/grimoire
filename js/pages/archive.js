@@ -452,7 +452,8 @@ function manhwaYearPage(Y) {
   const stats = (L0) => { const ser = uniq(L0.map((l) => l.m)); const rated = ser.filter((m) => Number(m.rating) > 0); return { days: uniq(L0.map((l) => l.date)).sort(), ser, chap: sum(L0.map((l) => l.chapters)), rating: rated.length ? r1(avg(rated.map((m) => Number(m.rating)))) : 0, nRated: rated.length }; };
   const S = stats(LG), P = stats(LP);
   const reads = lib().manhwa.flatMap((m) => (m.reads || []).map((r) => ({ m, r })));
-  const started = reads.filter((x) => (x.r.start || '').startsWith(Y)).length;
+  const started = S.ser.filter((m) => (m.reads || []).some((r) => (r.start || '').startsWith(Y))).length;
+  const first = !LP.length; // nothing logged the year before: no comparison to make
   const fin = reads.filter((x) => (x.r.end || '').startsWith(Y));
   const lastLog = (m) => (m.log || []).map((l) => l.date || '').sort().pop() || '';
   const dropped = S.ser.filter((m) => m.shelf === 'dropped' && lastLog(m).startsWith(Y)).length;
@@ -467,9 +468,8 @@ function manhwaYearPage(Y) {
   const streak = best > 1 ? `${fmt.dMMM(bestStart)} to ${fmt.dMMM(bestEnd)}` : best ? fmt.dMMM(bestEnd) : '';
 
   add('arcana', panel(html`<div class="ttl">✦ The ${Y} manhwa diary ✦</div><div class="moons">○ ◐ ● ◑ ○</div>
-<div class="mz-hero"><div><b>${num(S.chap)}</b><span>chapters</span></div><div><b>${S.ser.length}</b><span>series</span></div><div><b>${S.days.length}</b><span>${S.days.length === 1 ? 'day' : 'days'} with a manhwa</span></div></div>
 <div class="mz-hline">counted apart from your books · chapters, not pages</div>
-<div class="card"><div class="ct">The arcana of the manhwa</div><div class="sub">compared with ${PY} · hover a tile for more</div><div class="tiles six">${tile('i-pages', '✦', num(S.chap), 'Chapters read', `about ${Math.round(S.chap / Math.max(1, S.days.length))} chapters on a day you read`, dl(S.chap, P.chap, num))}${tile('i-most', '❖', S.ser.length, 'Series read', `${started} started in ${Y}`, small(`${started} new`))}${tile('i-finish', '✔', fin.length, 'Series finished', fin.map((x) => x.m.title || 'Untitled').join('\n'), small(`${dropped} dropped`))}${tile('i-days', '✧', S.days.length, 'Manhwa days', null, dl(S.days.length, P.days.length))}${tile('i-streak', '✷', nD(best), 'Longest streak', streak, small(streak))}${tile('i-rating', '☾', S.rating || '—', 'Average rating', `out of 10 · ${S.nRated} rated ${S.nRated === 1 ? 'series' : 'series'}`, dl(S.rating, P.rating, (v) => r1(v)))}</div></div>`));
+<div class="card"><div class="ct">The arcana of the manhwa</div><div class="sub">${first ? 'your first year of manhwa' : `compared with ${PY}`} · hover a tile for more</div><div class="tiles six">${tile('i-pages', '✦', num(S.chap), 'Chapters read', `about ${Math.round(S.chap / Math.max(1, S.days.length))} chapters on a day you read`, first ? small('first year logged') : dl(S.chap, P.chap, num))}${tile('i-most', '❖', S.ser.length, 'Series read', `${started} started in ${Y}`, small(`${started} new`))}${tile('i-finish', '✔', fin.length, 'Series finished', fin.map((x) => x.m.title || 'Untitled').join('\n'), small(`${dropped} dropped`))}${tile('i-days', '✧', S.days.length, 'Manhwa days', null, first ? small('first year logged') : dl(S.days.length, P.days.length))}${tile('i-streak', '✷', nD(best), 'Longest streak', streak, small(streak))}${tile('i-rating', '☾', S.rating || '—', 'Average rating', `out of 10 · ${S.nRated} rated ${S.nRated === 1 ? 'series' : 'series'}`, first || !P.rating ? small('out of 10') : dl(S.rating, P.rating, (v) => r1(v)))}</div></div>`));
 
   // the webtoon shelf: the five you read the most chapters of
   const byM = new Map(); LG.forEach((l) => byM.set(l.m, (byM.get(l.m) || 0) + l.chapters));
@@ -481,8 +481,9 @@ function manhwaYearPage(Y) {
     const st = rs.find((r) => (r.start || '').startsWith(Y)); if (st) return `started in ${MONTHS[Number(st.start.slice(5, 7)) - 1]}`;
     return SHL[mzRow(m).shelf] || '';
   };
-  const bk = ([m, n]) => { const r = Number(m.rating) || 0; return html`<div class="wa-bk">${m.fave ? html`<span class="wa-rib">♡</span>` : none}<div class="wa-cv">${hasPic(m.cover) ? img(m.cover) : none}</div><div class="wa-bt">${aLink(L.manhwa(m), m.title || 'Untitled')}</div><div class="wa-ba">${m.platform || ''}</div>${r ? html`<div class="wa-stars" data-s="--r:${r1(r / 2)}" data-tip="${r} / 10">★★★★★</div>` : none}<div class="wa-pace">${nC(n)}</div><div class="wa-time">${yrState(m)}</div></div>`; };
-  add('shelf', panel(html`<div class="card"><div class="ct">The webtoon shelf</div><div class="sub">the ${Math.min(5, ranked.length) === 1 ? 'series' : `${Math.min(5, ranked.length)} series`} you read the most of</div><div class="wa-bks">${ranked.slice(0, 5).map(bk)}</div></div>`));
+  // polaroids like the ones on each manhwa's page: favourites get pink tape, a heart before the caption and a heart charm
+  const pol = ([m, n]) => { const r = Number(m.rating) || 0; return html`<div class="mz-sp"><a class="internal-link mz-spol${m.fave ? ' fave' : ''}" href="${L.manhwa(m)}"><span class="mz-tape" aria-hidden="true"></span>${hasPic(m.cover) ? img(m.cover, html`alt=""`) : html`<span class="mz-spic" aria-hidden="true">✦</span>`}<span class="mz-cap">${m.title || 'Untitled'}</span></a><div class="mz-meta">${m.platform ? html`<span class="mz-pl">${m.platform}</span>` : none}${r ? html`<div class="wa-stars" data-s="--r:${r1(r / 2)}" data-tip="${r} / 10">★★★★★</div>` : none}<b>${nC(n)}</b><span class="mz-st">${yrState(m)}</span></div></div>`; };
+  add('shelf', panel(html`<div class="card"><div class="ct">The webtoon shelf</div><div class="sub">the ${Math.min(5, ranked.length) === 1 ? 'series' : `${Math.min(5, ranked.length)} series`} you read the most of</div><div class="mz-shelf">${ranked.slice(0, 5).map(pol)}</div></div>`));
 
   // the calendar: lavender for manhwa (brighter for more chapters), split for days you read books too, faint pink for just books
   const hc = heatCells(Y, todayISO());
@@ -494,19 +495,27 @@ function manhwaYearPage(Y) {
     const z = zDay.get(c.k), b = c.lvl > 0;
     if (z && b) nx++; else if (z) nm++; else if (b) nk++;
     const cls = z ? ` ${b ? 'zx' : 'zm'} z${lv(z.n)}` : b ? ' zk' : '';
-    const tip = z ? `${b ? c.tip : fmt.cccdLLL(c.k)}\n\n${z.t.join('\n')}` : c.tip;
+    // the date and each manhwa's chapters; on a book day just a note that you read a book too, never the book itself
+    const tip = z ? `${fmt.cccdLLL(c.k)}\n${z.t.join('\n')}${b ? '\n✦ and a book too' : ''}` : b ? `${fmt.cccdLLL(c.k)}\njust books, no manhwa` : `${fmt.cccdLLL(c.k)}\nno reading`;
     return html`<i class="h${cls}${c.fut ? ' hf' : ''}" data-tip="${tip}"></i>`;
   });
+  // the weekday you read the most on: pages for books, chapters for manhwa
+  const WDN = ['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'];
+  const wkOf = (d) => (parse(d).getDay() + 6) % 7;
+  const bW = Array(7).fill(0); allLogs((l) => l.date.startsWith(Y + '-')).forEach((l) => { bW[wkOf(l.date)] += Number(l.pages) || 0; });
+  const mW = Array(7).fill(0); LG.forEach((l) => { mW[wkOf(l.date)] += l.chapters; });
+  const bi = bW.indexOf(Math.max(...bW)), mi = mW.indexOf(Math.max(...mW));
+  const busy = html`<div class="mz-busy">${Math.max(...bW) > 0 ? html`<span><i class="mz-b"></i>books read most on <b>${WDN[bi]}</b> · ${num(bW[bi])} pages</span>` : none}<span><i class="mz-m"></i>manhwa read most on <b>${WDN[mi]}</b> · ${nC(mW[mi])}</span></div>`;
   const sw = (cls, t) => html`<i class="h ${cls}" aria-hidden="true"></i>${t}`;
   add('cal', panel(html`<div class="card mz-cal"><div class="ct">The manhwa calendar ${Y}</div><div class="sub">every day you read · brighter for more chapters · hover a day for more</div><div class="mo">${hc.months.map((m) => html`<span data-s="left:${m.left}%"><b>${m.n}</b><i>${m.n.slice(0, 1)}</i></span>`)}</div><div class="heat">${Array.from({ length: hc.lead }, () => html`<i class="h b"></i>`)}${cells}</div>
-<div class="mz-leg"><span>just manhwa · ${nD(nm)} <em>fewer ${sw('zm z1', '')}${sw('zm z2', '')}${sw('zm z3', '')}${sw('zm z4', '')} more chapters</em></span><span>${sw('zx z3', '')}books &amp; manhwa · ${nD(nx)}</span><span>${sw('zk', '')}just books · ${nD(nk)}</span></div>
-<div class="mz-hline">you opened a manhwa on ${nD(S.days.length)}${nx ? `, and on ${nx} of them you read a book too` : ''}</div></div>`));
+<div class="mz-leg"><span>just manhwa · ${nD(nm)} <em>fewer ${sw('zm z1', '')}${sw('zm z2', '')}${sw('zm z3', '')}${sw('zm z4', '')} more chapters</em></span><span>books &amp; manhwa · ${nD(nx)} <em>fewer ${sw('zx z1', '')}${sw('zx z2', '')}${sw('zx z3', '')}${sw('zx z4', '')} more chapters</em></span><span>${sw('zk', '')}just books · ${nD(nk)}</span></div>
+${busy}<div class="mz-hline">you opened a manhwa on ${nD(S.days.length)}${nx ? `, and on ${nx} of them you read a book too` : ''}</div></div>`));
 
   // chapters by month
   const isPast = (m) => Number(Y) < new Date().getFullYear() || m <= new Date().getMonth();
   const per = (L0) => MONTHS.map((_, i) => sum(L0.filter((l) => Number(l.date.slice(5, 7)) === i + 1).map((l) => l.chapters)));
   const cN = per(LG), cP = per(LP);
-  add('months', panel(html`<div class="card"><div class="ct">Chapters by month</div><div class="sub">dashed line: the same month in ${PY}</div><div class="mb" data-s="--max:${Math.max(1, ...cN, ...cP)}">${cN.map((v, m) => html`<div class="mcol${isPast(m) ? '' : ' f'}"><b>${isPast(m) ? v : html`&nbsp;`}</b><div class="ar" data-s="--v:${v};--p:${cP[m]}" data-tip="${MONTHS[m]}\n${nC(v)}\n${PY}: ${nC(cP[m])}"><i></i><u></u></div><span>${MON[m]}</span></div>`)}</div></div>`));
+  add('months', panel(html`<div class="card"><div class="ct">Chapters by month</div><div class="sub">${first ? 'your first year of manhwa' : `dashed line: the same month in ${PY}`}</div><div class="mb" data-s="--max:${Math.max(1, ...cN, ...cP)}">${cN.map((v, m) => html`<div class="mcol${isPast(m) ? '' : ' f'}"><b>${isPast(m) ? v : html`&nbsp;`}</b><div class="ar" data-s="--v:${v};--p:${cP[m]}" data-tip="${MONTHS[m]}\n${nC(v)}\n${PY}: ${nC(cP[m])}"><i></i><u></u></div><span>${MON[m]}</span></div>`)}</div></div>`));
 
   // the hall of records
   const rec = (l, v, s2) => html`<div class="tile"><div class="l">${l}</div><div class="rv">${v}</div><div class="l">${s2}</div></div>`;
@@ -524,7 +533,7 @@ function manhwaYearPage(Y) {
     const c = cnt(S.ser), cp = cnt(P.ser);
     const tp = [...c.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8);
     const t = sum(tp.map((e) => e[1])); let s = 0;
-    return html`<div class="card"><div class="ct">${title}</div><div class="sub">by series read in ${Y} · change vs ${PY}</div>${tp.length ? html`<div class="pie"><div class="dn auto" data-s="--t:${t};--c:${c.size}"><svg viewBox="0 0 100 100">${tp.map(([, n]) => { const el = html`<circle data-s="--n:${n};--s:${s}"></circle>`; s += n; return el; })}</svg><b><small>${word}</small></b></div><div class="leg auto">${tp.map(([k, n]) => { const d = n - (cp.get(k) || 0); return html`<span data-tip="${k} ✦ ${n} series">${aLink(L.mhTag(kind, k, Y), k)}<u><i class="lg-n">${n}</i>${t ? Math.round((n / t) * 100) : 0}%<b class="${d >= 0 ? 'p' : 'm'}">${d >= 0 ? '+' : '−'}${Math.abs(d)}</b></u></span>`; })}</div></div>` : html`<div class="sub">add some ${word} to your manhwa to see them here</div>`}</div>`;
+    return html`<div class="card"><div class="ct">${title}</div><div class="sub">by series read in ${Y}${first ? '' : ` · change vs ${PY}`}</div>${tp.length ? html`<div class="mz-hint">tap one to see those series</div><div class="pie"><div class="dn auto" data-s="--t:${t};--c:${c.size}"><svg viewBox="0 0 100 100">${tp.map(([, n]) => { const el = html`<circle data-s="--n:${n};--s:${s}"></circle>`; s += n; return el; })}</svg><b><small>${word}</small></b></div><div class="leg auto">${tp.map(([k, n]) => { const d = n - (cp.get(k) || 0); return html`<span class="mz-lrow" data-tip="${k} ✦ ${n} series">${aLink(L.mhTag(kind, k, Y), k, 'mz-lk')}<u><i class="lg-n">${n}</i>${t ? Math.round((n / t) * 100) : 0}%${first ? none : html`<b class="${d >= 0 ? 'p' : 'm'}">${d >= 0 ? '+' : '−'}${Math.abs(d)}</b>`}</u></span>`; })}</div></div>` : html`<div class="sub">add some ${word} to your manhwa to see them here</div>`}</div>`;
   };
   add('taste', panel(html`<div class="cols">${pie('Genres', 'genres', 'genre', 'genres')}${pie('Tropes', 'tropes', 'trope', 'tropes')}</div>`));
 
