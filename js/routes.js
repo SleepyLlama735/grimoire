@@ -12,6 +12,10 @@ import { manhwaDash, manhwaShelf, manhwaPage } from './pages/manhwa.js?v=2026120
 import { settingsPage } from './pages/settings.js?v=202612011845';
 import { crowningPage } from './pages/crowning.js?v=202612011845';
 import { heartsPage } from './pages/hearts.js?v=202612011845';
+import { pinBar } from './pin.js?v=202612011845';
+
+// a page with the slim pinned bar (search, a filter chip and Top) once its own search and pills scroll away
+const pinned = (r, kind) => ({ html: r && r.html !== undefined ? r.html : r, after: (v) => { if (r && r.after) r.after(v); pinBar(v, kind); } });
 
 export function route() {
   const [p, a, c, d] = location.hash.replace(/^#\/?/, '').split('/').map((x) => { try { return decodeURIComponent(x || ''); } catch { return ''; } });
@@ -24,16 +28,16 @@ export function route() {
     case 'audiobooks': return shelfPage('audio');
     case 'bindings': return shelfPage('bindings', a);
     case 'book': return bookPage(a);
-    case 'authors': return authorsPage();
+    case 'authors': return pinned(authorsPage(), 'authors');
     case 'author': return authorPage(a);
-    case 'genres': return tagDash(false);
-    case 'tropes': return tagDash(true);
-    case 'genre': return tagPage(false, a);
-    case 'trope': return tagPage(true, a);
+    case 'genres': return pinned(tagDash(false), 'tags');
+    case 'tropes': return pinned(tagDash(true), 'tags');
+    case 'genre': return pinned(tagPage(false, a), 'tag');
+    case 'trope': return pinned(tagPage(true, a), 'tag');
     case 'series': return a ? seriesPage(a) : seriesDash();
     case 'upcoming': return upcomingPage();
     case 'archive': return a ? archivePage(a) : archiveHub();
-    case 'quotes': return a === 'vault' ? quoteVault() : quoteDash(a === 'seals' ? 'seals' : 'sky');
+    case 'quotes': return a === 'vault' ? pinned(quoteVault(), 'vault') : a === 'seals' ? quoteDash('seals') : pinned(quoteDash('sky'), 'quotes');
     case 'manhwa': return a === 'shelf' ? manhwaShelf(c) : (a === 'genre' || a === 'trope') && c ? manhwaTagPage(a, c, d) : a ? manhwaPage(a) : manhwaDash();
     case 'settings': return settingsPage();
     case 'crowning': return crowningPage(a);

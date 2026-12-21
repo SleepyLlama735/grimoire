@@ -12,6 +12,7 @@ import { state, onChange, signIn, startDemo, hasUnsaved, isDemo, lib, commit, re
 import * as store from './store.js?v=202612011845';   // the newer helpers are looked up softly, so an older cached store.js can't stop the app opening
 import { CLIENT_ID } from './config.js?v=202612011845';
 import { mount } from './html.js?v=202612011845';
+import { markPage } from './lift.js?v=202612011845';
 import { clearMemo } from './rows.js?v=202612011845';
 import { route } from './routes.js?v=202612122215';
 import { THEMES, PALETTES } from './themes.js?v=202612011845';
@@ -82,6 +83,7 @@ export function render() {
   railState.actions = [];
   const r = route();
   mount(view, r.html || r);
+  markPage(view);   // boxes the page's style rules look for (see lift.js)
   drawRail(!!view.querySelector('.markdown-reading-view'));
   if (r.after) r.after(view);
   alignTagline(view);

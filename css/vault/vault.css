@@ -8309,7 +8309,7 @@ body .bs-page .cm-sizer .cm-content { max-width: 100% !important; }
    pop-up is allowed to act as its frame (Obsidian and some themes set
    containment on the note or its sections, which pinned it to the top of the dash).
    This covers every frame around it, all the way up to the window. */
-body:has(.gt-pop[open]) *:has(.gt-pop[open]) {
+body .v-lift-gt.v-lift-gt.v-lift-gt.v-lift-gt {
   contain: none !important;
   container-type: normal !important;
   transform: none !important;
@@ -16881,7 +16881,7 @@ details.qd-c::details-content {
 /* the pop-up centres on the note, not the whole Obsidian window */
 .workspace-leaf-content:has(.qd-seals) > .view-content { contain: layout; }
 /* nothing between the note and the pop-up may act as its frame while it's open */
-body:has(.qd-seals .qd-pick[open]) .view-content *:has(:is(.qd-hop, .qd-shut, .qd-vault)) {
+body .view-content .v-lift-qd.v-lift-qd.v-lift-qd.v-lift-qd {
   contain: none !important;
   container-type: normal !important;
   transform: none !important;
@@ -18475,7 +18475,7 @@ body .workspace-leaf-content:has(.up-page) > .view-content { container-type: inl
    note pane that would box it in (theme effects, live-preview blocks) is
    switched off, so it centres on the visible part of the note.
    ===================================================================== */
-.workspace-leaf-content .view-content :has(:is(.up-ev, .up-bdp)[open]) {
+.workspace-leaf-content .view-content .v-lift-up.v-lift-up {
   contain: none !important;
   transform: none !important;
   translate: none !important;
@@ -20718,10 +20718,7 @@ table.dataview:has(.wd-oracle-js) td {
 /* 2. Reading mode: Obsidian wraps the block in extra containers, and each one was picking up
       the section padding and side borders, so the card ended up about 29px too narrow on each side.
       Every wrapper between the section block and the .panel is flattened here. */
-.markdown-preview-view.witch-dash .el-div:has(.panel) *:has(.panel),
-.markdown-preview-view.witch-dash .el-pre:has(.panel) *:has(.panel),
-.markdown-source-view.mod-cm6.witch-dash .cm-embed-block:has(.panel) *:has(.panel),
-.markdown-source-view.mod-cm6.witch-dash .cm-html-embed:has(.panel) *:has(.panel) {
+.markdown-preview-view.witch-dash .v-flat.v-flat.v-flat {
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
@@ -22589,7 +22586,7 @@ p:has(> .internal-embed .callout[data-callout="vn"]):not(:has(.callout:not([data
 
 /* while the contents card is open, everything round it is lifted above the page
    (the page's own top bar sits on a higher layer and was hiding it) */
-body:has(.callout[data-callout="vn"] .vn-menu[open]) *:has(.vn-menu[open]):not(.workspace-leaf-content, .view-content, .markdown-preview-view, .cm-scroller) {
+body .v-lift-vn.v-lift-vn.v-lift-vn.v-lift-vn.v-lift-vn.v-lift-vn.v-lift-vn {
   z-index: 1000 !important;
   contain: none !important;
 }
@@ -22689,7 +22686,7 @@ body:has(.callout[data-callout="vn"] .vn-menu[open]) *:has(.vn-menu[open]):not(.
    Nothing between the card and the pane may act as a frame (the flip, Obsidian's
    containment, the dashboard's container queries), and the pane itself becomes one,
    so the pop-up centres on the note rather than the whole window. */
-body:has(.bp-pop[open]) *:has(.bp-pop[open]) {
+body .v-lift-bp.v-lift-bp.v-lift-bp.v-lift-bp {
   contain: none !important;
   container-type: normal !important;
   transform: none !important;

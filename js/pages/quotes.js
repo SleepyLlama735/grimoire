@@ -6,7 +6,7 @@ import { note, B, L } from '../note.js?v=202612011845';
 import { lib } from '../store.js?v=202612011845';
 import { lc } from '../rows.js?v=202612011845';
 import { search } from '../uistate.js?v=202612011845';
-import { TAGS } from './book.js?v=202612011845';
+import { TAGS } from './book.js?v=202612122215';
 
 const ORDER = ['badass', 'cute', 'faves', 'heartbreaking', 'holy-shit', 'lol', 'relateable', 'book-boyfriend', 'yearning', 'devoted', 'possessive', 'tension', 'ominous', 'foreshadowing', 'profound'];
 const bookOf = (q) => (q.bookId ? lib().books.find((b) => b.id === q.bookId) : null);

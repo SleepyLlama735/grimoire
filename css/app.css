@@ -4218,7 +4218,7 @@ body .nightshade .ns-book::after { font-size: .95em; }
 
 /* Crowning bracket: columns may shrink below their longest word (long titles and covers pushed it past the edge
    and over each other); when the bracket is narrow, the final moves up to its own row so the six rounds get the width */
-*:has(> .cr-br) { container: crbr / inline-size; }
+.cr-host { container: crbr / inline-size; }   /* set on the box around the bracket by lift.js */
 .cr-br { grid-template-columns: minmax(0, 1.15fr) minmax(0, .95fr) minmax(0, .9fr) minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, .95fr) minmax(0, 1.15fr); }
 .cr-m { min-width: 0; }
 .cr-m .cr-t { overflow-wrap: break-word; hyphens: auto; }
@@ -4291,3 +4291,83 @@ html body.vault-enchanted.vault-enchanted .ad-menu a.ad-o.on { background: var(-
 body.vault-enchanted.vault-enchanted .ad-menu a.ad-o.on > i { color: var(--pal-b3264f, #b3264f); }
 body.vault-enchanted.vault-enchanted :is(.ad-kind, .ad-tag) { background: var(--pal-fdf3f7, #fdf3f7); border-color: var(--pal-e3b9ca, #e3b9ca); color: var(--pal-8a1c44, #8a1c44); }
 body.vault-enchanted.vault-enchanted .ad-tag b { color: var(--pal-45142c, #45142c); }
+
+/* manhwa page without a cover: the same ✦ placeholder as books (it used to draw an empty, broken picture) */
+.manhwa .mh-pol .mh-nopic { display: grid; place-items: center; width: 100%; aspect-ratio: 3 / 4; border-radius: 2px;
+  background: linear-gradient(160deg, #3a2a7a, #7d1d4f); color: rgba(255,255,255,.85); font-size: 34px; }
+/* light theme: manhwa without covers get soft pink placeholders instead of dark purple */
+body.vault-enchanted.vault-enchanted .manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview td:nth-child(1),
+body.vault-enchanted.vault-enchanted .manhwa .callout[data-callout="mh-next"] .block-language-dataview:not(:has(.mh-cd)) td:nth-child(1),
+body.vault-enchanted.vault-enchanted .manhwa .callout[data-callout="mh-list"] table.dataview td:nth-child(1),
+body.vault-enchanted.vault-enchanted .manhwa .mh-pol :is(img, .mh-nopic) {
+  background: linear-gradient(160deg, var(--pal-f6d3e0, #f6d3e0), var(--pal-e8a5bd, #e8a5bd)) !important;
+}
+body.vault-enchanted.vault-enchanted .manhwa .mh-pol .mh-nopic { color: #fff; }
+
+/* author with no bio: a quiet hint (no big decorative first letter) */
+.ag-nobio { margin: 40px 0 0 !important; text-align: center; font: italic 18px "IM Fell English", Georgia, serif; color: color-mix(in srgb, var(--vp-5, #c9b8f5) 75%, transparent); }
+.ag-nobio::first-letter { all: unset; }
+.ag-nobio b { font-style: normal; font-weight: 400; color: var(--vp-187, #ffc2e6); }
+body.vault-enchanted.vault-enchanted .ag-nobio { color: var(--pal-b892a6, #b892a6); }
+body.vault-enchanted.vault-enchanted .ag-nobio b { color: var(--pal-8a1c44, #8a1c44); }
+
+/* archive year cards: books read on every year; manhwa chapters as a small second line */
+.ya-y .ya-books { display: block; margin-top: 6px; font: italic 13px "IM Fell English", Georgia, serif; color: var(--vp-187, #ffc2e6); }
+.ya-y .ya-books b { font: normal 14px Metamorphous, Georgia, serif; color: #fff; }
+html body .ya-y .ya-mz { display: block; width: auto; margin: 2px auto 0; padding: 0; border: 0; border-radius: 0; background: none;
+  font: italic 11.5px "IM Fell English", Georgia, serif; color: inherit; opacity: .7; }
+body.vault-enchanted.vault-enchanted .ya-y .ya-books { color: var(--pal-8e5f75, #8e5f75); }
+body.vault-enchanted.vault-enchanted .ya-y .ya-books b { color: var(--pal-8a1c44, #8a1c44); font-family: "Marcellus", Georgia, serif; }
+body.vault-enchanted.vault-enchanted .ya-y .ya-mz { color: var(--pal-8e5f75, #8e5f75); border: 0; }
+
+/* ---------- the slim pinned bar: one row (search or page name · filter chip · Top), pills drop down from the chip ---------- */
+.gt-pin.gt-slim .gt-pin-row { padding: 9px 18px 10px; flex-wrap: nowrap; }
+.gt-pin.gt-slim .gt-pin-row > .gt-pin-search { flex: 0 1 420px; min-width: 0; }
+.gt-pin-ttl { flex: none; font: 15px "Cinzel Decorative", Georgia, serif; letter-spacing: .18em; text-transform: uppercase; color: rgb(var(--bs-lav, 201, 164, 245)); max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gt-pin-chip { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px 0 16px; border-radius: 99px; cursor: pointer;
+  border: 1px solid rgb(var(--bs-pink, 240, 140, 190)); background: rgba(var(--bs-pink, 240, 140, 190), .12); color: #ffd6ee;
+  font: 14.5px "IM Fell English", Georgia, serif !important; box-shadow: 0 0 14px -6px rgba(var(--bs-pink, 240, 140, 190), .8); }
+.gt-pin-chip:hover, .gt-pin-chip[aria-expanded="true"] { background: rgba(var(--bs-pink, 240, 140, 190), .24); color: #fff; }
+.gt-pin-chipt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gt-pin-caret { flex: none; font-size: 11px; opacity: .85; transition: rotate .2s; }
+.gt-pin-chip[aria-expanded="true"] .gt-pin-caret { rotate: 180deg; }
+.gt-pin.gt-slim .gt-pin-panel { position: absolute; top: calc(100% + 8px); z-index: 2; box-sizing: border-box; max-width: none !important; margin: 0 !important; padding: 6px 6px 8px;
+  border-radius: 16px; background: var(--bs-sky, #1f1233); border: 1px solid rgba(var(--bs-lav, 201, 164, 245), .5);
+  outline: 1px solid rgba(var(--bs-lav, 201, 164, 245), .14); outline-offset: -6px;
+  box-shadow: 0 22px 40px -16px rgba(0, 0, 0, .9), 0 0 24px -10px rgba(var(--bs-violet, 160, 110, 230), .45); max-height: 70vh; overflow: auto; }
+.gt-pin.gt-slim .gt-pin-panel[hidden] { display: none; }
+html body .markdown-preview-view .gt-pin .gt-pin-panel :is(.bs.gt-pin-pills, .gt-pin-ad, .gt-pin-qd) { margin: 0 !important; padding: 6px 12px 4px !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+.gt-pin .gt-pin-panel .ad-pills { margin: 0 !important; justify-content: center; }
+.gt-pin .gt-pin-panel .qd-pills { margin: 0 !important; justify-content: center; }
+.gt-pin-sort { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin: 10px 0 2px; }
+.gt-pin-lbl { font: 11px "Cinzel Decorative", Georgia, serif; letter-spacing: .2em; text-transform: uppercase; color: rgb(var(--bs-lav, 201, 164, 245)); margin-right: 4px; }
+html body .gt-pin-sort a.ad-o { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 99px; text-decoration: none;
+  border: 1px solid rgba(var(--bs-lav, 201, 164, 245), .45); color: #ddd4f2; font: 14px "IM Fell English", Georgia, serif; background: none; }
+html body .gt-pin-sort a.ad-o > i { font-style: normal; color: rgb(var(--bs-lav, 201, 164, 245)); }
+html body .gt-pin-sort a.ad-o:hover { color: #fff; border-color: rgb(var(--bs-pink, 240, 140, 190)); }
+html body .gt-pin-sort a.ad-o.on { color: #fff; border-color: rgb(var(--bs-pink, 240, 140, 190)); background: rgba(var(--bs-pink, 240, 140, 190), .16); }
+/* light */
+body.vault-enchanted.vault-enchanted .gt-pin-ttl { color: var(--pal-8a1c44, #8a1c44); font-family: "Marcellus", Georgia, serif; }
+body.vault-enchanted.vault-enchanted .gt-pin-chip { background: #fff; border-color: var(--pal-d27a98, #d27a98); color: var(--pal-8a1c44, #8a1c44); box-shadow: none; font: 13.5px "Marcellus", Georgia, serif !important; }
+body.vault-enchanted.vault-enchanted .gt-pin-chip:hover, body.vault-enchanted.vault-enchanted .gt-pin-chip[aria-expanded="true"] { background: var(--pal-fdf3f7, #fdf3f7); }
+body.vault-enchanted.vault-enchanted .gt-pin.gt-slim .gt-pin-panel { background: #fff; border-color: var(--pal-e3b9ca, #e3b9ca); outline: 0; box-shadow: 0 18px 32px -18px rgba(110, 18, 54, .45); }
+body.vault-enchanted.vault-enchanted .gt-pin-lbl { color: var(--pal-b892a6, #b892a6); font-family: "Marcellus", Georgia, serif; }
+html body.vault-enchanted.vault-enchanted .gt-pin-sort a.ad-o { color: var(--pal-8e5f75, #8e5f75); border-color: var(--pal-e3b9ca, #e3b9ca); }
+html body.vault-enchanted.vault-enchanted .gt-pin-sort a.ad-o > i { color: var(--pal-d27a98, #d27a98); }
+html body.vault-enchanted.vault-enchanted .gt-pin-sort a.ad-o.on { color: var(--pal-8a1c44, #8a1c44); border-color: var(--pal-d27a98, #d27a98); background: var(--pal-fdf3f7, #fdf3f7); }
+@media (max-width: 700px) {
+  .gt-pin.gt-slim .gt-pin-row { padding: 8px 12px 9px; gap: 8px; }
+  .gt-pin-chip { height: 32px; padding: 0 10px 0 12px; font-size: 13.5px; }
+}
+/* DNF shelf: "why I put them down · usually around N% in" reads as one line, sitting evenly between the pills */
+html body .bs-bar .bs-whyl b { font-family: inherit !important; font-size: 1em !important; font-style: inherit; font-weight: 400; letter-spacing: 0; color: var(--vp-187, #ffc2e6); }
+body.vault-enchanted.vault-enchanted .bs-bar .bs-whyl b { color: var(--pal-8a1c44, #8a1c44); font-weight: 700; }
+html body .bs-bar > .bs-whyl { margin: 0 !important; }
+html body .bs-bar > .bs-whys { margin: -4px 0 4px !important; }
+/* genre / trope pages: the header (name, counts, pills) now scrolls away like other pages, and the slim
+   pinned bar takes over, so the pills never show twice; the side column sticks just under that bar */
+html body .bs.gt-solo .gt-head { position: relative !important; top: auto !important; }
+html body .bs.gt-solo .gt-head::before { display: none !important; }
+html body .bs.gt-solo { --gt-head-h: 78px; }
+html body .bs.gt-solo .gt-side { top: var(--gt-head-h) !important; }
+html body .markdown-preview-view .gt-pin.gt-slim .gt-pin-row > .callout.gt-pin-search[data-callout] { flex: 0 1 440px !important; width: auto !important; max-width: 440px !important; margin: 0 !important; }

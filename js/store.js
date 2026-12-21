@@ -18,6 +18,8 @@ const API = 'https://www.googleapis.com/drive/v3';
 const UP = 'https://www.googleapis.com/upload/drive/v3';
 const MAIN = 'library.json';
 const KEEP_VERSIONS = 30;
+const BACKUP_EVERY = 10 * 60e3;   // a backup copy before saving, at most this often
+let lastBackup = 0;
 
 export const blank = () => ({
   version: 1,
@@ -215,11 +217,18 @@ async function save() {
   if (saving) { saveTimer = setTimeout(save, 800); return; }
   saving = true; dirty = false; setStatus('saving');
   try {
-    // keep the version that's in Drive now, before replacing it
+    // has another device saved since this one loaded? (a quick check, every save)
     const meta = await (await api(`${API}/files/${mainId}?fields=modifiedTime`)).json();
-    const prev = await (await download(mainId)).text();
-    await upload(`version-${new Date().toISOString().replace(/[:.]/g, '-')}.json`, prev, 'application/json');
-    if (meta.modifiedTime !== mainModified) {
+    const clash = meta.modifiedTime !== mainModified;
+    // keep the version that's in Drive now before replacing it: on the first save after opening the app,
+    // then at most every 10 minutes (and always when another device saved in between)
+    let prev = null;
+    if (clash || !lastBackup || Date.now() - lastBackup >= BACKUP_EVERY) {
+      prev = await (await download(mainId)).text();
+      await upload(`version-${new Date().toISOString().replace(/[:.]/g, '-')}.json`, prev, 'application/json');
+      lastBackup = Date.now();
+    }
+    if (clash) {
       // another device saved since this one loaded: ask which to keep. Both are kept in Earlier versions either way.
       const pick = askConflict ? await askConflict() : 'mine';
       if (pick === 'theirs') {
@@ -231,7 +240,7 @@ async function save() {
     }
     const r = await upload(MAIN, JSON.stringify(state.lib), 'application/json', mainId);
     mainModified = r.modifiedTime;
-    pruneVersions().catch(() => {});
+    if (prev !== null) pruneVersions().catch(() => {});
     if (Date.now() - lastMirror > 5 * 60e3) mirrorToDrive().catch(() => {});
     setStatus(dirty ? 'pending' : 'saved');
   } catch (e) {
