@@ -4490,3 +4490,234 @@ html body .witch-archive.mz-year .wa-sn, html body .witch-archive.mz-year .wa-sn
 .mz-year .leg a.mz-lk::before { content: ""; position: absolute; inset: 0; }
 .mz-year .leg a.mz-lk:focus-visible { outline: none; text-decoration: underline; }
 html body.vault-enchanted .witch-archive.mz-year .wa-sn, html body.vault-enchanted .witch-archive.mz-year .wa-sn a.internal-link { font-family: "Cormorant Garamond", Georgia, serif !important; font-weight: 600; font-size: 20px; color: var(--pal-8a1c44, #8a1c44) !important; }
+/* the stars fill by width, so the box must be exactly as wide as the five stars */
+.mz-year .mz-meta .wa-stars { width: max-content; margin: 2px auto; }
+/* load more: "Show all" goes when one more Load shows everything; the light theme writes its label from the count */
+.bs-more .bs-mall.mo-none, .ad-more .ad-mall.mo-none { display: none !important; }
+body.vault-enchanted.vault-enchanted .bs-page .bs-m:not(.bs-mall) > summary[data-n]::after { content: "Load " attr(data-n) " more"; }
+/* pinned search: only the text box stretches, so Seek sits at the right end like in the real box */
+html body .markdown-preview-view .gt-pin .gt-pin-search .mb-view-wrapper:has(> .mb-button) { flex: none !important; }
+
+/* ---- the year capsule at the start of the year's jump bar: ‹ 2026 ▾ › ---- */
+.witch-archive .wa-jump .wa-yr { position: relative; display: inline-flex; align-items: center; padding: 2px 4px; border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 50%, #fff), color-mix(in srgb, rgb(var(--lav)) 75%, #fff)); }
+html body .witch-archive .wa-jump .wa-yr .wa-yr-a { padding: 0 7px; font-size: 15px; line-height: 1; color: #2a1240 !important; -webkit-text-fill-color: #2a1240; text-decoration: none !important; background: none !important; }
+html body .witch-archive .wa-jump .wa-yr a.wa-yr-a:hover { opacity: .7; }
+.witch-archive .wa-jump .wa-yr .wa-yr-a.off { opacity: .3; cursor: default; }
+.witch-archive .wa-jump .wa-yr-d > summary { list-style: none; cursor: pointer; padding: 3px 4px; font: 12px var(--f-display, serif); letter-spacing: .16em; color: #2a1240; }
+.witch-archive .wa-jump .wa-yr-d > summary::-webkit-details-marker { display: none; }
+.witch-archive .wa-jump .wa-yr-d > summary i { font-style: normal; font-size: 9px; margin-left: 4px; }
+.witch-archive .wa-jump .wa-yr-d > summary:focus-visible { outline: 1px dashed #2a1240; outline-offset: 2px; border-radius: 6px; }
+/* the list of years: a little grid of pills */
+.witch-archive .wa-jump .wa-yr-m { position: absolute; top: calc(100% + 10px); left: -4px; z-index: 60; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 240px; padding: 10px;
+  border-radius: 14px; background: var(--vp-9, #1c1150); border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent); box-shadow: 0 14px 40px -10px rgba(0, 0, 0, .6); }
+html body .witch-archive .wa-jump .wa-yr-m a.internal-link { padding: 6px 0; text-align: center; border-radius: 999px; border: 1px solid color-mix(in srgb, rgb(var(--lav)) 35%, transparent);
+  font: 12px var(--f-display, serif); letter-spacing: .12em; color: #e9dcff !important; -webkit-text-fill-color: #e9dcff; text-decoration: none !important; background: none; }
+html body .witch-archive .wa-jump .wa-yr-m a.internal-link:hover { border-color: var(--acc); }
+html body .witch-archive .wa-jump .wa-yr-m a.internal-link.on { background: var(--acc) !important; color: #fff !important; -webkit-text-fill-color: #fff; border-color: transparent; }
+body.vault-enchanted .witch-archive .wa-jump .wa-yr { background: var(--pal-8a1c44, #8a1c44); }
+html body.vault-enchanted .witch-archive .wa-jump .wa-yr .wa-yr-a, body.vault-enchanted .witch-archive .wa-jump .wa-yr-d > summary { color: #fff !important; -webkit-text-fill-color: #fff; }
+body.vault-enchanted .witch-archive .wa-jump .wa-yr-d > summary:focus-visible { outline-color: #fff; }
+body.vault-enchanted .witch-archive .wa-jump .wa-yr-m { background: #fff; border-color: var(--pal-e3b9ca, #e3b9ca); box-shadow: 0 14px 34px -14px rgba(120, 30, 70, .4); }
+html body.vault-enchanted .witch-archive .wa-jump .wa-yr-m a.internal-link { color: var(--pal-8a1c44, #8a1c44) !important; -webkit-text-fill-color: var(--pal-8a1c44, #8a1c44); border-color: var(--pal-e3b9ca, #e3b9ca); }
+html body.vault-enchanted .witch-archive .wa-jump .wa-yr-m a.internal-link.on { background: var(--pal-8a1c44, #8a1c44) !important; color: #fff !important; -webkit-text-fill-color: #fff; }
+/* ---- text a little bigger across the app: each spot that was under 13.5px goes up a small step (never smaller) ---- */
+html body a.internal-link.mh-lc-r > span.mh-lc-t > small { font-size: 13px !important; }
+html body a.internal-link.wd-nx > span.wd-nx-d > i { font-size: 13px !important; }
+html body details.ad-f.f-all > summary > small { font-size: 12.5px !important; }
+html body details.ad-f.f-dnf > summary > small { font-size: 12.5px !important; }
+html body details.ad-f.f-ny > summary > small { font-size: 12.5px !important; }
+html body details.ad-sort > span.ad-menu > span.ad-mh { font-size: 13px !important; }
+html body details.bs-fall > summary > small.c-all { font-size: 12.5px !important; }
+html body details.bs-y.bs-fm > summary > small.c-all { font-size: 12.5px !important; }
+html body details.gt-tp.ty-series > summary > small { font-size: 13px !important; }
+html body details.gt-tp.ty-trilogy > summary > small { font-size: 13px !important; }
+html body details.v-rm.v-radd > div.v-rlist > div.v-rh { font-size: 12px !important; }
+html body details.v-rm.v-redit > div.v-rlist > div.v-rh { font-size: 12px !important; }
+html body details.v-rm.v-redit > div.v-rlist > div.v-rh.v-rsub { font-size: 12px !important; }
+html body details.v-rm.v-rpages > div.v-rlist > div.v-rh { font-size: 12px !important; }
+html body div.ad-more > details.ad-m.am1 > summary { font-size: 13.5px !important; }
+html body div.bp-cv > div.bp-tags > a.internal-link { font-size: 13px !important; }
+html body div.bp-cv > div.bp-tags > a.internal-link.g { font-size: 13px !important; }
+html body div.bp-facts > div.bp-f > b { font-size: 13px !important; }
+html body div.bp-popc > div.bp-cv > a.internal-link.bp-open { font-size: 13.5px !important; }
+html body div.bp-popc > div.bp-in > a.internal-link.bp-ser { font-size: 13px !important; }
+html body div.bs > div.kf.kf-closed > span.kf-h { font-size: 13px !important; }
+html body div.bs-face.bs-back > details.bp-pop > summary.bp-btn { font-size: 13.5px !important; }
+html body div.bs-face.bs-back > span.bs-pg > b { font-size: 12px !important; }
+html body div.bs-face.bs-back > span.bs-ser > a.internal-link { font-size: 13px !important; }
+html body div.bs-face.bs-back > span.bs-tags > a.internal-link.bs-tag { font-size: 13px !important; }
+html body div.callout-title > div.callout-title-inner > em.mh-lc-n { font-size: 12px !important; }
+html body div.card > div.hl > span { font-size: 13px !important; }
+html body div.card > div.sub > b { font-size: 13px !important; }
+html body div.card.mz-cal > div.mz-busy > span { font-size: 13.5px !important; }
+html body div.cols.four > div.card > div.sub { font-size: 13px !important; }
+html body div.cols.three > div.card > div.sub { font-size: 13px !important; }
+html body div.cr-br > div.cr-col > div.cr-rh { font-size: 12px !important; }
+html body div.cr-br > div.cr-col.cr-final > div.cr-rh { font-size: 12px !important; }
+html body div.cr-duel > div.cr-m > em { font-size: 11.5px !important; }
+html body div.dn.auto > b > small { font-size: 10.5px !important; }
+html body div.el-div > div.panel > div.sub.cr-intro { font-size: 13px !important; }
+html body div.el-div > div.panel > div.sub.hh-intro { font-size: 13px !important; }
+html body div.el-div > nav.wa-jump > button { font-size: 12px !important; }
+html body div.gt-box.gt-verdict > div.gt-vb > span { font-size: 12.5px !important; }
+html body div.gt-pb.gt-pb2 > span.gt-pi > span.gt-pn { font-size: 13px !important; }
+html body div.gt-rows > div.gt-row.r1 > b { font-size: 13.5px !important; }
+html body div.gt-rows > div.gt-row.r3 > b { font-size: 13.5px !important; }
+html body div.gt-sgrid > div.gt-ser.st-complete > span.gt-tab.t-trilogy { font-size: 12.5px !important; }
+html body div.gt-sgrid > div.gt-ser.st-dnf > span.gt-tab.t-duology { font-size: 12.5px !important; }
+html body div.gt-sgrid > div.gt-ser.st-dnf > span.gt-tab.t-series { font-size: 12.5px !important; }
+html body div.gt-sgrid > div.gt-ser.st-dnf > span.gt-tab.t-trilogy { font-size: 12.5px !important; }
+html body div.gt-sgrid > div.gt-ser.st-paused > span.gt-tab.t-duology { font-size: 12.5px !important; }
+html body div.gt-sgrid > div.gt-ser.st-paused > span.gt-tab.t-series { font-size: 12.5px !important; }
+html body div.gt-sgrid > div.gt-ser.st-paused > span.gt-tab.t-trilogy { font-size: 12.5px !important; }
+html body div.gt-sgrid > div.gt-ser.st-reading > span.gt-tab.t-duology { font-size: 12.5px !important; }
+html body div.gt-sgrid > div.gt-ser.st-reading > span.gt-tab.t-series { font-size: 12.5px !important; }
+html body div.gt-sgrid > div.gt-ser.st-reading > span.gt-tab.t-trilogy { font-size: 12.5px !important; }
+html body div.gt-sgrid > div.gt-ser.st-tbr > span.gt-tab.t-series { font-size: 12.5px !important; }
+html body div.gt-sgrid > div.gt-ser.st-tbr > span.gt-tab.t-trilogy { font-size: 12.5px !important; }
+html body div.gt-sgrid > div.gt-ser.st-waiting > span.gt-tab.t-series { font-size: 12.5px !important; }
+html body div.gt-sgrid > div.gt-ser.st-waiting > span.gt-tab.t-trilogy { font-size: 12.5px !important; }
+html body div.gt-side > div.gt-box > div.gt-ct { font-size: 13px !important; }
+html body div.gt-side > div.gt-box.gt-split > div.gt-ct { font-size: 13px !important; }
+html body div.gt-side > div.gt-box.gt-verdict > div.gt-ct { font-size: 13px !important; }
+html body div.hh > div.hh-body > div.hh-h { font-size: 12px !important; }
+html body div.hh > div.hh-pic > a.hh-edit { font-size: 13px !important; }
+html body div.hh-body > div > a.internal-link.hh-bk { font-size: 13px !important; }
+html body div.hh-body > div > div.hh-bk { font-size: 13px !important; }
+html body div.hh-body > div.hh-tags > span { font-size: 13px !important; }
+html body div.hh-sc > div > em { font-size: 13.5px !important; }
+html body div.hh-scores > div.hh-sc > b { font-size: 13.5px !important; }
+html body div.hh-scores > div.hh-sc > div { font-size: 13.5px !important; }
+html body div.hh.top > div.hh-body > div.hh-h { font-size: 12px !important; }
+html body div.hh.top > div.hh-pic > a.hh-edit { font-size: 13px !important; }
+html body div.mb.wa-small > div.mcol > b { font-size: 13px !important; }
+html body div.mb.wa-small > div.mcol > span { font-size: 13px !important; }
+html body div.mh-colhead > div.mh-colsub > b { font-size: 13.5px !important; }
+html body div.mh-lc > a.internal-link.mh-lc-r > span.mh-lc-g { font-size: 12px !important; }
+html body div.mh-sk-w > div.mh-sk-tx > small { font-size: 13px !important; }
+html body div.mh-sk-w > div.mh-sk.none > span { font-size: 10.5px !important; }
+html body div.mh-soon > div.mh-soon-r > span.mh-badge { font-size: 12px !important; }
+html body div.mh-soon > div.mh-soon-r > span.mh-badge.cu { font-size: 12px !important; }
+html body div.mh-soon-r > div.mh-soon-t > small { font-size: 13px !important; }
+html body div.mh-stats.mh-stats3 > div > span { font-size: 13px !important; }
+html body div.mh-under > span.mh-quick > button { font-size: 13px !important; }
+html body div.mh-under > span.mh-quick > button.mh-upto { font-size: 13px !important; }
+html body div.mh-year > div > span { font-size: 13px !important; }
+html body div.mo > span > b { font-size: 11px !important; }
+html body div.mz-busy > span > b { font-size: 13.5px !important; }
+html body div.mz-leg > span > em { font-size: 13px !important; }
+html body div.mz-sp > div.mz-meta > span.mz-pl { font-size: 13.5px !important; }
+html body div.panel > div.card.cr-host > div.sub { font-size: 13px !important; }
+html body div.panel > div.card.hh-courtcard > div.sub { font-size: 13px !important; }
+html body div.panel > div.card.mz-cal > div.sub { font-size: 13px !important; }
+html body div.tile.i-books > div.dl.p > small { font-size: 14px !important; }
+html body div.tile.i-busy > div.dl > small { font-size: 12.5px !important; }
+html body div.tile.i-days > div.dl.m > small { font-size: 12.5px !important; }
+html body div.tile.i-days > div.dl.p > small { font-size: 14px !important; }
+html body div.tile.i-dnf > div.dl.p > small { font-size: 14px !important; }
+html body div.tile.i-dry > div.dl.m > small { font-size: 12.5px !important; }
+html body div.tile.i-fave > div.dl.p > small { font-size: 14px !important; }
+html body div.tile.i-finish > div.dl.m > small { font-size: 14px !important; }
+html body div.tile.i-length > div.dl.m > small { font-size: 14px !important; }
+html body div.tile.i-long > div.dl > small { font-size: 12.5px !important; }
+html body div.tile.i-mara > div.dl > small { font-size: 12.5px !important; }
+html body div.tile.i-most > div.dl > small { font-size: 12.5px !important; }
+html body div.tile.i-oldfave > div.dl.p > small { font-size: 14px !important; }
+html body div.tile.i-pages > div.dl.m > small { font-size: 12.5px !important; }
+html body div.tile.i-pages > div.dl.p > small { font-size: 14px !important; }
+html body div.tile.i-ppd > div.dl.p > small { font-size: 12.5px !important; }
+html body div.tile.i-quick > div.dl > small { font-size: 12.5px !important; }
+html body div.tile.i-reread > div.dl.p > small { font-size: 14px !important; }
+html body div.tile.i-spice > div.dl.p > small { font-size: 14px !important; }
+html body div.tile.i-streak > div.dl > small { font-size: 12.5px !important; }
+html body div.tile.i-streak > div.dl.m > small { font-size: 12.5px !important; }
+html body div.tile.i-time > div.dl.p > small { font-size: 14px !important; }
+html body div.tile.i-tpd > div.dl.p > small { font-size: 12.5px !important; }
+html body div.up-cats > div.up-cat.g > i { font-size: 13px !important; }
+html body div.up-cats > div.up-cat.g > small { font-size: 12px !important; }
+html body div.up-cats > div.up-cat.q > i { font-size: 13px !important; }
+html body div.up-cats > div.up-cat.q > small { font-size: 12px !important; }
+html body div.up-cats > div.up-cat.s > i { font-size: 13px !important; }
+html body div.up-cats > div.up-cat.s > small { font-size: 12px !important; }
+html body div.up-next > span.up-nmeta > span { font-size: 13px !important; }
+html body div.up-next > span.up-nmeta > span.pr { font-size: 13px !important; }
+html body div.up-pb > div.up-pi > a.internal-link.up-open { font-size: 13.5px !important; }
+html body div.up-pb > div.up-pi > a.up-edit { font-size: 13.5px !important; }
+html body div.up-pb > div.up-pi > span.up-ptag.f { font-size: 12.5px !important; }
+html body div.up-pb > div.up-pi > span.up-ty.seq { font-size: 12px !important; }
+html body div.up-pbig > span > small { font-size: 12px !important; }
+html body div.up-pbig > span.sp > small { font-size: 12px !important; }
+html body div.up-pcard > details.up-bdp > summary { font-size: 12px !important; }
+html body div.up-pm.g0 > div.up-pcard > div.up-plb { font-size: 13px !important; }
+html body div.up-pm.g0 > div.up-pcard.up-scard > div.up-plb { font-size: 13px !important; }
+html body div.up-pm.g0 > div.up-pcard.up-scard > div.up-skey { font-size: 13px !important; }
+html body div.up-pop > div.up-bdl > div.up-th2 { font-size: 12px !important; }
+html body div.up-pop > div.up-pop-h > small { font-size: 13.5px !important; }
+html body div.up-purse > span > small { font-size: 11.5px !important; }
+html body div.up-purse > span.bt > small { font-size: 11.5px !important; }
+html body div.up-row > span.up-rn > span.up-shop.w { font-size: 12px !important; }
+html body div.up-row > span.up-rn > span.up-ty.gen { font-size: 12px !important; }
+html body div.up-sc.f > span.up-scv > span.up-flag.f { font-size: 12px !important; }
+html body div.up-sc.f > span.up-si > a.up-edit { font-size: 13.5px !important; }
+html body div.up-sc.f > span.up-si > span.up-lb { font-size: 13px !important; }
+html body div.up-sc.f > span.up-si > span.up-ty.seq { font-size: 12px !important; }
+html body div.up-sc.f > span.up-si > span.up-ty.up-pt { font-size: 12px !important; }
+html body div.up-spot > div.up-queue > span.up-lb { font-size: 13px !important; }
+html body div.up-srow2 > span > em.paid { font-size: 13px !important; }
+html body div.up-stall > div.up-next > a.up-edit { font-size: 13.5px !important; }
+html body div.up-stall > div.up-next > span.up-lb { font-size: 13px !important; }
+html body div.up-stall > div.up-next > span.up-ty.seq { font-size: 12px !important; }
+html body div.up-stall > div.up-row > span.up-st.sc { font-size: 12.5px !important; }
+html body div.up-tr.paid > span > em { font-size: 13px !important; }
+html body div.v-settings > section.v-set > div.v-ct { font-size: 13px !important; }
+html body div.v-tagw > div.bs-tags.v-tagbox > span.bs-tag { font-size: 13px !important; }
+html body div.wa-end > div > small { font-size: 11px !important; }
+html body div.wa-end.r > div > small { font-size: 11px !important; }
+html body div.wa-mleg > span > small { font-size: 12.5px !important; }
+html body div.wa-ser > div.wa-sl > span.wa-kind { font-size: 10px !important; }
+html body div.wa-sl > div.wa-foot > span.wa-n { font-size: 12px !important; }
+html body div.wa-sl > div.wa-foot > span.wa-st.completed { font-size: 11.5px !important; }
+html body div.wa-sl > div.wa-foot > span.wa-st.continued { font-size: 11.5px !important; }
+html body div.wa-sl > div.wa-foot > span.wa-st.dnf { font-size: 11.5px !important; }
+html body div.wa-sl > div.wa-foot > span.wa-st.started { font-size: 11.5px !important; }
+html body div.wd-bell-bk > div.wd-bell-cd > small { font-size: 11px !important; }
+html body div.wd-bell-bk > div.wd-bell-cd > span { font-size: 13.5px !important; }
+html body div.wd-bell-bk > div.wd-bell-in > span.wd-bell-chip.f { font-size: 13.5px !important; }
+html body div.wd-card.wd-elixir > div.wd-behind > b { font-size: 13.5px !important; }
+html body div.wd-fb > details.bp-pop > summary.bp-btn { font-size: 13.5px !important; }
+html body div.wd-fb > span.wd-fser > a.internal-link { font-size: 13.5px !important; }
+html body div.wd-fb > span.wd-fsm > b { font-size: 13.5px !important; }
+html body div.wd-fb > span.wd-ftags > a.internal-link { font-size: 13px !important; }
+html body div.wd-fb > span.wd-ftags > a.internal-link.g { font-size: 13px !important; }
+html body div.wd-ff2 > div.wd-eta > span.wd-etal { font-size: 10.5px !important; }
+html body div.wd-fin > div.wd-fb > a.internal-link.wd-fopen { font-size: 13.5px !important; }
+html body div.wd-fin > div.wd-fb > span.wd-fsm { font-size: 13.5px !important; }
+html body div.wd-fin > div.wd-ff2 > div.wd-pace { font-size: 14px !important; }
+html body div.wd-grid > div.wd-stat > span.wd-lbl { font-size: 12px !important; }
+html body div.wd-grid > div.wd-stat.wd-stip > span.wd-lbl { font-size: 12px !important; }
+html body div.wd-grid.wd-g4 > div.wd-stat > span.wd-lbl { font-size: 12px !important; }
+html body div.wd-grid.wd-g4 > div.wd-stat.wd-tip > span.wd-lbl { font-size: 12px !important; }
+html body div.wd-months > span > b { font-size: 12px !important; }
+html body div.wd-months > span > em { font-size: 12px !important; }
+html body div.ya-grid > a.internal-link.ya-y > span.ya-books { font-size: 13.5px !important; }
+html body nav.wa-jump > span.wa-sw > a.internal-link { font-size: 12px !important; }
+html body nav.wa-jump > span.wa-sw > a.internal-link.on { font-size: 12px !important; }
+html body section.v-set > label.v-field > span.v-lb { font-size: 11.5px !important; }
+html body span.ad-menu > a.ad-o.on > small { font-size: 13px !important; }
+html body span.ad-stats > span.ad-s.dn > u { font-size: 13px !important; }
+html body span.ad-stats > span.ad-s.fv > u { font-size: 13px !important; }
+html body span.ad-stats > span.ad-s.rd > u { font-size: 13px !important; }
+html body span.gt-pf > span.gt-pfi > b { font-size: 12.5px !important; }
+html body span.gt-pl > span.bs-tags.gt-ptags > a.internal-link.bs-tag { font-size: 13.5px !important; }
+html body span.gt-si > span.gt-sh > span.gt-chip.complete { font-size: 13px !important; }
+html body span.gt-si > span.gt-sh > span.gt-chip.dnf { font-size: 13px !important; }
+html body span.gt-si > span.gt-sh > span.gt-chip.paused { font-size: 13px !important; }
+html body span.gt-si > span.gt-sh > span.gt-chip.reading { font-size: 13px !important; }
+html body span.gt-si > span.gt-sh > span.gt-chip.tbr { font-size: 13px !important; }
+html body span.gt-si > span.gt-sh > span.gt-chip.waiting { font-size: 13px !important; }
+html body span.gt-si > span.gt-sp > b { font-size: 13.5px !important; }
+html body span.mb-view-wrapper.mb-inline > span.mb-button > button.mb-button-inner { font-size: 13.5px !important; }
+html body td > div.mh-colhead > div.mh-colsub { font-size: 13.5px !important; }
+html body td > div.mh-trk > div.mh-lab.mh-dayslab { font-size: 13px !important; }
+html body td > div.mh-under > span { font-size: 13px !important; }

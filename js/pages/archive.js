@@ -244,13 +244,14 @@ export function archivePage(Y, side = '') {
     // one book you own of a series of unknown length doesn't count as finishing it
     const known = !!(s.sp.booksInSeries || rs.some((x) => x.b.booksInSeries)) || ['Duology', 'Trilogy', 'Quartet'].includes(s.tyL);
     // a series you marked as dropped shows as dropped in the last year you read any of it
-    const kind = s.st === 'dnf' && lastY === String(Y) ? 'dnf' : s.st === 'complete' || (known && done >= s.total && s.total > 0) ? 'completed' : dnfN.length ? 'dnf' : before ? 'continued' : 'started';
+    // a series you've marked Bookless void (waiting for the next book) isn't finished, even when you've read every book out so far
+    const kind = s.st === 'dnf' && lastY === String(Y) ? 'dnf' : s.st === 'complete' ? 'completed' : s.st === 'waiting' && !dnfN.length ? 'waiting' : known && done >= s.total && s.total > 0 ? 'completed' : dnfN.length ? 'dnf' : before ? 'continued' : 'started';
     const total = Math.max(s.total, ...readY, ...dnfN);
     return { name, au: uniq(rs.flatMap((x) => x.aus)), readY, dnfN, kind, total, known, done, tyL: s.tyL };
   });
   if (ser.length) {
     const c = (k) => ser.filter((s) => s.kind === k).length;
-    add('series', panel(html`<div class="card"><div class="ct">Series progress</div><div class="sub">${c('started')} started · ${c('continued')} continued · ${c('completed')} completed${c('dnf') ? ` · ${c('dnf')} DNF'd` : ''}${soloBooks ? ` · plus ${soloBooks} ${soloBooks === 1 ? 'standalone' : 'standalones'} from ${soloY.length} ${soloY.length === 1 ? 'collection' : 'collections'}` : ''} · lit circles are the books read this year${ser.some((s) => s.dnfN.length) ? ', crossed ones the books you DNF\'d' : ''}</div><div class="wa-ser" data-s="--c:${Math.min(3, ser.length)}">${ser.map((s) => html`<div class="wa-sl"><span class="wa-kind">${s.tyL || '-'}</span><div class="wa-sn">${aLink(L.series(s.name), s.name)}</div><div class="wa-au">${join(s.au.map((a) => aLink(L.author(a), a)), ', ')}</div><div class="wa-dots">${Array.from({ length: Math.max(1, s.total) }, (_, i) => (s.readY.includes(i + 1) ? html`<i class="on">${i + 1}</i>` : s.dnfN.includes(i + 1) ? html`<i class="dnf" data-tip="DNF'd in ${Y}">${i + 1}</i>` : html`<i>${i + 1}</i>`))}</div><div class="wa-foot"><span class="wa-st ${s.kind}">${s.kind === 'dnf' ? "DNF'd" : s.kind}</span><span class="wa-n">${s.done}/${s.known ? s.total : '?'}</span></div></div>`)}</div></div>`));
+    add('series', panel(html`<div class="card"><div class="ct">Series progress</div><div class="sub">${c('started')} started · ${c('continued')} continued · ${c('completed')} completed${c('waiting') ? ` · ${c('waiting')} in the bookless void` : ''}${c('dnf') ? ` · ${c('dnf')} DNF'd` : ''}${soloBooks ? ` · plus ${soloBooks} ${soloBooks === 1 ? 'standalone' : 'standalones'} from ${soloY.length} ${soloY.length === 1 ? 'collection' : 'collections'}` : ''} · lit circles are the books read this year${ser.some((s) => s.dnfN.length) ? ', crossed ones the books you DNF\'d' : ''}</div><div class="wa-ser" data-s="--c:${Math.min(3, ser.length)}">${ser.map((s) => html`<div class="wa-sl"><span class="wa-kind">${s.tyL || '-'}</span><div class="wa-sn">${aLink(L.series(s.name), s.name)}</div><div class="wa-au">${join(s.au.map((a) => aLink(L.author(a), a)), ', ')}</div><div class="wa-dots">${Array.from({ length: Math.max(1, s.total) }, (_, i) => (s.readY.includes(i + 1) ? html`<i class="on">${i + 1}</i>` : s.dnfN.includes(i + 1) ? html`<i class="dnf" data-tip="DNF'd in ${Y}">${i + 1}</i>` : html`<i>${i + 1}</i>`))}</div><div class="wa-foot"><span class="wa-st ${s.kind}">${s.kind === 'dnf' ? "DNF'd" : s.kind === 'waiting' ? 'bookless void' : s.kind}</span><span class="wa-n">${s.done}/${s.known ? s.total : '?'}</span></div></div>`)}</div></div>`));
   }
 
   // devoured + savoured
@@ -435,10 +436,25 @@ const booksIn = (Y) => yearData(String(Y)).nRead;
 const mzIn = (Y) => mzLogs(Y).some((l) => l.chapters > 0);
 function jumpBlocks(Y, onMz, GROUPS, parts) {
   const sw = onMz || mzIn(Y) ? html`<span class="wa-sw" role="group" aria-label="Books or manhwa"><a class="internal-link${onMz ? '' : ' on'}" href="${L.archive(Y)}"${onMz ? none : html` aria-current="page"`}>Books</a><a class="internal-link${onMz ? ' on' : ''}" href="${L.archive(Y)}/manhwa"${onMz ? html` aria-current="page"` : none}>Manhwa</a></span><span class="wa-sw-bar" aria-hidden="true"></span>` : none;
-  const jump = B.div(html`<nav class="wa-jump" aria-label="Jump to a part of the year">${sw}${GROUPS.map(([id, t]) => html`<button type="button" data-act="wa-jump:${id}" data-g="${id}">${t}</button>`)}</nav>`);
+  // the year capsule: ‹ back a year, › forward, tap the year for all of them. Stays on the same side (books or manhwa)
+  const ys = uniq([...archiveYears(), ...lib().manhwa.flatMap((m) => (m.log || []).map((l) => (l.date || '').slice(0, 4)))].filter((y) => /^\d{4}$/.test(y))).sort().reverse();
+  const at = (y) => `${L.archive(y)}${onMz ? '/manhwa' : ''}`;
+  const i = ys.indexOf(Y), older = ys[i + 1], newer = i > 0 ? ys[i - 1] : null;
+  const step = (y, t, lab) => (y ? html`<a class="internal-link wa-yr-a" href="${at(y)}" aria-label="${lab} ${y}">${t}</a>` : html`<span class="wa-yr-a off" aria-hidden="true">${t}</span>`);
+  const yr = html`<span class="wa-yr">${step(older, '‹', 'Back to')}<details class="wa-yr-d"><summary aria-label="Pick a year">${Y}<i aria-hidden="true">▾</i></summary><div class="wa-yr-m">${ys.map((y) => html`<a class="internal-link${y === Y ? ' on' : ''}" href="${at(y)}"${y === Y ? html` aria-current="page"` : none}>${y}</a>`)}</div></details>${step(newer, '›', 'On to')}</span><span class="wa-sw-bar" aria-hidden="true"></span>`;
+  const jump = B.div(html`<nav class="wa-jump" aria-label="Jump to a part of the year">${yr}${sw}${GROUPS.map(([id, t]) => html`<button type="button" data-act="wa-jump:${id}" data-g="${id}">${t}</button>`)}</nav>`);
+  wireYears();
   return [jump, ...GROUPS.flatMap(([id, , ks]) => [B.div(html`<span class="wa-anchor" id="wa-g-${id}"></span>`), ...ks.flatMap((k) => parts.filter((x) => x[0] === k).map((x) => x[1]))])];
 }
 
+// the year list closes when you tap anywhere else or press Esc
+let yrWired = false;
+function wireYears() {
+  if (yrWired) return; yrWired = true;
+  const shut = (keep) => document.querySelectorAll('.wa-yr-d[open]').forEach((d) => { if (d !== keep) d.open = false; });
+  document.addEventListener('pointerdown', (e) => shut(e.target.closest && e.target.closest('.wa-yr-d')), true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') shut(null); });
+}
 // the manhwa side of a year (#/archive/2026/manhwa): the same kind of page as the books, in chapters
 function manhwaYearPage(Y) {
   const PY = String(Number(Y) - 1);
@@ -494,21 +510,20 @@ function manhwaYearPage(Y) {
   const cells = hc.cells.map((c) => {
     const z = zDay.get(c.k), b = c.lvl > 0;
     if (z && b) nx++; else if (z) nm++; else if (b) nk++;
-    const cls = z ? ` ${b ? 'zx' : 'zm'} z${lv(z.n)}` : b ? ' zk' : '';
+    const cls = z ? ` ${b ? 'zx' : 'zm'} z${lv(z.n)}` : '';
     // the date and each manhwa's chapters; on a book day just a note that you read a book too, never the book itself
-    const tip = z ? `${fmt.cccdLLL(c.k)}\n${z.t.join('\n')}${b ? '\n✦ and a book too' : ''}` : b ? `${fmt.cccdLLL(c.k)}\njust books, no manhwa` : `${fmt.cccdLLL(c.k)}\nno reading`;
+    const tip = z ? `${fmt.cccdLLL(c.k)}\n${z.t.join('\n')}${b ? '\n✦ and a book too' : ''}` : `${fmt.cccdLLL(c.k)}\nno manhwa`;
     return html`<i class="h${cls}${c.fut ? ' hf' : ''}" data-tip="${tip}"></i>`;
   });
-  // the weekday you read the most on: pages for books, chapters for manhwa
+  // the weekday you read the most manhwa on
   const WDN = ['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'];
   const wkOf = (d) => (parse(d).getDay() + 6) % 7;
-  const bW = Array(7).fill(0); allLogs((l) => l.date.startsWith(Y + '-')).forEach((l) => { bW[wkOf(l.date)] += Number(l.pages) || 0; });
   const mW = Array(7).fill(0); LG.forEach((l) => { mW[wkOf(l.date)] += l.chapters; });
-  const bi = bW.indexOf(Math.max(...bW)), mi = mW.indexOf(Math.max(...mW));
-  const busy = html`<div class="mz-busy">${Math.max(...bW) > 0 ? html`<span><i class="mz-b"></i>books read most on <b>${WDN[bi]}</b> · ${num(bW[bi])} pages</span>` : none}<span><i class="mz-m"></i>manhwa read most on <b>${WDN[mi]}</b> · ${nC(mW[mi])}</span></div>`;
+  const mi = mW.indexOf(Math.max(...mW));
+  const busy = html`<div class="mz-busy"><span><i class="mz-m"></i>manhwa read most on <b>${WDN[mi]}</b> · ${nC(mW[mi])}</span></div>`;
   const sw = (cls, t) => html`<i class="h ${cls}" aria-hidden="true"></i>${t}`;
   add('cal', panel(html`<div class="card mz-cal"><div class="ct">The manhwa calendar ${Y}</div><div class="sub">every day you read · brighter for more chapters · hover a day for more</div><div class="mo">${hc.months.map((m) => html`<span data-s="left:${m.left}%"><b>${m.n}</b><i>${m.n.slice(0, 1)}</i></span>`)}</div><div class="heat">${Array.from({ length: hc.lead }, () => html`<i class="h b"></i>`)}${cells}</div>
-<div class="mz-leg"><span>just manhwa · ${nD(nm)} <em>fewer ${sw('zm z1', '')}${sw('zm z2', '')}${sw('zm z3', '')}${sw('zm z4', '')} more chapters</em></span><span>books &amp; manhwa · ${nD(nx)} <em>fewer ${sw('zx z1', '')}${sw('zx z2', '')}${sw('zx z3', '')}${sw('zx z4', '')} more chapters</em></span><span>${sw('zk', '')}just books · ${nD(nk)}</span></div>
+<div class="mz-leg"><span>just manhwa · ${nD(nm)} <em>fewer ${sw('zm z1', '')}${sw('zm z2', '')}${sw('zm z3', '')}${sw('zm z4', '')} more chapters</em></span><span>manhwa and a book · ${nD(nx)} <em>fewer ${sw('zx z1', '')}${sw('zx z2', '')}${sw('zx z3', '')}${sw('zx z4', '')} more chapters</em></span></div>
 ${busy}<div class="mz-hline">you opened a manhwa on ${nD(S.days.length)}${nx ? `, and on ${nx} of them you read a book too` : ''}</div></div>`));
 
   // chapters by month

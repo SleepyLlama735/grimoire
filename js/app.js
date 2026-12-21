@@ -13,6 +13,7 @@ import * as store from './store.js?v=202612011845';   // the newer helpers are l
 import { CLIENT_ID } from './config.js?v=202612011845';
 import { mount } from './html.js?v=202612011845';
 import { markPage } from './lift.js?v=202612011845';
+import { moreCounts } from './more.js?v=202612011845';
 import { clearMemo } from './rows.js?v=202612011845';
 import { route } from './routes.js?v=202612122215';
 import { THEMES, PALETTES } from './themes.js?v=202612011845';
@@ -86,6 +87,7 @@ export function render() {
   markPage(view);   // boxes the page's style rules look for (see lift.js)
   drawRail(!!view.querySelector('.markdown-reading-view'));
   if (r.after) r.after(view);
+  moreCounts(view);   // "Load N more" / "Show all N" labels that match what the open pill shows
   alignTagline(view);
   if (same) restore(snap);
   document.title = (view.querySelector('.bs-ttl, .up-ttl, .ad-ttl, .ttl, .wd-title span, .bc-band-title, .ns-title, .ag-name, .qd-ttl, .mh-coltitle, .mh-title') || {}).textContent?.trim() || 'The Grimoire';
