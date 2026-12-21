@@ -34,7 +34,9 @@ export function tagDash(isT) {
 export function tagPage(isT, name) {
   const ty = new Date().getFullYear();
   const lname = lc(name);
-  const all = books().map(R).filter((x) => x.st !== 'trash').filter((x) => [...(isT ? x.ts : x.gs), isT ? x.pov : x.age].map(lc).includes(lname));
+  // the book page links a POV as "Multi POV", so a trope page matches that as well as the plain "Multi" you typed
+  const povs = (x) => (x.pov ? [x.pov, `${x.pov} POV`] : []);
+  const all = books().map(R).filter((x) => x.st !== 'trash').filter((x) => [...(isT ? x.ts : x.gs), ...(isT ? povs(x) : [x.age])].map(lc).includes(lname));
   const ms = (s) => (s ? parse(s).getTime() : 0);
   const lastLog = (x) => (x.log.length ? x.log.map((l) => l.date).sort().pop() : x.dS);
   const rows = all.map((x) => ({ x, rank: x.st === 'upcoming' ? 2 : x.st === 'tbr' ? 1 : 0, sk: x.st === 'upcoming' ? -ms(x.rel) : ms(x.st === 'reading' ? lastLog(x) : x.lastDate) }))
