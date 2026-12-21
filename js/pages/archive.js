@@ -5,7 +5,7 @@ import { note, B, L } from '../note.js?v=202612011845';
 import { lib } from '../store.js?v=202612011845';
 import { R, books, allLogs, todayISO, parse, iso, dayMs, MONTHS, MON, WD, WDL, wdIdx, daysInYear, uniq, by, sum, avg, r1, num, lc, authorInfo, fmt } from '../rows.js?v=202612011845';
 import { tipLines } from '../rows.js?v=202612011845';
-import { aLink, auLinks } from '../parts.js?v=202612011845';
+import { aLink, auLinks, fillPct } from '../parts.js?v=202612011845';
 import { heatCells } from './dashboard.js?v=202612011845';
 import { moodColour, DNF_WHY } from '../extras.js?v=202612011845';
 import { book as getBook } from '../store.js?v=202612011845';
@@ -256,7 +256,7 @@ export function archivePage(Y, side = '') {
 
   // devoured + savoured
   const paced = xsY.filter((x) => x.pph > 0);
-  const bk = (x) => html`<div class="wa-bk">${x.fv ? html`<span class="wa-rib">♡</span>` : none}<div class="wa-cv">${hasPic(x.cover) ? img(x.cover) : none}</div><div class="wa-bt">${aLink(L.book(x.b), x.name)}</div><div class="wa-ba">${join(x.aus.map((a) => aLink(L.author(a), a)), ', ')}</div><div class="wa-stars" data-s="--r:${x.rt}" data-tip="${x.rt} stars">★★★★★</div><div class="wa-pace">${x.pph} pages an hour</div><div class="wa-time">${hmS(x.mins)} to read</div></div>`;
+  const bk = (x) => html`<div class="wa-bk">${x.fv ? html`<span class="wa-rib">♡</span>` : none}<div class="wa-cv">${hasPic(x.cover) ? img(x.cover) : none}</div><div class="wa-bt">${aLink(L.book(x.b), x.name)}</div><div class="wa-ba">${join(x.aus.map((a) => aLink(L.author(a), a)), ', ')}</div><div class="wa-stars" data-s="--r:${fillPct(x.rt)}" data-tip="${x.rt} stars"></div><div class="wa-pace">${x.pph} pages an hour</div><div class="wa-time">${hmS(x.mins)} to read</div></div>`;
   if (paced.length) add('devoured', panel(html`<div class="cols"><div class="card"><div class="ct">Devoured</div><div class="sub">your five fastest reads</div><div class="wa-bks">${paced.slice().sort(by((x) => -x.pph)).slice(0, 5).map(bk)}</div></div><div class="card"><div class="ct">Savoured</div><div class="sub">your five slowest reads</div><div class="wa-bks">${paced.slice().sort(by((x) => x.pph)).slice(0, 5).map(bk)}</div></div></div>`));
 
   // the page reads like the year's story: at a glance, when you read, how it felt, what you read, then manhwa
@@ -498,7 +498,7 @@ function manhwaYearPage(Y) {
     return SHL[mzRow(m).shelf] || '';
   };
   // polaroids like the ones on each manhwa's page: favourites get pink tape, a heart before the caption and a heart charm
-  const pol = ([m, n]) => { const r = Number(m.rating) || 0; return html`<div class="mz-sp"><a class="internal-link mz-spol${m.fave ? ' fave' : ''}" href="${L.manhwa(m)}"><span class="mz-tape" aria-hidden="true"></span>${hasPic(m.cover) ? img(m.cover, html`alt=""`) : html`<span class="mz-spic" aria-hidden="true">✦</span>`}<span class="mz-cap">${m.title || 'Untitled'}</span></a><div class="mz-meta">${m.platform ? html`<span class="mz-pl">${m.platform}</span>` : none}${r ? html`<div class="wa-stars" data-s="--r:${r1(r / 2)}" data-tip="${r} / 10">★★★★★</div>` : none}<b>${nC(n)}</b><span class="mz-st">${yrState(m)}</span></div></div>`; };
+  const pol = ([m, n]) => { const r = Number(m.rating) || 0; return html`<div class="mz-sp"><a class="internal-link mz-spol${m.fave ? ' fave' : ''}" href="${L.manhwa(m)}"><span class="mz-tape" aria-hidden="true"></span>${hasPic(m.cover) ? img(m.cover, html`alt=""`) : html`<span class="mz-spic" aria-hidden="true">✦</span>`}<span class="mz-cap">${m.title || 'Untitled'}</span></a><div class="mz-meta">${m.platform ? html`<span class="mz-pl">${m.platform}</span>` : none}${r ? html`<div class="wa-stars" data-s="--r:${fillPct(r / 2)}" data-tip="${r} / 10"></div>` : none}<b>${nC(n)}</b><span class="mz-st">${yrState(m)}</span></div></div>`; };
   add('shelf', panel(html`<div class="card"><div class="ct">The webtoon shelf</div><div class="sub">the ${Math.min(5, ranked.length) === 1 ? 'series' : `${Math.min(5, ranked.length)} series`} you read the most of</div><div class="mz-shelf">${ranked.slice(0, 5).map(pol)}</div></div>`));
 
   // the calendar: lavender for manhwa (brighter for more chapters), split for days you read books too, faint pink for just books

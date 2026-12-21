@@ -1,10 +1,12 @@
 // Pieces several pages share, written the same way your queries write them.
 import { html, join, none, img, hasPic } from './html.js?v=202612011845';
+import { fillPct } from './util.js?v=202612011845';
+export { fillPct };
 import { L } from './note.js?v=202612011845';
 import { R, fmt, lc, authorInfo, inlineMd, hm, todayISO, splitParas } from './rows.js?v=202612011845';
 
-export const stars = (rt, cls = 'bs-stars') => html`<span class="${cls}" data-s="--r:${rt * 20}%"></span>`;
-export const flames = (sp, cls = 'bs-flames') => html`<span class="${cls}" data-s="--s:${sp * 20}%"></span>`;
+export const stars = (rt, cls = 'bs-stars') => html`<span class="${cls}" data-s="--r:${fillPct(rt)}"></span>`;
+export const flames = (sp, cls = 'bs-flames') => html`<span class="${cls}" data-s="--s:${fillPct(sp, 'flame')}"></span>`;
 // **bold**  *italic*  ++underline++  ~~struck through~~  (also __bold__ and _italic_ from your vault)
 const FMT = /(\*\*\*|\*\*|__|~~|\+\+)([\s\S]+?)\1|(\*|_)([^*_\s](?:[^*_]*?[^*_\s])?)\3/;
 // pressing Enter in any box starts a new line where it's shown (an empty line gives a gap)

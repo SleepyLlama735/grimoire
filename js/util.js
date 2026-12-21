@@ -79,15 +79,26 @@ export const daysInYear = (y) => (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0
 export function fmtTime(mins) { mins = Math.round(mins || 0); const hh = Math.floor(mins / 60), mm = mins % 60; return hh ? `${hh}h ${mm}m` : `${mm}m`; }
 
 // ---------- stars + flames (your vault's drawn stars, real halves) ----------
+// How far along the row of five to colour. Each star or flame sits in its own slot with a gap either side
+// (the drawing is 28 wide: a star covers 4 to 24 of it, a flame about 7 to 21), so a part star has to fill
+// part of the shape itself, not the gap beside it. Halves land in the middle either way; 4.2 or 3.7 now show too.
+const EDGE = { star: [4 / 28, 24 / 28], flame: [7 / 28, 21 / 28] };
+export function fillPct(v, kind = 'star') {
+  v = clamp(Number(v) || 0, 0, 5);
+  const whole = Math.floor(v), part = v - whole;
+  if (part < 0.005) return `${whole * 20}%`;
+  const [a, b] = EDGE[kind] || EDGE.star;
+  return `${((whole + a + part * (b - a)) * 20).toFixed(2)}%`;
+}
 export function stars(r, cls = 'bs-stars', size) {
   const el = h('span', { class: cls, role: 'img', 'aria-label': r ? `${r} out of 5 stars` : 'not rated' });
-  el.style.setProperty('--r', `${clamp((Number(r) || 0) * 20, 0, 100)}%`);
+  el.style.setProperty('--r', fillPct(r));
   if (size) el.style.fontSize = size + 'px';
   return el;
 }
 export function flames(sp, cls = 'bs-flames', size) {
   const el = h('span', { class: cls, role: 'img', 'aria-label': sp ? `${sp} out of 5 spice` : 'no spice' });
-  el.style.setProperty('--s', `${clamp((Number(sp) || 0) * 20, 0, 100)}%`);
+  el.style.setProperty('--s', fillPct(sp, 'flame'));
   if (size) el.style.fontSize = size + 'px';
   return el;
 }

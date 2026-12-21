@@ -1,5 +1,5 @@
 // Pieces shared by every page: covers, ribbons, flip cards, pop-ups, form fields.
-import { h, s, stars, flames, safeImg, nice, clamp, uniq, toast } from './util.js?v=202612011845';
+import { h, s, stars, flames, safeImg, nice, clamp, uniq, toast, fillPct } from './util.js?v=202612011845';
 import { coverURL } from './store.js?v=202612011845';
 import { isReread, lastRead, progress } from './stats.js?v=202612011845';
 
@@ -345,12 +345,15 @@ export function starPick(value, kind = 'stars') {
   const vis = kind === 'stars' ? stars(v, 'bs-stars v-pick') : flames(v, 'bs-flames v-pick');
   const num = h('b', { class: 'v-picknum' });
   const wrap = h('div', { class: 'v-pickw' });
-  const set = (n) => { v = clamp(Math.round(n * 2) / 2, 0, 5); vis.style.setProperty(kind === 'stars' ? '--r' : '--s', v * 20 + '%'); num.textContent = v ? String(v) : '–'; wrap.setAttribute('aria-valuenow', String(v)); };
+  // shows the value exactly; a rating you already have (3.2, say) stays 3.2 unless you pick a new one.
+  // Your own taps and arrow keys move in half stars, as before
+  const draw = () => { vis.style.setProperty(kind === 'stars' ? '--r' : '--s', fillPct(v, kind === 'stars' ? 'star' : 'flame')); num.textContent = v ? String(Math.round(v * 100) / 100) : '–'; wrap.setAttribute('aria-valuenow', String(v)); };
+  const set = (n) => { v = clamp(Math.round(n * 2) / 2, 0, 5); draw(); };
   vis.addEventListener('click', (e) => { const r = vis.getBoundingClientRect(); const n = Math.ceil(((e.clientX - r.left) / r.width) * 10) / 2; set(n === v ? 0 : n); });
   wrap.setAttribute('role', 'slider'); wrap.setAttribute('tabindex', '0'); wrap.setAttribute('aria-valuemin', '0'); wrap.setAttribute('aria-valuemax', '5');
   wrap.setAttribute('aria-label', kind === 'stars' ? 'Rating' : 'Spice');
   wrap.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { set(v + 0.5); e.preventDefault(); } if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { set(v - 0.5); e.preventDefault(); } });
-  wrap.append(vis, num); set(v);
+  wrap.append(vis, num); v = clamp(v, 0, 5); draw();
   wrap.get = () => v;
   return wrap;
 }

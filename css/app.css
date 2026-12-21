@@ -4491,7 +4491,7 @@ html body .witch-archive.mz-year .wa-sn, html body .witch-archive.mz-year .wa-sn
 .mz-year .leg a.mz-lk:focus-visible { outline: none; text-decoration: underline; }
 html body.vault-enchanted .witch-archive.mz-year .wa-sn, html body.vault-enchanted .witch-archive.mz-year .wa-sn a.internal-link { font-family: "Cormorant Garamond", Georgia, serif !important; font-weight: 600; font-size: 20px; color: var(--pal-8a1c44, #8a1c44) !important; }
 /* the stars fill by width, so the box must be exactly as wide as the five stars */
-.mz-year .mz-meta .wa-stars { width: max-content; margin: 2px auto; }
+
 /* load more: "Show all" goes when one more Load shows everything; the light theme writes its label from the count */
 .bs-more .bs-mall.mo-none, .ad-more .ad-mall.mo-none { display: none !important; }
 body.vault-enchanted.vault-enchanted .bs-page .bs-m:not(.bs-mall) > summary[data-n]::after { content: "Load " attr(data-n) " more"; }
@@ -4721,3 +4721,12 @@ html body span.mb-view-wrapper.mb-inline > span.mb-button > button.mb-button-inn
 html body td > div.mh-colhead > div.mh-colsub { font-size: 13.5px !important; }
 html body td > div.mh-trk > div.mh-lab.mh-dayslab { font-size: 13px !important; }
 html body td > div.mh-under > span { font-size: 13px !important; }
+
+/* ---- the archive's stars: the same drawn stars as everywhere else, so part stars (4.2, 3.7…) show properly ---- */
+html body .witch-archive .wa-stars { display: block; width: calc(1em * 35 / 6); height: 1em; margin: 8px auto 0; font-size: 16px; letter-spacing: 0; color: transparent;
+  -webkit-background-clip: border-box; background-clip: border-box;
+  background: linear-gradient(90deg, rgb(var(--pink)) var(--r, 0%), rgba(var(--lav), .25) var(--r, 0%)) !important;
+  -webkit-mask-image: var(--star); mask-image: var(--star); -webkit-mask-repeat: repeat-x; mask-repeat: repeat-x;
+  -webkit-mask-size: auto 100%; mask-size: auto 100%; -webkit-mask-position: left center; mask-position: left center; }
+html body.vault-enchanted.vault-enchanted .witch-archive .wa-stars { background: linear-gradient(90deg, var(--pal-c2416b, #c2416b) var(--r, 0%), var(--pal-f0d4df, #f0d4df) var(--r, 0%)) !important; }
+.mz-year .mz-meta .wa-stars { margin: 4px auto 2px; }

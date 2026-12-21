@@ -4,7 +4,7 @@ import { note, B, L } from '../note.js?v=202612011845';
 import { lib } from '../store.js?v=202612011845';
 import { R, books, allLogs, todayISO, iso, parse, dayMs, fmt, MONTHS, MON, WD, wdIdx, dayOfYear, daysInYear, hmShort, uniq, sum, lc, roman, by } from '../rows.js?v=202612011845';
 import { tipLines, isListen } from '../rows.js?v=202612011845';
-import { ribs, bpop, stars, flames, aLink, authorFave, md, auLinks as auL } from '../parts.js?v=202612011845';
+import { ribs, bpop, stars, flames, aLink, authorFave, md, auLinks as auL, fillPct } from '../parts.js?v=202612011845';
 
 export const INDEX = [
   ['Bookshelf', '#/shelf'], ['Bindings', '#/bindings'], ['Manhwa', '#/manhwa'], ['Upcoming', '#/upcoming'],
@@ -277,7 +277,7 @@ function theShelf(yr) {
   const times = new Map(); for (const r of Y.reads) times.set(r.x, (times.get(r.x) || 0) + 1);
   const multi = [...times.values()].filter((t) => t > 1), more = multi.length;
   const howOften = multi.every((t) => t === 2) ? 'twice' : 'more than once';
-  const cards = xs.map((x) => html`<div class="wd-book wd-fbook">${homeRibs(x)}<div class="wd-fin">${flipFront(x, 'wd-flip-s', html`<span class="bs-stars wd-fst" data-s="--r:${x.rt * 20}%"></span>`)}${flipBack(x, 'wd-flip-s', html`${stars(x.rt)}${flames(x.spc)}<span class="wd-fsm">Finished <b>${fmt.dMMMy(x.dE)}</b></span>`)}</div></div>`);
+  const cards = xs.map((x) => html`<div class="wd-book wd-fbook">${homeRibs(x)}<div class="wd-fin">${flipFront(x, 'wd-flip-s', html`<span class="bs-stars wd-fst" data-s="--r:${fillPct(x.rt)}"></span>`)}${flipBack(x, 'wd-flip-s', html`${stars(x.rt)}${flames(x.spc)}<span class="wd-fsm">Finished <b>${fmt.dMMMy(x.dE)}</b></span>`)}</div></div>`);
   return B.table([' '], [[html`<div class="wd-card wd-reading wd-shelf wd-last"><div class="wd-ct">The shelf</div><div class="wd-sub">${n}${n === 1 ? ' book' : ' books'} read in ${yr}${more > 0 ? ` · ${more} ${more === 1 ? 'book' : 'books'} read ${howOften}` : ''}</div><div class="wd-books">${cards}</div></div>`]]);
 }
 
