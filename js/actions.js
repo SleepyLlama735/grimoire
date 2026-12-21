@@ -35,6 +35,7 @@ export function act(key) {
     case 'add-heart': heartForm(null, a[0] ? { bookId: a[0] } : {}); break;
     case 'edit-heart': heartForm(a[0]); break;
     case 'heart-sort': search.hearts = a[0] || ''; rerender(); break;
+    case 'author-sort': search.authorSort = a[0] || 'fave'; document.querySelectorAll('details.ad-sort[open]').forEach((d) => { d.open = false; }); rerender(); break;
     case 'crown-win': {
       const [Y, slot, id] = a; const L0 = lib(); L0.crowning ||= {}; const c = (L0.crowning[Y] ||= {});
       if (slot.startsWith('r1-')) { (c.r1 ||= {})[slot.slice(3)] = c.r1[slot.slice(3)] === id ? null : id; }

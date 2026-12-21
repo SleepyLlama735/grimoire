@@ -8,6 +8,27 @@ import { search } from '../uistate.js?v=202612011845';
 import { searchCallout } from './shelf.js?v=202612011845';
 import { pinBar } from '../pin.js?v=202612011845';
 
+// opening a recap glides it into view: centred on the screen, or its top near the top if it's taller than the screen.
+// Only when you open it yourself (a click on its bar), never when the page redraws with it already open.
+if (!window.__gtRecapOpen) {
+  window.__gtRecapOpen = true;
+  document.addEventListener('click', (e) => {
+    const sum = e.target instanceof Element && e.target.closest('.nightshade .ns-recap > summary');
+    if (!sum || e.target.closest('[data-act]')) return;
+    const box = sum.parentElement;
+    setTimeout(() => {
+      if (!box.open || !box.isConnected) return;
+      const pv = box.closest('.markdown-preview-view');
+      if (!pv) return;
+      const r = box.getBoundingClientRect(), v = pv.getBoundingClientRect();
+      const room = v.height - r.height;
+      const want = room > 24 ? v.top + room / 2 : v.top + 12;
+      const by = r.top - want;
+      if (Math.abs(by) > 4) pv.scrollTo({ top: pv.scrollTop + by, behavior: 'smooth' });
+    }, 30);
+  });
+}
+
 // a wheel anywhere over an open recap scrolls that recap's text, never the page: the browser keeps a scroll
 // that began on the page going to the page, and the margins beside the text column used to hand it over too
 if (!window.__gtRecapWheel) {
