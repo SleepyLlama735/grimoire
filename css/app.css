@@ -4275,7 +4275,7 @@ html body .ad-menu a.ad-o.on { color: #fff; background: var(--vp-204); box-shado
 .ag-page .el-pre:has(.ad-sort[open]) { position: relative; z-index: 25; }
 .ad-kind { display: inline-block; margin: 0 4px; padding: 0 9px; border-radius: 99px; font: 12px "IM Fell English", serif; letter-spacing: .08em; text-transform: uppercase;
   color: var(--vp-187); background: var(--vp-204); border: 1px solid var(--vp-31); }
-.ad-tag { display: block; width: max-content; max-width: 92%; margin: 2px auto 6px; padding: 2px 12px; border-radius: 99px; text-align: center;
+.ad-tag { display: block; width: max-content; max-width: 92%; margin: 10px auto 2px; padding: 2px 12px; border-radius: 99px; text-align: center;
   font: italic 13.5px "IM Fell English", Georgia, serif; color: var(--vp-187); background: var(--vp-204); border: 1px solid var(--vp-201);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ad-tag b { font: normal 13px Metamorphous, Georgia, serif; color: #fff; }
