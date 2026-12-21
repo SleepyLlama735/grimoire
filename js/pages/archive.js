@@ -24,7 +24,7 @@ export function archiveYears() {
 
 export function archiveHub() {
   const now = String(new Date().getFullYear());
-  return note({ cls: 'bs-page', blocks: [B.div(html`<div class="ya"><div class="ya-ttl">The Archive</div><div class="ya-sub">every year, kept</div><div class="ya-grid">${archiveYears().map((y) => html`<a class="internal-link ya-y${y === now ? ' now' : ''}" href="${L.archive(y)}"><span class="ya-k">Year of</span><span class="ya-n">${y}</span><span class="ya-books"><b>${booksIn(y)}</b> ${booksIn(y) === 1 ? 'book' : 'books'} read</span>${mzChap(y) ? html`<span class="ya-mz">+ ${mzChap(y)} chapters</span>` : none}</a>`)}</div></div>`)] });
+  return note({ cls: 'bs-page', blocks: [B.div(html`<div class="ya"><div class="ya-ttl">The Archive</div><div class="ya-sub">every year, kept</div><div class="ya-grid">${archiveYears().map((y) => html`<a class="internal-link ya-y${y === now ? ' now' : ''}" href="${L.archive(y)}"><span class="ya-k">Year of</span><span class="ya-n">${y}</span><span class="ya-books"><b>${booksIn(y)}</b> ${booksIn(y) === 1 ? 'book' : 'books'} read</span></a>`)}</div></div>`)] });
 }
 
 // everything one year adds up to

@@ -213,15 +213,15 @@ export function pinBar(v, kind) {
     const br = bar.getBoundingClientRect(), cr = chip.getBoundingClientRect();
     const w = Math.min(880, br.width - 40);
     const left = Math.max(20, Math.min(br.width - w - 20, cr.left - br.left + cr.width / 2 - w / 2));
-    panel.style.setProperty('left', `${left}px`);
-    panel.style.setProperty('width', `${w}px`);
+    panel.style.setProperty('left', `${Math.round(left)}px`);
+    panel.style.setProperty('width', `${Math.round(w)}px`);
   };
   // keep the bar over the page's own column, and show it once the real search and pills are behind it
   pinPlace = () => {
     const r = page.getBoundingClientRect();
-    bar.style.setProperty('left', `${r.left}px`);
+    bar.style.setProperty('left', `${Math.round(r.left)}px`);
     bar.style.setProperty('width', `${page.clientWidth}px`);
-    bar.style.setProperty('top', `${Math.max(0, r.top)}px`);
+    bar.style.setProperty('top', `${Math.max(0, Math.round(r.top))}px`);
     placePanel();
   };
   const update = () => {

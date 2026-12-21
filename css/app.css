@@ -4371,3 +4371,33 @@ html body .bs.gt-solo .gt-head::before { display: none !important; }
 html body .bs.gt-solo { --gt-head-h: 78px; }
 html body .bs.gt-solo .gt-side { top: var(--gt-head-h) !important; }
 html body .markdown-preview-view .gt-pin.gt-slim .gt-pin-row > .callout.gt-pin-search[data-callout] { flex: 0 1 440px !important; width: auto !important; max-width: 440px !important; margin: 0 !important; }
+
+/* ---- polish: archive chapters, pinned search centring, sharp bar, kindred spacing ---- */
+html body .ya-y .ya-mz { font: italic 12.5px "IM Fell English", Georgia, serif; opacity: 1; color: rgb(var(--bs-lav, 201, 164, 245)); margin-top: 4px; }
+body.vault-enchanted.vault-enchanted .ya-y .ya-mz { color: var(--pal-8a1c44, #8a1c44); opacity: .85; }
+html body .markdown-preview-view .gt-pin .gt-pin-search .mb-view-wrapper { flex: 1 1 auto !important; min-width: 0 !important; }
+html body .markdown-preview-view .gt-pin .gt-pin-search .mb-input,
+html body .markdown-preview-view .gt-pin .gt-pin-search input.mb-input-text { width: 100% !important; min-width: 0 !important; box-sizing: border-box; }
+/* once it has slid in, the bar sits on whole pixels with no leftover layer, so its text stays crisp */
+.gt-pin.on { translate: none; }
+.bs-bar + .kf { margin-top: -16px; }
+
+/* ---- pages menu: The Bookshelf opens its shelves in a side menu ---- */
+.v-rpages > .v-rlist { overflow: visible; }
+.v-rshelf { position: relative; display: grid; }
+.v-rshelf-row { display: flex; align-items: center; border-radius: 8px; }
+.v-rshelf-row > a { flex: 1 1 auto; min-width: 0; }
+.v-rshelf-more { flex: none; width: 26px; height: 26px; margin-right: 4px; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer;
+  color: var(--acc-hi); font: 18px/1 var(--f-serif, Georgia, serif); opacity: .75; }
+.v-rshelf-more:hover, .v-rshelf-more:focus-visible { outline: none; opacity: 1; background: color-mix(in srgb, var(--acc) 18%, transparent); }
+.v-rshelf:hover .v-rshelf-row, .v-rshelf.open .v-rshelf-row { background: color-mix(in srgb, var(--acc) 12%, transparent); }
+/* the padding is a bridge, so the mouse can cross the gap without the menu closing */
+.v-rshelf-sub { position: absolute; left: 100%; top: -8px; z-index: 2; padding-left: 14px; visibility: hidden; opacity: 0; transition: visibility 0s .4s, opacity .12s .28s !important; }
+/* it lingers a moment after the mouse leaves, so a diagonal path over the rows below doesn't close it */
+.v-rshelf:hover > .v-rshelf-sub, .v-rshelf.open > .v-rshelf-sub, .v-rshelf:focus-within > .v-rshelf-sub { visibility: visible; opacity: 1; transition: visibility 0s 0s, opacity .12s 0s !important; }
+.v-rshelf-box { display: grid; min-width: 170px; padding: 8px; border-radius: 14px; background: var(--vp-9, #1c1150); border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent);
+  box-shadow: 0 14px 40px -10px rgba(0,0,0,.6), 0 0 24px -10px color-mix(in srgb, var(--acc) 60%, transparent); }
+body.vault-enchanted .v-rshelf-box { background: #fff7fb; }
+@media (max-width: 600px) { .v-rshelf-sub { left: 24px; top: 100%; padding: 4px 0 0; } }
+.v-rail.v-open { z-index: 1100; }
+.v-rshelf-row > a:hover, .v-rshelf-row > a:focus-visible { background: none; }
