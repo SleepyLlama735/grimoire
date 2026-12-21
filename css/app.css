@@ -4233,3 +4233,18 @@ body .nightshade .ns-book::after { font-size: .95em; }
 @container crbr (max-width: 980px) {
   .cr-br { grid-template-columns: 1fr; }
 }
+/* pinned bar on phones: the star row scrolls sideways too, like the status row */
+@media (max-width: 520px) {
+  .gt-pin .gt-pin-pills .bs-rt { flex-wrap: nowrap !important; overflow-x: auto; justify-content: flex-start !important; scrollbar-width: none; }
+  .gt-pin .gt-pin-pills .bs-rt > * { flex: none; }
+}
+
+/* dashboard glows: they no longer drift. Moving them meant repainting the whole dashboard (flask and cards
+   included) over and over, which made the flask's liquid jump instead of flow. They now rest at the middle
+   of their old path, so the dashboard keeps the same look. */
+html body .wd-dash, html body .wd-qmeta::before {
+  animation: none !important;
+  --wd-x1: 24%; --wd-y1: 27.5%; --wd-x2: 77%; --wd-y2: 32.5%; --wd-x3: 53.5%; --wd-y3: 22.5%;
+}
+/* the pinned bar steps aside while a series pop-up is open, so it never sits over the pop-up */
+.markdown-preview-view:has(.gt-pop[open]) > .gt-pin.on { opacity: 0; translate: 0 -110%; pointer-events: none; }

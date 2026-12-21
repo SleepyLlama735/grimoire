@@ -92,10 +92,13 @@ export function render() {
 }
 // redraw when typing in a search box (a short pause first, like pressing Seek)
 let searchTimer = null;
+const typed = new Set();   // search boxes you've typed in: emptied again when you go to another page
+const pageOf = (h) => String(h || '').replace(/^#\/?/, '').split(/[/?&]/)[0];
 view.addEventListener('input', (e) => {
   const i = e.target.closest('input[data-search]');
   if (!i) return;
   search[i.dataset.search] = i.value;
+  typed.add(i.dataset.search);
   clearTimeout(searchTimer); searchTimer = setTimeout(render, 220);
 });
 view.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input[data-search]')) { clearTimeout(searchTimer); render(); } });
@@ -200,7 +203,10 @@ onChange((kind) => {
 });
 // every fresh load (or refresh) opens on the homepage
 if (location.hash && location.hash !== '#/') history.replaceState(null, '', location.pathname + location.search + '#/');
-window.addEventListener('hashchange', () => { lastHash = null; render(); });
+window.addEventListener('hashchange', () => {
+  if (pageOf(lastHash) !== pageOf(location.hash)) { clearTimeout(searchTimer); for (const k of typed) delete search[k]; typed.clear(); }
+  lastHash = null; render();
+});
 window.addEventListener('beforeunload', (e) => { if (hasUnsaved()) { e.preventDefault(); e.returnValue = ''; } });
 
 if (new URLSearchParams(location.search).has('demo')) {

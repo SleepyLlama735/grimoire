@@ -9,6 +9,7 @@ import { search } from '../uistate.js?v=202612011845';
 import { finderState, SRC_LABEL } from '../kindred.js?v=202612011845';
 import { lib } from '../store.js?v=202612011845';
 import { yearReads } from './dashboard.js?v=202612011845';
+import { pinBar } from '../pin.js?v=202612011845';
 
 // the search callout at the top of the shelf
 export const searchCallout = (title, key, placeholder) => B.callout('bs-search', {
@@ -130,12 +131,12 @@ export function fmtIcon(f) {
 export function shelfPage(kind = '', fmt = '') {
   const bindings = kind === 'bindings' || kind === 'audio';
   const cls = 'bs-page' + (kind === 'tbr' ? ' bs-open-tbr' : kind === 'fave' ? ' bs-open-fave' : kind === 'dnf' ? ' bs-open-dnf' : bindings ? ' bs-bindings' : '');
-  return note({
+  return { html: note({
     cls,
     blocks: bindings
       ? [searchCallout('The Bindings', 'shelf', 'Search title · author · format'), theShelf({ openFormat: kind === 'audio' ? /audio/i : fmt ? new RegExp('^' + fmt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') : null, bindings: true })]
       : [searchCallout('The Bookshelf', 'shelf', 'Search title · author · series · trope'), zone(), theShelf({ dnf: kind === 'dnf', kind })],
-  });
+  }), after: (v) => pinBar(v, 'shelf') };
 }
 
 // the kindred finder: a slim bar above the shelf grid that opens into the recipe
