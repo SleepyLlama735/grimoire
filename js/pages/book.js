@@ -82,7 +82,9 @@ export function bookPage(id) {
   const last = reads[reads.length - 1];
   const prev = reads.slice(0, -1);
   const nth = (i) => fmt.ord(i + 1);
-  const tropes = [...x.ts, ...(x.pov ? [`${x.pov} POV`] : [])];
+  // POV shows as "<word> POV" however it was typed ("multi ", "Multi-POV", "Multi POV" all become "Multi POV")
+  const pw = String(x.pov || '').replace(/[\s_-]+/g, ' ').trim().replace(/\s*pov$/i, '').trim();
+  const tropes = [...x.ts, ...(pw ? [`${pw.charAt(0).toUpperCase()}${pw.slice(1).toLowerCase()} POV`] : [])];
   const st = x.st === 'trash' ? 'dnf' : x.st;
   const upc = st === 'upcoming' && !!x.rel;
   const bd = b.breakdown || {};

@@ -344,6 +344,79 @@ export async function wipeAll() {
   signOut();
 }
 
+// ---------------------------------------------------------------- moving to another account
+// One file with everything: the library plus every cover photo (as picture data), so it can be
+// brought into a different Google account. Nothing in it is ever run as code: on the way in it is
+// only read as JSON, and each picture is checked to really be a JPG, PNG or WebP before it's kept.
+const PIC = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/;
+function eachCover(o, fn, seen = new Set()) {
+  if (!o || typeof o !== 'object' || seen.has(o)) return;
+  seen.add(o);
+  if (typeof o.driveId === 'string' && o.driveId) fn(o);
+  for (const v of Object.values(o)) eachCover(v, fn, seen);
+}
+const asData = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+export async function exportAll(onStep) {
+  const ids = new Set();
+  eachCover(state.lib, (c) => ids.add(c.driveId));
+  const covers = {}; let n = 0, missed = 0;
+  for (const id of ids) {
+    onStep?.(++n, ids.size);
+    if (demo) { missed++; continue; }
+    try { const b = await (await download(id)).blob(); const d = await asData(b); if (PIC.test(d.replace(/^data:image\/jpg;/, 'data:image/jpeg;'))) covers[id] = d.replace(/^data:image\/jpg;/, 'data:image/jpeg;'); else missed++; }
+    catch { missed++; }
+  }
+  return { file: { grimoireExport: 1, exported: new Date().toISOString(), lib: state.lib, covers }, count: Object.keys(covers).length, missed };
+}
+function picBlob(d) {
+  const m = PIC.exec(String(d || ''));
+  if (!m) return null;
+  let bin; try { bin = atob(m[2]); } catch { return null; }
+  const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  const jpg = u[0] === 0xFF && u[1] === 0xD8 && u[2] === 0xFF;
+  const png = u[0] === 0x89 && u[1] === 0x50 && u[2] === 0x4E && u[3] === 0x47;
+  const webp = u[0] === 0x52 && u[1] === 0x49 && u[2] === 0x46 && u[3] === 0x46 && u[8] === 0x57 && u[9] === 0x45 && u[10] === 0x42 && u[11] === 0x50;
+  if (!(jpg || png || webp)) return null;
+  return new Blob([u], { type: jpg ? 'image/jpeg' : png ? 'image/png' : 'image/webp' });
+}
+// reads a file made by exportAll (or a plain "Download a copy" file) and checks its shape, without changing anything
+export function readExport(text) {
+  let d; try { d = JSON.parse(text); } catch { throw new Error('That file isn\'t a Grimoire library file.'); }
+  if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('That file isn\'t a Grimoire library file.');
+  const libPart = d.grimoireExport ? d.lib : d;
+  const covers = d.grimoireExport && d.covers && typeof d.covers === 'object' && !Array.isArray(d.covers) ? d.covers : {};
+  if (!libPart || typeof libPart !== 'object' || Array.isArray(libPart) || !Array.isArray(libPart.books)) throw new Error('That file doesn\'t have a library in it.');
+  const n = (k) => (Array.isArray(libPart[k]) ? libPart[k].length : 0);
+  return { lib: libPart, covers, books: n('books'), quotes: n('quotes'), manhwa: n('manhwa'), authors: libPart.authors && typeof libPart.authors === 'object' ? Object.keys(libPart.authors).length : 0, pics: Object.keys(covers).length };
+}
+// replaces the library with the one read by readExport. The library that was here is kept in Earlier versions first.
+export async function importAll(r, onStep) {
+  const data = JSON.parse(JSON.stringify(r.lib));   // a fresh copy, so nothing outside is shared
+  const found = new Map();
+  eachCover(data, (c) => { if (!found.has(c.driveId)) found.set(c.driveId, []); found.get(c.driveId).push(c); });
+  if (!demo) {
+    clearTimeout(saveTimer);
+    while (saving) await new Promise((res) => setTimeout(res, 200));
+    try { await upload(`version-${new Date().toISOString().replace(/[:.]/g, '-')}-before-import.json`, JSON.stringify(state.lib), 'application/json'); } catch {}
+  }
+  let n = 0, kept = 0;
+  for (const [oldId, refs] of found) {
+    onStep?.(++n, found.size);
+    const b = picBlob(r.covers[oldId]);
+    let fresh = null;
+    if (b) {
+      if (demo) fresh = { url: r.covers[oldId] };
+      else { try { fresh = { driveId: (await upload(`cover-${uid()}.${b.type === 'image/png' ? 'png' : b.type === 'image/webp' ? 'webp' : 'jpg'}`, b, b.type)).id }; } catch {} }
+    }
+    for (const c of refs) { delete c.driveId; if (fresh) { Object.assign(c, fresh); } }
+    if (fresh) kept++;
+  }
+  // a cover whose picture didn't come along is left empty rather than pointing at the old account
+  state.lib = migrate(data); commit();
+  return { pics: kept, lost: found.size - kept };
+}
+
 // ---------------------------------------------------------------- shortcuts
 export const lib = () => state.lib;
 export const book = (id) => state.lib.books.find((b) => b.id === id);

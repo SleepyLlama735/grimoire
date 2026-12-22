@@ -3,11 +3,20 @@
 import { h, toast } from '../util.js?v=202612011845';
 import { html } from '../html.js?v=202612011845';
 import { note, B } from '../note.js?v=202612011845';
-import { lib, commit, isDemo, listVersions, restoreVersion, signOut, wipeAll, remembered, setKeep, mirrorToDrive, mirrorInfo, allowMirror, driveStorage } from '../store.js?v=202612011845';
+import { lib, commit, isDemo, listVersions, restoreVersion, signOut, wipeAll, remembered, setKeep, mirrorToDrive, mirrorInfo, allowMirror, driveStorage, exportAll, readExport, importAll } from '../store.js?v=202612011845';
 import { field, textIn, btn, confirmBox, chips, tagInput } from '../ui.js?v=202612011845';
 import { moodList, DEFAULT_MOODS } from '../extras.js?v=202612011845';
 import { THEMES, PALETTES } from '../themes.js?v=202612011845';
 import { subsForm } from '../forms2.js?v=202612011845';
+
+// saves a file the app made itself. The link's address is set directly because it's a blob: address
+// made right here from the library (h() only lets web links through, so it can't be used for this).
+function saveFile(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+}
 
 const box = (title, ...kids) => h('section', { class: 'v-set' }, h('div', { class: 'v-ct' }, title), ...kids);
 
@@ -89,10 +98,42 @@ function build() {
         catch { if (await confirmBox('Google needs one more permission so the app can put a copy you can see in your Drive. It can only see the files it makes itself.', 'Allow it')) { try { await allowMirror(); toast('Saved to My Drive › Grimoire ✦'); } catch (e) { toast(e.message); } } }
       }, 'v-btn ghost'), h('a', { class: 'v-btn ghost', href: 'https://drive.google.com/drive/my-drive', target: '_blank', rel: 'noopener' }, 'Open my Drive ↗')),
       h('div', { class: 'v-row v-center' }, btn('Download a copy ✦', () => {
-        const blob = new Blob([JSON.stringify(lib(), null, 1)], { type: 'application/json' });
-        const a = h('a', { href: URL.createObjectURL(blob), download: `grimoire-${new Date().toISOString().slice(0, 10)}.json` });
-        document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        saveFile(new Blob([JSON.stringify(lib(), null, 1)], { type: 'application/json' }), `grimoire-${new Date().toISOString().slice(0, 10)}.json`);
       }))),
+    box('Moving to another account',
+      h('p', { class: 'v-p small' }, 'Export everything makes one file with all your books, quotes, authors, series, manhwa, moods, settings and every cover photo. Sign in with the other Google account, then use Bring in a library and pick that file.'),
+      (() => {
+        const st = h('p', { class: 'v-p v-drivest' }, '');
+        const busy = (on) => row.querySelectorAll('button').forEach((b) => { b.disabled = on; });
+        const pickIn = h('input', { type: 'file', accept: '.json,application/json', class: 'v-sr', 'aria-label': 'Pick a Grimoire export file' });
+        pickIn.addEventListener('change', async () => {
+          const f = pickIn.files && pickIn.files[0]; pickIn.value = '';
+          if (!f) return;
+          if (f.size > 300 * 1048576) { toast('That file is too big to be a Grimoire library.'); return; }
+          let r; try { r = readExport(await f.text()); } catch (e) { toast(e.message); return; }
+          const ok = await confirmBox(`This file has ${r.books} books, ${r.quotes} quotes, ${r.authors} authors, ${r.manhwa} manhwa and ${r.pics} cover photos. It replaces the library in this account. What's here now is kept in Earlier versions first.`, 'Bring it in');
+          if (!ok) return;
+          busy(true);
+          try {
+            const res = await importAll(r, (i, n) => st.replaceChildren(`Adding cover photos… ${i} of ${n}`));
+            st.replaceChildren(res.lost ? `Done. ${res.lost} cover photo${res.lost === 1 ? '' : 's'} couldn't come along.` : 'Done ✦ Everything is in.');
+            toast('Your library is in ✦');
+          } catch (e) { st.replaceChildren(`It didn't finish: ${e.message}`); }
+          busy(false);
+        });
+        const row = h('div', { class: 'v-row v-center' },
+          btn('Export everything ✦', async () => {
+            busy(true);
+            try {
+              const r = await exportAll((i, n) => st.replaceChildren(`Packing cover photos… ${i} of ${n}`));
+              saveFile(new Blob([JSON.stringify(r.file)], { type: 'application/json' }), `grimoire-export-${new Date().toISOString().slice(0, 10)}.json`);
+              st.replaceChildren(r.missed ? `Saved, with ${r.count} cover photos. ${r.missed} couldn't be packed.` : `Saved, with ${r.count} cover photos ✦`);
+            } catch (e) { st.replaceChildren(`It didn't finish: ${e.message}`); }
+            busy(false);
+          }),
+          btn('Bring in a library', () => pickIn.click(), 'v-btn ghost'), pickIn);
+        return h('div', {}, row, st);
+      })()),
     box('Earlier versions', h('p', { class: 'v-p small' }, 'A copy is kept before every change, so a mistake can always be undone.'), versions),
     box('Leaving',
       h('div', { class: 'v-row v-center' },

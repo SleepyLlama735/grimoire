@@ -4730,3 +4730,11 @@ html body .witch-archive .wa-stars { display: block; width: calc(1em * 35 / 6); 
   -webkit-mask-size: auto 100%; mask-size: auto 100%; -webkit-mask-position: left center; mask-position: left center; }
 html body.vault-enchanted.vault-enchanted .witch-archive .wa-stars { background: linear-gradient(90deg, var(--pal-c2416b, #c2416b) var(--r, 0%), var(--pal-f0d4df, #f0d4df) var(--r, 0%)) !important; }
 .mz-year .mz-meta .wa-stars { margin: 4px auto 2px; }
+
+/* card subheadings: bigger in every theme; in the dark themes, IM Fell English set upright so it's easier to read */
+html body:not(#_) .witch-archive div.card > div.sub { font-size: 16px !important; line-height: 1.4 !important; }
+html body:not(#_) .witch-archive div.card > div.sub > b { font-size: 16px !important; }
+html body.vault-enchanted:not(#_) .witch-archive div.card:has(:is(.sky, .sc-sky)) > div.sub { font-size: 0 !important; }
+html body.vault-enchanted:not(#_) .witch-archive div.card:has(:is(.sky, .sc-sky)) > div.sub::after { font-size: 16px !important; }
+html body:not(.vault-enchanted):not(#_) .witch-archive div.card > div.sub,
+html body:not(.vault-enchanted):not(#_) .witch-archive div.card > div.sub > b { font-family: "IM Fell English", Georgia, serif !important; font-style: normal !important; }
